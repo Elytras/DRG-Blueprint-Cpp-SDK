@@ -27,7 +27,7 @@ public:
     virtual void ExecuteUbergraph_ITM_CleanupDrop(int EntryPoint);
     virtual void SetMarkerAndWidget(class AItemMarker* Marker_0);
     UE_PROTECTED virtual void UpdateWidget(TEnum<EPlaceableObstructionType> reason, float TimeLeft);
-    UE_PROTECTED virtual void ReceiveItemPlacerSpawned(class UItemPlacerAggregator* InItemPlacer);
+    UE_PROTECTED virtual void ReceiveItemPlacerSpawned(class UItemPlacerAggregator* InItemPlacer, bool bIsItemPlacerPerkUse);
     virtual void OnMarkerSpawned_Event(class AItemMarker* Marker_0);
     UE_PROTECTED virtual void RecieveEquipped();
     UE_PROTECTED virtual void RecieveCycledItem();

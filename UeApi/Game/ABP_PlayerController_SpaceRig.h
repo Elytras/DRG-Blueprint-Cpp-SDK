@@ -119,7 +119,7 @@ public:
     UE_CLIENT virtual void PlayerPlayedEntireSong();
     UE_CLIENT virtual void PlayerThrewMugInHoop();
     virtual void OnDroppodLeave();
-    virtual void OnPlayerSpawnBegin(int PlayerId);
+    virtual void OnPlayerSpawnBegin(int playerID);
     UE_CLIENT UE_RELIABLE virtual void ShowBoscoUpgrades();
     virtual void ShowItemUpgradeScreen(class UClass* CharacterClass, class UClass* itemClass, TEnum<EItemCategory> ItemCategory);
     UE_CLIENT UE_RELIABLE virtual void ShowJobs();

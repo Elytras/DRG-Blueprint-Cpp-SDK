@@ -33,6 +33,7 @@ public:
     class APlayerCharacter* Character;
     float Opacity_Low;
     virtual void ExecuteUbergraph_HUD_CroNewAssaultRifle(int EntryPoint);
+    virtual void FlashDotRed();
     virtual void OnDamagedEnemy_Event(const TScriptInterface<class IHealth>& EnemyHealth, float Damage, float DamageModifier, float HealthRemaining, bool IsWeakPoint, bool IsRadial);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     virtual void OnSpreadChanged(float HorizontalSpread, float VerticalSpread, bool isAtRest);

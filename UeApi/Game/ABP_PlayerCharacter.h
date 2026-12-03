@@ -11,11 +11,14 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../InputCore.h"
 
 class AController;
+class APickaxeItem;
 class APlayerCharacter;
 class UAudioComponent;
 class UDamageClass;
+class UDamageModifierComponent;
 class UDialogDataAsset;
 class UFragileDebrisCleaner;
+class UImage;
 class UParticleSystem;
 class UParticleSystemComponent;
 class UPointLightComponent;
@@ -30,12 +33,14 @@ class USpotLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UTemporaryBuff;
+class UTexture2D;
 class UTimelineComponent;
 class UUsableComponent;
 namespace Game { namespace Audio { namespace SoundControl { class UBP_AudioControl_LowHealth; }}}
 namespace Game { namespace Character { namespace Camera { class UBP_SelfiePoint; }}}
 namespace Game { namespace Character { namespace States { class UBP_AttachedState; class UBP_DeadState; class UBP_DownedState; class UBP_EnemyControlState; class UBP_FallingState; class UBP_FlyingState; class UBP_FrozenState; class UBP_GrabbedState; class UBP_InfectedState; class UBP_NoMovementState; class UBP_ParalyzedState; class UBP_PassedOut; class UBP_PhotographyState; class UBP_PilotingState; class UBP_PushingState; class UBP_TrackMovementState; class UBP_UsingState; class UBP_WalkingState; class UBP_ZipLineState; }}}
 namespace Game { namespace GameElements { namespace Bar { class UBP_IntoxicationComponent; }}}
+namespace Game { namespace UI { namespace MainOnscreenHUD { class UHUD_DamageClass_Item; }}}
 
 namespace Game { namespace Character {
 
@@ -65,7 +70,9 @@ public:
     using UBP_UsingState = ::Game::Character::States::UBP_UsingState;
     using UBP_WalkingState = ::Game::Character::States::UBP_WalkingState;
     using UBP_ZipLineState = ::Game::Character::States::UBP_ZipLineState;
+    using UHUD_DamageClass_Item = ::Game::UI::MainOnscreenHUD::UHUD_DamageClass_Item;
     FPointerToUberGraphFrame UberGraphFrame;
+    class UDamageModifierComponent* DamageModifier;
     class UStaticMeshComponent* Mesh_Lamp;
     UBP_InfectedState* BP_InfectedState;
     class USingleUsableComponent* BeastMasterUsable;
@@ -147,6 +154,13 @@ public:
     FTimerHandle SelfieZoomTimer;
     FTimerHandle SelfieMoveRightTimer;
     FTimerHandle SelfieMoveUpTimer;
+    FCoolDownProgressStyle PickWidget;
+    float TotalClockTime;
+    FTimerHandle TimerHandle;
+    FTimerHandle TickTimerHandler;
+    UHUD_DamageClass_Item* StatusEffectIconToChangeTexture;
+    bool IsLerping;
+    class UImage* ImageEffectedByIntencity;
     virtual void ExecuteUbergraph_BP_PlayerCharacter(int EntryPoint);
     virtual void Cheat_CreateCountdownHUD();
     virtual void Update_MissionStats();
@@ -180,6 +194,16 @@ public:
     virtual void BndEvt__HealthComponent_K2Node_ComponentBoundEvent_0_ArmorHealedSig__DelegateSignature(float amount);
     UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_PROTECTED virtual void BP_OnControllerReady();
+    virtual void SetExecutionerOverlay(float OverlayIntensity);
+    UE_CLIENT UE_RELIABLE virtual void EquipIndex(int Index_0);
+    UE_CLIENT UE_RELIABLE virtual void PlayExecutionerActivationSound();
+    UE_CLIENT UE_RELIABLE virtual void Client_SetStatusEffectIcon(UHUD_DamageClass_Item* DamageClassItem);
+    UE_CLIENT UE_RELIABLE virtual void Client_SetExecutionerIcon(class UTexture2D* New_PAF_Texture);
+    UE_CLIENT UE_RELIABLE virtual void DecreasePowerPickaxeCooldown(class APickaxeItem* Target, float DecreaseCooldown);
+    virtual void CustomTick();
+    virtual void PickKillsTime();
+    UE_CLIENT UE_RELIABLE virtual void Client_StopPickKillsBoost();
+    UE_CLIENT UE_RELIABLE virtual void Client_StartPickKillsBoost(float SpeedTime);
     virtual void InpActEvt_Delete_K2Node_InputKeyEvent_0(FKey Key);
     virtual void InpActEvt_Delete_K2Node_InputKeyEvent_1(FKey Key);
     virtual void InpActEvt_Insert_K2Node_InputKeyEvent_2(FKey Key);
@@ -215,6 +239,7 @@ private:
     struct UeMarkers
     {
         static constexpr const char* UeDefaultSubobjects = "/Script/Engine.CameraComponent DownCamera;/Script/Engine.CameraComponent FirstPersonCamera;/Script/Engine.CameraComponent FollowCamera;/Script/Engine.CameraComponent ThirdPersonCamera;/Script/Engine.CapsuleComponent CollisionCylinder;/Script/Engine.PointLightComponent ThirdPersonLight;/Script/Engine.SceneComponent FPRoot;/Script/Engine.SkeletalMeshComponent CharacterMesh0;/Script/Engine.SpringArmComponent FollowSpringArm;/Script/Engine.SpringArmComponent ThirdPersonSpringArm;/Script/FSD.ActorTrackingComponent ActorTracking;/Script/FSD.CharacterCameraController CameraController;/Script/FSD.CharacterRecoilComponent RecoilComponent;/Script/FSD.CharacterSightComponent SightComponent;/Script/FSD.CharacterUseComponent UseComponentNew;/Script/FSD.CharacterVanityComponent CharacterVanity;/Script/FSD.CommunicationComponent Communication;/Script/FSD.FirstPersonSkeletalMeshComponent FPMesh;/Script/FSD.InstantUsable TrackGrindUsable;/Script/FSD.InventoryComponent Inventory;/Script/FSD.MissionStatsCollector MissionStatsCollector;/Script/FSD.OutlineComponent OutlineComponent;/Script/FSD.PawnStatsComponent PawnStats;/Script/FSD.PlayerAfflictionComponent PawnAfflictions;/Script/FSD.PlayerAttackPositionComponent AttackerPositioning;/Script/FSD.PlayerHealthComponent Health;/Script/FSD.PlayerInfectionComponent InfectionComponent;/Script/FSD.PlayerInfoComponent PlayerInfoComponent;/Script/FSD.PlayerMovementComponent CharMoveComp;/Script/FSD.PlayerReactiveTerrainTrackerComponent TerrainTracker;/Script/FSD.PlayerTemperatureComponent TemperatureComponent;/Script/FSD.SingleUsableComponent UsableComponent;/Script/FSD.StatusEffectsComponent StatusEffects;/Script/UMG.WidgetInteractionComponent WidgetInteraction";
+        static constexpr const char* DamageModifier__UeScsNode = "f17738c41091fa4fbcb7a9fb0ea3b61b";
         static constexpr const char* Mesh_Lamp__UeScsNode = "9fc2ac7b2fa79447b6e123d02048d66a";
         static constexpr const char* BP_InfectedState__UeScsNode = "4f55a99f239dc7438c09f2de2e7da3af";
         static constexpr const char* BeastMasterUsable__UeScsNode = "a67cda129f2c1d4f870d3d2a6e6f30d1";

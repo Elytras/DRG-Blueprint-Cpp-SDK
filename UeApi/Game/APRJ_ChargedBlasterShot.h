@@ -7,11 +7,15 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../UeMeta.h"
 #include "../Engine.h"
 #include "../FSD.h"
+#include "ESelfSustainingPlasmaStage.h"
 
 class AActor;
 class UAudioComponent;
 class UDamageComponent;
 class UHealthComponentBase;
+class UItemUpgrade;
+class UMaterialInstanceDynamic;
+class UNiagaraComponent;
 class UParticleSystem;
 class UParticleSystemComponent;
 class UPointLightComponent;
@@ -30,6 +34,8 @@ class APRJ_ChargedBlasterShot : public AChargedProjectile
 public:
     UE_CLASS("/Game/WeaponsNTools/ChargeBlaster/PRJ_ChargedBlasterShot", "PRJ_ChargedBlasterShot_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    class UProjectileExplosion* TCFExplosion;
+    class UNiagaraComponent* NS_SelfSustainingPlasma_GrowthBurst;
     class UDamageComponent* TCFDamage;
     class UAudioComponent* Audio;
     class USphereComponent* AoEDamageSphere;
@@ -41,6 +47,9 @@ public:
     class UDamageComponent* Damage;
     class USimpleHealthComponent* SimpleHealth;
     class UProjectileExplosion* ProjectileExplosion;
+    float BouncyScale_OutScale_B9C2CB6A409F26A2AA4E90835385CF51;
+    TEnum<ETimelineDirection> BouncyScale__Direction_B9C2CB6A409F26A2AA4E90835385CF51;
+    class UTimelineComponent* BouncyScale;
     float Grow_Time_Line_Scale_70B952944B635ADB4B7086A2A6BEB7D9;
     TEnum<ETimelineDirection> Grow_Time_Line__Direction_70B952944B635ADB4B7086A2A6BEB7D9;
     class UTimelineComponent* Grow_Time_Line;
@@ -49,7 +58,20 @@ public:
     class UParticleSystemComponent* AoEParticle;
     bool FlyingNightmareEnabled;
     class UParticleSystem* FN_Particles;
+    TEnum<ESelfSustainingPlasmaStage> SelfSustainingPlasmaStage;
+    TMap<ESelfSustainingPlasmaStage, float> StageSizeScales;
+    TMap<ESelfSustainingPlasmaStage, float> StageEffectScales;
+    FTimerHandle SelfSustainingPlasmaHandle;
+    float Heat;
+    class UMaterialInstanceDynamic* DynMaterial;
+    float TCFMagnifierExplosionScale;
+    float TCFEffectScale;
+    float TCFCarvePredictRadius;
+    float TCFCarvePredictThreshold;
     virtual void ExecuteUbergraph_PRJ_ChargedBlasterShot(int EntryPoint);
+    virtual void AdvanceStage();
+    virtual void SetScaleBouncy(float OldScale, float NewScale);
+    UE_PROTECTED virtual void CustomEvent(class UItemUpgrade* Event);
     virtual void SetAoEEnabled();
     virtual void OnInitialized();
     UE_MULTICAST virtual void UpdateFNRadius(float New_Radius);
@@ -57,14 +79,27 @@ public:
     virtual void BndEvt__AoEDamageSphere_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
     virtual void BndEvt__SimpleHealth_K2Node_ComponentBoundEvent_0_DeathSig__DelegateSignature(class UHealthComponentBase* HealthComponent);
     virtual void OnImpacted(bool PredictedImpact, const FHitResult& HitResult);
+    virtual void BouncyScale__UpdateFunc();
+    virtual void BouncyScale__FinishedFunc();
     virtual void Grow_Time_Line__UpdateFunc();
     virtual void Grow_Time_Line__FinishedFunc();
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
+    UE_BLUEPRINT_CALLABLE virtual class UDamageComponent* GetDamageComponent();
+    virtual void UpdateSelfSustainingPlasmaStage(TEnum<ESelfSustainingPlasmaStage> InStage);
+    UE_BLUEPRINT_PURE virtual void GetNextStage(TEnum<ESelfSustainingPlasmaStage> InStage, ESelfSustainingPlasmaStage& NextStage);
+    virtual void SetHeat(float NewHeat);
+    virtual void OnRep_Heat();
+    virtual void CreateDynamicMateral();
+    virtual void PlayStageSound(uint8 Stage);
+    virtual void ScaleDamage(class UDamageComponent* Damage_0, float ScaleFactor);
+    virtual void PredictTCFCarve(bool& WillCarve, float& Density);
 private:
     struct UeMarkers
     {
         static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SphereComponent SphereComponent;/Script/FSD.FSDProjectileMovementComponent ProjectileComponent";
         static constexpr const char* UeTemplateSubobjects = "/Script/FSD.DamageConversionBonus Damage_GEN_VARIABLE:DamageConversionBonus_0;/Script/FSD.DamageConversionBonus Damage_GEN_VARIABLE:DamageConversionBonus_1";
+        static constexpr const char* TCFExplosion__UeScsNode = "b08a720eab1a0b42bb07fd768ae7590a";
+        static constexpr const char* NS_SelfSustainingPlasma_GrowthBurst__UeScsNode = "30fd8a0917fd274991453031133ff17c";
         static constexpr const char* TCFDamage__UeScsNode = "b1f4e55571f4ef4ab9ba556a68a490e8";
         static constexpr const char* Audio__UeScsNode = "201b9d2c9b2a3f41bf758d8b37d70a21";
         static constexpr const char* AoEDamageSphere__UeScsNode = "ab3cded04cfd2242ad6b163fc15722c6";
@@ -77,6 +112,7 @@ private:
         static constexpr const char* SimpleHealth__UeScsNode = "f1010391a3dc5d4685169fd09d417550";
         static constexpr const char* ProjectileExplosion__UeScsNode = "d1a467784b06fa41a3eafa1e61ab4d12";
         static constexpr const char* Grow_Time_Line__UeName = "Grow Time Line";
+        static constexpr const char* Heat__Replicated = "OnRep_Heat:";
         static constexpr const char* Grow_Time_Line__UpdateFunc__UeName = "Grow Time Line__UpdateFunc";
         static constexpr const char* Grow_Time_Line__FinishedFunc__UeName = "Grow Time Line__FinishedFunc";
     };

@@ -26,10 +26,12 @@ public:
     FPointerToUberGraphFrame UberGraphFrame;
     class UTextBlock* DATA_Warning;
     class UHorizontalBox* hboxMutator;
+    class UImage* IconMysteryBadge;
     class UImage* IconWarning;
     FLinearColor WarningTint;
     TEnum<ENUM_MutatorWarning> MutatorOrWarning;
     virtual void ExecuteUbergraph_ITM_MutatorsAndWarnings_Entry1(int EntryPoint);
+    virtual void SetWarningWithRoll(class UMissionWarning* Warning, class UMissionWarning* RolledWarning);
     virtual void SetInfo(FText Title, class UTexture2D* Icon, FLinearColor Color);
     virtual void SetWarning(class UMissionWarning* Warning);
     virtual void SetMutator(class UMissionMutator* Mutator);

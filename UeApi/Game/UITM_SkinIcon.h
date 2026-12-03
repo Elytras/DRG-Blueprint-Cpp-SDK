@@ -41,8 +41,8 @@ public:
     bool ShowDLC;
     virtual void ExecuteUbergraph_ITM_SkinIcon(int EntryPoint);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
-    virtual void SetSkin(class UItemSkin* InSkin, bool InIsLocked, bool inIsDefault);
-    virtual void SetFromMaterial(class UMaterialInterface* InMaterial, bool InIsLocked, bool inIsDefault, TEnum<ENUM_SkinWidgetTypes> InBucketIcon);
+    virtual void SetSkin(class UItemSkin* InSkin, bool InIsLocked, bool InIsDefault);
+    virtual void SetFromMaterial(class UMaterialInterface* InMaterial, bool InIsLocked, bool InIsDefault, TEnum<ENUM_SkinWidgetTypes> InBucketIcon);
     virtual void SetSize(float InSize);
     UE_BLUEPRINT_PURE virtual void GetIsLocked(bool& IsLocked_0);
     virtual void SetOutlineTint(FLinearColor Color);

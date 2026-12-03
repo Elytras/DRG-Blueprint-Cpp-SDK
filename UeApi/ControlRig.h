@@ -4766,34 +4766,6 @@ struct FStructReference
 {
 };
 
-class AControlRigControlActor : public AActor
-{
-public:
-    UE_CLASS("/Script/ControlRig", "ControlRigControlActor");
-    class AActor* ActorToTrack;
-    TSubclassOf<class UControlRig> ControlRigClass;
-    bool bRefreshOnTick;
-    bool bIsSelectable;
-    class UMaterialInterface* MaterialOverride;
-    FString ColorParameter;
-    bool bCastShadows;
-    class USceneComponent* ActorRootComponent;
-    class UControlRig* ControlRig;
-    TArray<FName> ControlNames;
-    TArray<FTransform> GizmoTransforms;
-    TArray<class UStaticMeshComponent*> Components;
-    TArray<class UMaterialInstanceDynamic*> Materials;
-    FName ColorParameterName;
-    void Clear();
-    void Refresh();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* ActorRootComponent__UeSubobject = "SceneComponent0 /Script/Engine.SceneComponent";
-        static constexpr const char* RootComponent__UeSubobject = "SceneComponent0 /Script/Engine.SceneComponent";
-    };
-};
-
 class UControlRig : public UObject
 {
 public:
@@ -4820,6 +4792,34 @@ private:
     {
         static constexpr const char* DataSourceRegistry__UeSubobject = "DataSourceRegistry /Script/AnimationCore.AnimationDataSourceRegistry";
         static constexpr const char* VM__UeSubobject = "VM /Script/RigVM.RigVM";
+    };
+};
+
+class AControlRigControlActor : public AActor
+{
+public:
+    UE_CLASS("/Script/ControlRig", "ControlRigControlActor");
+    class AActor* ActorToTrack;
+    TSubclassOf<class UControlRig> ControlRigClass;
+    bool bRefreshOnTick;
+    bool bIsSelectable;
+    class UMaterialInterface* MaterialOverride;
+    FString ColorParameter;
+    bool bCastShadows;
+    class USceneComponent* ActorRootComponent;
+    class UControlRig* ControlRig;
+    TArray<FName> ControlNames;
+    TArray<FTransform> GizmoTransforms;
+    TArray<class UStaticMeshComponent*> Components;
+    TArray<class UMaterialInstanceDynamic*> Materials;
+    FName ColorParameterName;
+    void Clear();
+    void Refresh();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ActorRootComponent__UeSubobject = "SceneComponent0 /Script/Engine.SceneComponent";
+        static constexpr const char* RootComponent__UeSubobject = "SceneComponent0 /Script/Engine.SceneComponent";
     };
 };
 

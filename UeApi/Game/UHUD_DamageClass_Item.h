@@ -19,6 +19,7 @@ class UHUD_DamageClass_Item : public UUserWidget
 public:
     UE_CLASS("/Game/UI/MainOnscreenHUD/HUD_DamageClass_Item", "HUD_DamageClass_Item_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    UE_READONLY class UWidgetAnimation* FlashIcon;
     UE_READONLY class UWidgetAnimation* AnimDeactivate;
     UE_READONLY class UWidgetAnimation* AnimActivate;
     class UImage* Icon;
@@ -26,6 +27,7 @@ public:
     class UPawnAffliction* Affliction;
     bool Activated;
     virtual void ExecuteUbergraph_HUD_DamageClass_Item(int EntryPoint);
+    virtual void StartFlashing();
     virtual void OnDeactivedFinished();
     virtual void Activate();
     virtual void Deactivate();

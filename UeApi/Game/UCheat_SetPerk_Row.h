@@ -28,12 +28,12 @@ public:
     class UPerkAsset* PerkItem;
     TMulticastInlineDelegate<void(UCheat_SetPerk_Row* Buff_row_to_skip)> On_PerkRow_checked;
     virtual void ExecuteUbergraph_Cheat_SetPerk_Row(int EntryPoint);
+    virtual void BndEvt__Cheat_SetPerk_Row_CheckBox_0_K2Node_ComponentBoundEvent_2_OnCheckBoxComponentStateChanged__DelegateSignature(bool bIsChecked);
     virtual void UpdateTextColor();
     virtual void ChangedRank(int InChange);
     virtual void BndEvt__Cheat_SetPerk_Row_PlusBtn_K2Node_ComponentBoundEvent_1_OnButtonClickedEvent__DelegateSignature();
     virtual void BndEvt__Cheat_SetPerk_Row_MinusBtn_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature();
     virtual void Check_if_owned_perk_is_a_active_perk();
-    virtual void BndEvt__CheckBox_0_K2Node_ComponentBoundEvent_64_OnCheckBoxComponentStateChanged__DelegateSignature(bool bIsChecked);
     virtual void Set_Perk_for_row(class UPerkAsset* Perk_for_row);
 private:
     struct UeMarkers

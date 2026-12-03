@@ -17,6 +17,7 @@ class UFirstPersonStaticMeshComponent;
 class UFirstPersonWidgetComponent;
 class UPointLightComponent;
 class USceneComponent;
+class USkinEffect;
 class USpotLightComponent;
 class UUserWidget;
 class UZiplineLauncherComponent;
@@ -46,6 +47,7 @@ public:
     bool TooClose;
     bool WeaponFired;
     virtual void ExecuteUbergraph_WPN_ZipLineGun(int EntryPoint);
+    virtual void OnItemSkinChanged(class USkinEffect* Skin);
     virtual void BndEvt__ZiplineLauncher_K2Node_ComponentBoundEvent_2_WeaponFiredDelegate__DelegateSignature(const FVector& Location);
     UE_PROTECTED virtual void RecieveUnequipped();
     virtual void BndEvt__CrosshairAggregator_K2Node_ComponentBoundEvent_0_CrosshairCreated__DelegateSignature(class UUserWidget* Crosshair_0);

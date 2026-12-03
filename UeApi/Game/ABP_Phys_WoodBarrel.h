@@ -40,7 +40,7 @@ public:
     class APlayerCharacter* CurrentRider;
     TArray<class UStaticMesh*> BarrelMeshes;
     virtual void ExecuteUbergraph_BP_Phys_WoodBarrel(int EntryPoint);
-    UE_MULTICAST virtual void Spawn_Bronzehead_Effects();
+    UE_MULTICAST virtual void SpawnKickEffects();
     virtual void BndEvt__BarrelRiderCollission_K2Node_ComponentBoundEvent_7_ComponentEndOverlapSignature__DelegateSignature(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int OtherBodyIndex);
     virtual void BndEvt__BarrelRiderCollission_K2Node_ComponentBoundEvent_6_ComponentBeginOverlapSignature__DelegateSignature(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
     UE_MULTICAST virtual void Play_Kick(class APlayerCharacter* Kicker);
@@ -49,6 +49,7 @@ public:
     virtual void BndEvt__InstantUsable_K2Node_ComponentBoundEvent_1_UsedBySignature__DelegateSignature(class APlayerCharacter* User, TEnum<EInputKeys> Key);
     virtual void BndEvt__StaticMeshComponent0_K2Node_ComponentBoundEvent_0_ComponentHitSignature__DelegateSignature(class UPrimitiveComponent* HitComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
     virtual void OnRep_KickSoundLocation();
+    virtual void ShouldPlayKickEffect(class AActor* Player, bool& ShouldPlayEffect);
 private:
     struct UeMarkers
     {
@@ -58,7 +59,6 @@ private:
         static constexpr const char* UseCapsule__UeScsNode = "88e4ec7732934140afec89ee07389a06";
         static constexpr const char* StaticMeshComponent0__UeScsNode = "56d2caf2e1854349a02e4d5e28d58db6";
         static constexpr const char* KickSoundLocation__Replicated = "OnRep_KickSoundLocation:";
-        static constexpr const char* Spawn_Bronzehead_Effects__UeName = "Spawn Bronzehead Effects";
     };
 };
 

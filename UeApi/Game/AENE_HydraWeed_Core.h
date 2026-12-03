@@ -92,6 +92,9 @@ public:
     float ShooterActiveRange;
     float StopFightingDistance;
     float ResumeFightingDistance;
+    int MaxRespawnAttempts;
+    int RespawnAttemptsLeft;
+    bool FailedToRespawnShooters;
     virtual void ExecuteUbergraph_ENE_HydraWeed_Core(int EntryPoint);
     virtual void BndEvt__Health_K2Node_ComponentBoundEvent_4_HitSig__DelegateSignature(float Damage, const FDamageData& DamageData, bool anyHealthLost);
     virtual void BndEvt__Health_K2Node_ComponentBoundEvent_1_HealthSegmentChange__DelegateSignature(int currSegment, int prevSegment);

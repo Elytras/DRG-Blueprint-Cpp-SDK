@@ -49,7 +49,7 @@ public:
     class UTerrainPlacementComponent* terrainPlacement;
     bool isFoamed;
     ABP_PlagueWormPod* SpawnedWormpod;
-    AENE_WalkingPlagueheart* walkingPlagueheartRef;
+    AENE_WalkingPlagueheart* WalkingPlagueheartRef;
     int numberOfTerrainDetectorsClear;
     virtual void ExecuteUbergraph_BP_WalkingPlagueheart_SlimeTrailPuddle(int EntryPoint);
     UE_MULTICAST virtual void PlayStepOnCueAll(class APlayerCharacter* Player);

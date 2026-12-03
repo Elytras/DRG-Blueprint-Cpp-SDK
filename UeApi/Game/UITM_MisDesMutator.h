@@ -34,6 +34,7 @@ public:
     class UTextBlock* DATA_Modifier;
     class UImage* GradientBG;
     class UImage* IconModifier;
+    class UImage* IconMysteryBadge;
     class UOverlay* Overlay_1;
     class USizeBox* SizeBox_Height;
     FLinearColor WarningTint;
@@ -42,6 +43,7 @@ public:
     float Heigh;
     bool CanOpenMinersManual;
     virtual void ExecuteUbergraph_ITM_MisDesMutator(int EntryPoint);
+    virtual void SetWarningWithRoll(class UMissionWarning* Warning, class UMissionWarning* RolledWarning);
     virtual void BndEvt__ITM_MisDesMutator_Button_Outer_K2Node_ComponentBoundEvent_2_OnButtonHoverEvent__DelegateSignature();
     virtual void BndEvt__ITM_MisDesMutator_Button_Outer_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature();
     virtual void BndEvt__ITM_MisDesMutator_Button_Outer_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature();

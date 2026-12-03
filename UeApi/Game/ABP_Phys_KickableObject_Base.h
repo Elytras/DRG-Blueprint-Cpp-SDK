@@ -55,6 +55,7 @@ public:
     UE_PROTECTED virtual void ReceiveBeginPlay();
     virtual void BndEvt__InstantUsable_K2Node_ComponentBoundEvent_1_UsedBySignature__DelegateSignature(class APlayerCharacter* User, TEnum<EInputKeys> Key);
     virtual void BndEvt__StaticMeshComponent0_K2Node_ComponentBoundEvent_0_ComponentHitSignature__DelegateSignature(class UPrimitiveComponent* HitComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+    virtual void ShouldPlayKickEffect(class AActor* Player, bool& ShouldPlayEffect);
 private:
     struct UeMarkers
     {

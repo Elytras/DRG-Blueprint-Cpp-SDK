@@ -38,8 +38,8 @@ public:
     virtual void EnableMuleButton();
     virtual void DestroyNetworkedActors();
     virtual void LoadToMission(class UMissionTemplate* mission);
-    virtual class UClass* GetDefaultPawnClassForController(class AController* InController);
-    UE_BLUEPRINT_CALLABLE virtual class AActor* ChoosePlayerStart(class AController* Player);
+    virtual class UClass* GetDefaultPawnClassForController(class AController* InController_GetDefaultPawnClassForController);
+    UE_BLUEPRINT_CALLABLE virtual class AActor* ChoosePlayerStart(class AController* Player_ChoosePlayerStart);
     virtual void RecieveEndLevel();
     UE_PROTECTED virtual void ReceiveBeginPlay();
     virtual void WaitForGeneration();

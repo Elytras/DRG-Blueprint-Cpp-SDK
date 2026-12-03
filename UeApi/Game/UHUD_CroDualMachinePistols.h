@@ -32,6 +32,7 @@ public:
     class APlayerCharacter* Character;
     class UHitscanBaseComponent* HitscanComponent;
     virtual void ExecuteUbergraph_HUD_CroDualMachinePistols(int EntryPoint);
+    virtual void SwitchToHeavyCaliber();
     virtual void OnDamagedEnemy_Event(const TScriptInterface<class IHealth>& EnemyHealth, float Damage, float DamageModifier, float HealthRemaining, bool IsWeakPoint, bool IsRadial);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     UE_COSMETIC virtual void Construct();

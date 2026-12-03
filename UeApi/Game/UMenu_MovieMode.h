@@ -48,6 +48,10 @@ public:
     class UWidgetSwitcher* ContentSwitcher;
     class USlider* DOFAmountSlider;
     class UTextBlock* DOFAmountText;
+    class USlider* DOFFocalPoint_Slider;
+    class UTextBlock* DOFFocalPoint_Text;
+    class USlider* DOFFocalPointOffset_Slider;
+    class UTextBlock* DOFFocalPointOffset_Text;
     class USlider* FoV_Slider_1;
     class UButton* LoadLightSettings;
     class USlider* MotionBlurSlider;
@@ -61,6 +65,7 @@ public:
     class UTextBlock* OffText_1;
     class UTextBlock* OffText_2;
     class UTextBlock* OffText_DOF;
+    class UTextBlock* OffText_DOF_1;
     class UTextBlock* OffText_FreeRot;
     class UTextBlock* OnText;
     class UTextBlock* OnText_1;
@@ -69,6 +74,7 @@ public:
     class UTextBlock* OnText_FreeRot;
     class UButton* PivotOffsetButton;
     class UButton* PostionalOffsetReset;
+    class UButton* ResetFocalPointOffset_Button;
     class UButton* ResetFocusButton;
     class UButton* ResetFocusButton_1;
     class UButton* SaveLightSettings;
@@ -88,6 +94,9 @@ public:
     FPostProcessSettings PostProcessingSettings;
     int PP_FilterComboIndex;
     virtual void ExecuteUbergraph_Menu_MovieMode(int EntryPoint);
+    virtual void BndEvt__Menu_MovieMode_ResetFocalPointOffset_Button_K2Node_ComponentBoundEvent_31_OnButtonClickedEvent__DelegateSignature();
+    virtual void BndEvt__Menu_MovieMode_DOFFocalPointOffset_Slider_K2Node_ComponentBoundEvent_1_OnFloatValueChangedEvent__DelegateSignature(float Value);
+    virtual void BndEvt__Menu_MovieMode_DOFFocalPoint_Slider_K2Node_ComponentBoundEvent_32_OnFloatValueChangedEvent__DelegateSignature(float Value);
     virtual void BndEvt__ComboBoxString_K2Node_ComponentBoundEvent_29_OnSelectionChangedEvent__DelegateSignature(FString SelectedItem, TEnum<ESelectInfo> SelectionType);
     virtual void BndEvt__ComboBoxString_K2Node_ComponentBoundEvent_12_OnOpeningEvent__DelegateSignature();
     virtual void BndEvt__ComboBoxString_220_K2Node_ComponentBoundEvent_27_OnSelectionChangedEvent__DelegateSignature(FString SelectedItem, TEnum<ESelectInfo> SelectionType);

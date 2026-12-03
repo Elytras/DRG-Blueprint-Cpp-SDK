@@ -11,7 +11,7 @@ A member is here if and only if AssetGen can compile a use of it.
 class UBorder;
 class UPerkAsset;
 class UUniformGridPanel;
-namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI { class UI_Perks_Column_Unlocks; class UI_Perks_Item; }}}}
+namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI { class UI_Perks_Column_Unlocks; class UI_Perks_Item; class UI_Proficiency_Item; }}}}
 
 namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI {
 
@@ -20,6 +20,7 @@ class UI_Perks_Column_Items : public UUserWidget
 public:
     UE_CLASS("/Game/UI/HUD_SpaceRig/KPI/UI_Perks_Column_Items", "UI_Perks_Column_Items_C");
     using UI_Perks_Item = ::Game::UI::HUD_SpaceRig::KPI::UI_Perks_Item;
+    using UI_Proficiency_Item = ::Game::UI::HUD_SpaceRig::KPI::UI_Proficiency_Item;
     FPointerToUberGraphFrame UberGraphFrame;
     class UUniformGridPanel* PerksGrid;
     class UBorder* TierBorder;
@@ -29,7 +30,16 @@ public:
     int PerkRows;
     TMulticastInlineDelegate<void(UI_Perks_Item* PerkWidget)> OnPerkClicked;
     bool TierUnLocked;
+    UI_Proficiency_Item* ProfiencyWidget;
+    TMulticastInlineDelegate<void(UI_Proficiency_Item* ProfencyWidget)> OnProfencyClicked;
+    TArray<UI_Proficiency_Item*> ProfienciesWidgets;
+    int LocalIndex;
+    TMulticastInlineDelegate<void()> AnyPerkBought;
     virtual void ExecuteUbergraph_UI_Perks_Column_Items(int EntryPoint);
+    virtual void RefreshProficiencies();
+    virtual void Profency_clicked(UI_Proficiency_Item* Widget);
+    virtual void SetProfencies(const TArray<class UPerkAsset*>& Array);
+    virtual void OnProficiencyClaimed_Event(class UPerkAsset* Perk, int ClaimedTier);
     virtual void SetPerks(TArray<class UPerkAsset*>& Array);
     virtual void OnPerkClaimed_Event(class UPerkAsset* Perk, int ClaimedTier);
     virtual void OnPerkClicked_Event(UI_Perks_Item* Widget);
@@ -37,7 +47,13 @@ public:
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     virtual void AddPerk(class UPerkAsset* Perk, class UPerkAsset*& OutPerk, UI_Perks_Item*& OutWidget);
     virtual void RefreshTier();
+    virtual void AddProficiency(class UPerkAsset* Perk, class UPerkAsset*& OutPerk, UI_Proficiency_Item*& OutWidget);
     UE_COSMETIC UE_BLUEPRINT_CALLABLE virtual bool IsInteractable() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Profency_clicked__UeName = "Profency clicked";
+    };
 };
 
 using UI_Perks_Column_Items_C = ::Game::UI::HUD_SpaceRig::KPI::UI_Perks_Column_Items;

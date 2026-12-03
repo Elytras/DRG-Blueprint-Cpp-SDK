@@ -106,7 +106,7 @@ public:
     class UStaticMeshComponent* Light;
     class UChildActorComponent* Lights_01;
     class UPointLightComponent* PointLight;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class USkeletalMeshComponent* MineHead;
     class UAudioComponent* DrillingSoundInstance;
     bool IsLiftingOff;
@@ -216,7 +216,7 @@ private:
         static constexpr const char* Light__UeScsNode = "6366c6501e966e42aee91cfbde49b465";
         static constexpr const char* Lights_01__UeScsNode = "cf2da68ee875f84a9ebff57a0ff786ad";
         static constexpr const char* PointLight__UeScsNode = "4f6d055c3ff5dc4197cb939895188c61";
-        static constexpr const char* Drill__UeScsNode = "bec3f133edc40e4796d9daed7dc6c063";
+        static constexpr const char* drill__UeScsNode = "bec3f133edc40e4796d9daed7dc6c063";
         static constexpr const char* MineHead__UeScsNode = "a24a84a6a40aa0429c09a8d076f6cc4d";
         static constexpr const char* IsLiftingOff__Replicated = "OnRep_IsLiftingOff:";
         static constexpr const char* CanLaunch__Replicated = "OnRep_CanLaunch:";

@@ -82,6 +82,7 @@ public:
     UBasic_CheckBox* CHK_Season_00;
     UBasic_CheckBox* CHK_Season_05;
     UBasic_CheckBox* CHK_Season_06;
+    UBasic_CheckBox* CHK_Season_07;
     class UCircularThrobber* CircularThrobber_0;
     UFilter_ServerGameType* Filter_ServerGameType;
     UFilter_ServerWorkEnvironment* Filter_ServerWorkEnvironment;
@@ -124,6 +125,7 @@ public:
     class UTextBlock* TextDistanceWorld;
     class UTextBlock* TextDistanceWorld_1;
     class UTextBlock* TextDistanceWorld_2;
+    class UTextBlock* TextDistanceWorld_3;
     class UTextBlock* TextOpenServerType;
     class UTextBlock* TextPasswordServerType;
     class UTextBlock* TXT_Category_Complexity;
@@ -160,6 +162,7 @@ public:
     FBlueprintSessionResult CurrentJoiningModdedSession;
     FString CurrentJoiningModdedPassword;
     virtual void ExecuteUbergraph__MENU_ServerList(int EntryPoint);
+    virtual void BndEvt___MENU_ServerList_CHK_Season_07_K2Node_ComponentBoundEvent_13_OnCheckStateChanged__DelegateSignature(bool IsChecked);
     virtual void BndEvt___MENU_ServerList_CHK_Season_06_K2Node_ComponentBoundEvent_12_OnCheckStateChanged__DelegateSignature(bool IsChecked);
     virtual void UpdateListAfterSearch();
     virtual void BndEvt___MENU_ServerList_CHK_Season_05_K2Node_ComponentBoundEvent_20_OnCheckStateChanged__DelegateSignature(bool IsChecked);

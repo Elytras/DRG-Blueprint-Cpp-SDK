@@ -13,6 +13,7 @@ class UBorder;
 class UButton;
 class UPerkAsset;
 class UTexture2D;
+class UUserWidget;
 class UWidget;
 class UWidgetSwitcher;
 namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI { class UI_PerkBackground; class UI_PerkIcon; class UI_Perk_ToolTip; }}}}
@@ -39,9 +40,10 @@ public:
     bool Hovered;
     bool IsSelected;
     class UTexture2D* OverrideLockIcon;
-    TMulticastInlineDelegate<void(UITM_LoadOut_PerksEquip_Slot* SlotWidget)> OnClicked;
+    TMulticastInlineDelegate<void(class UUserWidget* SlotWidget)> OnClicked;
     FText LockedToolTip;
     UI_Perk_ToolTip* PerkToolTip;
+    bool IconRotation;
     virtual void ExecuteUbergraph_ITM_LoadOut_PerksEquip_Slot(int EntryPoint);
     virtual void BndEvt__SlotButton_K2Node_ComponentBoundEvent_3_OnButtonHoverEvent__DelegateSignature();
     virtual void BndEvt__SlotButton_K2Node_ComponentBoundEvent_2_OnButtonHoverEvent__DelegateSignature();
@@ -58,7 +60,7 @@ public:
     virtual void SetSelected(bool InSelected);
     UE_PRIVATE virtual void UpdateSelectionBorder();
     UE_BLUEPRINT_PURE virtual void GetIsSelected(bool& IsSelected_0);
-    UE_PURE virtual class UWidget* GetPerkToolTip();
+    UE_PURE virtual class UWidget* GetPerkTooltip();
 };
 
 using ITM_LoadOut_PerksEquip_Slot_C = ::Game::UI::Menu_Loadout::Perks::UITM_LoadOut_PerksEquip_Slot;

@@ -20,11 +20,13 @@ public:
     UE_CLASS("/Game/UI/HUD_SpaceRig/MissionOverview/ITM_WarningWithPercent", "ITM_WarningWithPercent_C");
     FPointerToUberGraphFrame UberGraphFrame;
     class UTextBlock* DATA_Warning;
+    class UImage* IconMysteryBadge;
     class UImage* IconWarning;
     class UTextBlock* TextBlock_Warning;
     class UTexture2D* Icon;
     FText Title;
     float Bonus;
+    class UTexture2D* MysteryBadge;
     virtual void ExecuteUbergraph_ITM_WarningWithPercent(int EntryPoint);
     UE_COSMETIC virtual void Construct();
 };

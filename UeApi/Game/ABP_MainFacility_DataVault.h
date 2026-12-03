@@ -103,7 +103,7 @@ public:
     float MeleeAttackMaxDistance;
     float AttackTimer;
     FTimerHandle AttackTimerRef;
-    bool isBusy;
+    bool IsBusy;
     float WeakpointHideTime;
     float WeakpointShowTime;
     float WeakpointShowMaxTime;

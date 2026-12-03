@@ -8,6 +8,8 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../Engine.h"
 #include "../FSD.h"
 
+class UPawnStat;
+
 namespace Game { namespace GameElements { namespace KPI { namespace Perks {
 
 class UBP_ShieldLinkComponent : public UShieldLinkComponent
@@ -15,7 +17,9 @@ class UBP_ShieldLinkComponent : public UShieldLinkComponent
 public:
     UE_CLASS("/Game/GameElements/KPI/Perks/BP_ShieldLinkComponent", "BP_ShieldLinkComponent_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    class UPawnStat* ShieldLinkDistance;
     virtual void ExecuteUbergraph_BP_ShieldLinkComponent(int EntryPoint);
+    UE_PROTECTED virtual void Receive_OnInitialized();
 };
 
 using BP_ShieldLinkComponent_C = ::Game::GameElements::KPI::Perks::UBP_ShieldLinkComponent;

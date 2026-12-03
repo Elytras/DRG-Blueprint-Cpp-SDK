@@ -15,8 +15,8 @@ class UI_Disconnect_Screen_Base : public UWindowWidget
 public:
     UE_CLASS("/Game/UI/Menu_StartScreen/UI_Disconnect_Screen_Base", "UI_Disconnect_Screen_Base_C");
     FPointerToUberGraphFrame UberGraphFrame;
-    virtual void ExecuteUbergraph_UI_Disconnect_Screen_Base(int EntryPoint);
     virtual void Update();
+    virtual void ExecuteUbergraph_UI_Disconnect_Screen_Base(int EntryPoint);
 };
 
 using UI_Disconnect_Screen_Base_C = ::Game::UI::Menu_StartScreen::UI_Disconnect_Screen_Base;

@@ -27,9 +27,11 @@ public:
     class UTextBlock* DATA_Warning;
     class UImage* GradientBG;
     class UImage* IconMutator;
+    class UImage* IconMysteryBadge;
     class UImage* IconWarning;
     bool Is_Mutator;
     virtual void ExecuteUbergraph_ITM_MissionBar_Warning(int EntryPoint);
+    virtual void SetWarningWithRoll(class UMissionWarning* Warning, class UMissionWarning* RolledWarning);
     virtual void SetMutator(class UMissionMutator* Mutator);
     virtual void SetWarning(class UMissionWarning* Warning);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);

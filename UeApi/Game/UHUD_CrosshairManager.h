@@ -40,9 +40,10 @@ public:
     class APlayerCharacter* Character;
     TMap<class AItem*, class UUserWidget*> CrosshairCache;
     virtual void ExecuteUbergraph_HUD_CrosshairManager(int EntryPoint);
+    virtual void OnPerkSelectionChanged_Event_0(bool Activate);
     virtual void OnItemsLoaded();
-    virtual void On_Inventory_Ready();
     UE_COSMETIC virtual void Construct();
+    virtual void On_Inventory_Ready();
     UE_COSMETIC virtual void Destruct();
     virtual void OnCharacterStateChanged(TEnum<ECharacterState> NewState);
     virtual void OnCameraModeChanged_Event(TEnum<ECharacterCameraMode> NewCameraMode, TEnum<ECharacterCameraMode> OldCameraMode);

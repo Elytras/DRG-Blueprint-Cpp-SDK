@@ -11,14 +11,23 @@ A member is here if and only if AssetGen can compile a use of it.
 
 class AActor;
 class APlayerCharacter;
+class AProjectile;
+class UClass;
 class UDamageComponent;
+class UElectricFieldSpawner;
+class UItemUpgrade;
+class UMaterialInstanceDynamic;
+class UParticleSystem;
 class UParticleSystemComponent;
 class UPhysicalMaterial;
 class UPointLightComponent;
 class UPrimitiveComponent;
 class UProjectileExplosion;
+class USmartClusterAimComponent;
+class USoundBase;
 class USphereComponent;
 class UStaticMeshComponent;
+namespace Game { namespace WeaponsNTools { namespace _Crosshairs { namespace NewCrossHairs { class UHUD_CroNewGrenadeLauncher; }}}}
 
 namespace Game { namespace WeaponsNTools { namespace GrenadeLauncher {
 
@@ -26,7 +35,11 @@ class APRJ_GrenadeLauncher : public AProjectile
 {
 public:
     UE_CLASS("/Game/WeaponsNTools/GrenadeLauncher/PRJ_GrenadeLauncher", "PRJ_GrenadeLauncher_C");
+    using UHUD_CroNewGrenadeLauncher = ::Game::WeaponsNTools::_Crosshairs::NewCrossHairs::UHUD_CroNewGrenadeLauncher;
     FPointerToUberGraphFrame UberGraphFrame;
+    class USmartClusterAimComponent* SmartClusterAim;
+    class UProjectileExplosion* ProjectileExplosionSupercellPayload;
+    class UElectricFieldSpawner* ElectricFieldSpawner;
     class UProjectileExplosion* ProjectileExplosionHyper;
     class UPointLightComponent* PointLight;
     class UProjectileExplosion* ProjectileExplosionMiniNuke;
@@ -34,19 +47,53 @@ public:
     class USphereComponent* Sphere;
     class UDamageComponent* Damage;
     class UProjectileExplosion* ProjectileExplosion;
-    class UStaticMeshComponent* mesh_front;
+    class UStaticMeshComponent* Mesh_Front;
     float ForcePush;
     bool Lit;
     float Speed;
     FRuntimeFloatCurve KnockBackCurve;
     bool IsHyper;
+    class UClass* ClusterChildClass;
+    float ClusterDelay;
+    int ClusterCount;
+    FRandRange ClusterSpreadAngle;
+    float ClusterMaxStartingVelocityDown;
+    float ClusterImpactReflectionRatio;
+    bool IsClusterChild;
+    FTimerHandle ClusterHandle;
+    FVector HitDirection;
     FVector HitWorldLocation;
     FName HitBoneName;
     class AActor* hitActor;
     class UPrimitiveComponent* HitComponent;
     class UPhysicalMaterial* HitPMat;
     FVector HitNormal;
+    class UParticleSystem* ClusterBreakParticles;
+    class USoundBase* ClusterBreakSound;
+    bool IsManualDetonationType;
+    bool HasExploded;
+    bool IsSupercellPayloadType;
+    float ManualDetonationDamageBonus;
+    float ManualDetonationDamageTime;
+    FColor PointLightColorStage1;
+    FColor PointLightColorStage2;
+    FColor PointLightColorStage3;
+    FColor PointLightColor;
+    FColor MaterialColor;
+    UHUD_CroNewGrenadeLauncher* Crosshair;
+    FColor CrosshairDefaultColor;
+    float ManualDetonationMaxHoldTime;
+    float ManualDetonationRadiusBonus;
+    class UMaterialInstanceDynamic* EmissiveMaterial;
+    bool IsProximityType;
+    bool IsSmartClusterType;
     virtual void ExecuteUbergraph_PRJ_GrenadeLauncher(int EntryPoint);
+    UE_PROTECTED virtual void OnManualDetonationUpgrade(float DamagePerStage, float TimeBetweenStages, float RadiusPerStage);
+    virtual void ReceiveTick(float DeltaSeconds);
+    virtual void TryManuallyDetonate();
+    UE_MULTICAST virtual void All_PlayClusterFX();
+    UE_BLUEPRINT_CALLABLE virtual void OnTriggerCluster();
+    UE_PROTECTED virtual void CustomEvent(class UItemUpgrade* Event);
     virtual void DoOnSpawn();
     virtual void Trigger(FHitResult HitResult);
     virtual void MakeBouncy();
@@ -55,11 +102,19 @@ public:
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     virtual void OnRep_Lit();
     virtual void LaunchPlayer(class APlayerCharacter* Player);
+    virtual void SpawnCluster(FVector InDirection, bool IsImpact, FVector ImpactNormal);
+    virtual void ClampDownwardVelocity(class AProjectile* Projectile, float MaxVelocityDown);
+    virtual void SetDamageBonusForManualDetonation();
+    virtual void Try_Set_Lit(bool bIsLit);
+    virtual void SetMaterialColor(FColor Color);
 private:
     struct UeMarkers
     {
         static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SphereComponent SphereComponent;/Script/FSD.FSDProjectileMovementComponent ProjectileComponent";
         static constexpr const char* UeTemplateSubobjects = "/Script/FSD.DamageConversionBonus Damage_GEN_VARIABLE:DamageConversionBonus_0";
+        static constexpr const char* SmartClusterAim__UeScsNode = "d760820659e10a4bb69bcd851735da65";
+        static constexpr const char* ProjectileExplosionSupercellPayload__UeScsNode = "cec4a7f3c66fa94581bc8d49e83a37a4";
+        static constexpr const char* ElectricFieldSpawner__UeScsNode = "42c103fcecf79441aff9a12ccf0e605b";
         static constexpr const char* ProjectileExplosionHyper__UeScsNode = "bee1d748da1196488f72abf450401569";
         static constexpr const char* PointLight__UeScsNode = "a5f3d208d524784d9e8267b816a396ce";
         static constexpr const char* ProjectileExplosionMiniNuke__UeScsNode = "d0a08abf0428a9459e71d6ee18c7173a";
@@ -67,8 +122,9 @@ private:
         static constexpr const char* Sphere__UeScsNode = "dd9d7e7d60d6b044a19a4735fc36a214";
         static constexpr const char* Damage__UeScsNode = "82fef54d9c10ec48882fa93575e2c12f";
         static constexpr const char* ProjectileExplosion__UeScsNode = "d1a467784b06fa41a3eafa1e61ab4d12";
-        static constexpr const char* mesh_front__UeScsNode = "004861e7d35cd446a4bf9b1e968c5380";
+        static constexpr const char* Mesh_Front__UeScsNode = "004861e7d35cd446a4bf9b1e968c5380";
         static constexpr const char* Lit__Replicated = "OnRep_Lit:";
+        static constexpr const char* Try_Set_Lit__UeName = "Try Set Lit";
     };
 };
 

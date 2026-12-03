@@ -37,7 +37,7 @@ public:
     FText BrokenConnectionText;
     FText RebootText;
     virtual void ExecuteUbergraph_HUD_Progressbar_Hacking_Base(int EntryPoint);
-    virtual void SetListenPod(class AFacilityHackingPod* pod);
+    virtual void SetListenPod(class AFacilityHackingPod* Pod);
     virtual void UpdateBarState(TEnum<EHackingPodState> State);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     virtual void OnProgress(float hackProgress);

@@ -26,7 +26,7 @@ public:
     using UITM_Season_Progress_Small = ::Game::UI::Menu_Seasons::UITM_Season_Progress_Small;
     using UITM_Season_RewardImageSingle = ::Game::UI::Menu_Seasons::UITM_Season_RewardImageSingle;
     FPointerToUberGraphFrame UberGraphFrame;
-    UE_READONLY class UWidgetAnimation* BGglow;
+    UE_READONLY class UWidgetAnimation* BgGlow;
     class UImage* BG_Top;
     class UImage* I_Background;
     class UImage* I_BG_Black;

@@ -97,7 +97,7 @@ public:
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     virtual void CheckLoS(class AActor* LoSCheckTargetActor, bool& ClearLoSToTarget);
     virtual void HitTerrainAndStop(FVector TargetLocation_0, float Penetration, FVector& NewTargetLocation, bool& HitTerrain);
-    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_FacilityTentacle*& tentacle);
+    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_FacilityTentacle*& Tentacle);
     UE_PROTECTED UE_BLUEPRINT_CALLABLE virtual class USceneComponent* GetHeadRoot();
     UE_PROTECTED UE_BLUEPRINT_CALLABLE virtual class USceneComponent* GetHeadRotator();
     UE_PURE virtual FVector GetTargetCenterMass() const;

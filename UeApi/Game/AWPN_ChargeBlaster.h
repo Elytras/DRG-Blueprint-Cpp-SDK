@@ -10,6 +10,7 @@ A member is here if and only if AssetGen can compile a use of it.
 
 class AFSDPlayerState;
 class APlayerCharacter;
+class AProjectileBase;
 class UAudioComponent;
 class UChargedProjectileLauncherComponent;
 class UCrosshairAggregator;
@@ -60,6 +61,8 @@ public:
     class UParticleSystemComponent* OverheatEmitterInstance;
     class UMaterialInstanceDynamic* SlideParameter;
     virtual void ExecuteUbergraph_WPN_ChargeBlaster(int EntryPoint);
+    UE_PROTECTED virtual void ReceiveBeginPlay();
+    virtual void OnProjectileSpawned_Event_0(class AProjectileBase* Projectile);
     UE_PROTECTED virtual void RecieveFiredWeapon();
     UE_PROTECTED virtual void AddedToInventory(class APlayerCharacter* ItemOwner);
     virtual void OnSkinChanged(class USkinEffect* Skin);

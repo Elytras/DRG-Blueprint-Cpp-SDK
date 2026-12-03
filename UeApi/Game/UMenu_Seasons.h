@@ -24,6 +24,7 @@ namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UB
 namespace Game { namespace UI { namespace Global_UI_Elements { class UI_AdvancedLabel; }}}
 namespace Game { namespace UI { namespace Menu_Seasons { class UITM_SeasonLogo; class UWND_SeasonOverview; class UWND_TreeOfVanity; class UWnd_SeasonBriefing; }}}
 namespace Game { namespace UI { namespace Menu_Seasons { namespace SeasonSelector { class UWND_SeasonSelection; }}}}
+namespace Game { namespace UI { namespace PerkMaintenance { class UWND_PerkMaintenance; }}}
 namespace Game { namespace UI { namespace WeaponMaintenance { class UWND_WeaponMaintenance; }}}
 
 namespace Game { namespace UI { namespace Menu_Seasons {
@@ -37,6 +38,7 @@ public:
     using UHeader_ButtonCutCorner = ::Game::UI::Art::WidgetParts::UHeader_ButtonCutCorner;
     using UITM_SeasonLogo = ::Game::UI::Menu_Seasons::UITM_SeasonLogo;
     using UI_AdvancedLabel = ::Game::UI::Global_UI_Elements::UI_AdvancedLabel;
+    using UWND_PerkMaintenance = ::Game::UI::PerkMaintenance::UWND_PerkMaintenance;
     using UWND_SeasonOverview = ::Game::UI::Menu_Seasons::UWND_SeasonOverview;
     using UWND_SeasonSelection = ::Game::UI::Menu_Seasons::SeasonSelector::UWND_SeasonSelection;
     using UWND_TreeOfVanity = ::Game::UI::Menu_Seasons::UWND_TreeOfVanity;
@@ -54,6 +56,7 @@ public:
     UHeader_ButtonCutCorner* BTN_EndFlow_Much;
     UHeader_ButtonCutCorner* BTN_Maintenance;
     UHeader_ButtonCutCorner* BTN_NewChallenge;
+    UHeader_ButtonCutCorner* BTN_PerkMaintenance;
     UHeader_ButtonCutCorner* BTN_ResetRenew;
     UHeader_ButtonCutCorner* BTN_ResetReroll;
     UHeader_ButtonCutCorner* BTN_Season;
@@ -74,6 +77,7 @@ public:
     class UTextBlock* Text_NumberOfTokens;
     class ::Game::UI::Art::WidgetParts::UI_PlayerSpeaking_List* UI_PlayerSpeaking_List;
     class UVerticalBox* VerticalBox_Cheats;
+    UWND_PerkMaintenance* WND_PerkMaintenance;
     UWnd_SeasonBriefing* Wnd_SeasonBriefing;
     UWND_SeasonOverview* WND_SeasonOverview;
     UWND_SeasonSelection* WND_SeasonSelection;
@@ -87,6 +91,8 @@ public:
     TArray<UHeader_ButtonCutCorner*> Buttons;
     bool CanShowExclamation;
     virtual void ExecuteUbergraph_Menu_Seasons(int EntryPoint);
+    virtual void UpdatePerkMaintenance();
+    virtual void BndEvt__Menu_Seasons_BTN_PerkMaintenance_K2Node_ComponentBoundEvent_16_OnClicked__DelegateSignature(UHeader_ButtonCutCorner* Button);
     virtual void BndEvt__Menu_Seasons_BTN_SeasonSelection_K2Node_ComponentBoundEvent_15_OnClicked__DelegateSignature(UHeader_ButtonCutCorner* Button);
     virtual void SpawnSeasonBG(class UClass* Class_0);
     virtual void BndEvt__Menu_Seasons_Wnd_WeaponMaintenance_K2Node_ComponentBoundEvent_14_OnWeaponMaintenanceChanged__DelegateSignature();
@@ -110,9 +116,9 @@ public:
     virtual void OnClickedWithoutTokens();
     virtual void OnTokensChanged(int NumberOfTokens, int Change);
     UE_COSMETIC virtual void Construct();
+    virtual void OnXPChanged();
     virtual void BndEvt__BTN_TreeOfVanity_K2Node_ComponentBoundEvent_1_OnClicked__DelegateSignature(UHeader_ButtonCutCorner* Button);
     virtual void BndEvt__BTN_Season_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature(UHeader_ButtonCutCorner* Button);
-    virtual void OnXPChanged();
     virtual void Toggle_Button_On(UHeader_ButtonCutCorner* Button);
     UE_COSMETIC UE_BLUEPRINT_CALLABLE virtual FEventReply OnMouseButtonUp(FGeometry MyGeometry, const FPointerEvent& MouseEvent);
     UE_COSMETIC UE_BLUEPRINT_CALLABLE virtual FEventReply OnKeyUp(FGeometry MyGeometry, FKeyEvent InKeyEvent);

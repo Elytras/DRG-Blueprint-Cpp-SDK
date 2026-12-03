@@ -498,9 +498,10 @@ struct FCarveSplineSegment
     FVector SplineEnd;
     FVector SplineEndTangent;
     float Radius;
+    float Noise;
 
     FCarveSplineSegment() = default;
-    FCarveSplineSegment(FVector SplineStart, FVector SplineStartTangent, FVector SplineEnd, FVector SplineEndTangent, float Radius) {}
+    FCarveSplineSegment(FVector SplineStart, FVector SplineStartTangent, FVector SplineEnd, FVector SplineEndTangent, float Radius, float Noise) {}
 };
 
 struct FCellId
@@ -936,64 +937,6 @@ private:
     };
 };
 
-class UCSGBuilderBaseSceneComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGBuilderBaseSceneComponent");
-};
-
-class UCSGBaseComponent : public UCSGBuilderBaseSceneComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGBaseComponent");
-    FMeshBaseProperties BaseProperties;
-};
-
-class USimpleMeshWithCachedTreeComponent : public UCSGBaseComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SimpleMeshWithCachedTreeComponent");
-    FBinaryTerrainMaterialCombiner Materials;
-    bool InvertCSG;
-};
-
-class UConvexMeshWithCachedTreeComponent : public USimpleMeshWithCachedTreeComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "ConvexMeshWithCachedTreeComponent");
-    FConvexNoiseProperties Noise;
-};
-
-class UCSGSphereComponent : public UConvexMeshWithCachedTreeComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGSphereComponent");
-    FCSGSphereProperties Properties;
-};
-
-class UCSGBake : public UDataAsset
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGBake");
-    FBakeSettings BakeSettings;
-    int NumVariations;
-    int InitialSeed;
-    TSoftClassPtr<class UClass> CSG;
-    FString Status;
-    FBox CombinedAABB;
-    TArray<FBakeEntry> Entries;
-    bool IsBaking;
-    TArray<class UBakeConfig*> CurrentBakeConfigs;
-    class ACSGBuilder* CDO;
-    void BakeCSG();
-};
-
-class UCSGPlaneComponent : public UConvexMeshWithCachedTreeComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGPlaneComponent");
-};
-
 class UTerrainMaterialBase : public UPrimaryDataAsset
 {
 public:
@@ -1014,6 +957,21 @@ public:
     FTransform RelativeTransform;
 };
 
+class USimpleMeshWithCachedTree : public UCSGBase
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SimpleMeshWithCachedTree");
+    FBinaryTerrainMaterialCombiner Materials;
+    bool InvertCSG;
+};
+
+class UConvexMeshWithCachedTree : public USimpleMeshWithCachedTree
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "ConvexMeshWithCachedTree");
+    FConvexNoiseProperties Noise;
+};
+
 class UTerrainMaterialCore : public UTerrainMaterialBase
 {
 public:
@@ -1024,6 +982,24 @@ public:
     UE_READONLY bool PathfinderPreventSpawning;
     class UMaterialInterface* ScannerMaterial;
     TSoftObjectPtr<class UMaterialInterface> RenderMaterial;
+    TSoftObjectPtr<class UMaterialInterface> ObjectSpaceMaterial;
+};
+
+class UCSGBake : public UDataAsset
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGBake");
+    FBakeSettings BakeSettings;
+    int NumVariations;
+    int InitialSeed;
+    TSoftClassPtr<class UClass> CSG;
+    FString Status;
+    FBox CombinedAABB;
+    TArray<FBakeEntry> Entries;
+    bool IsBaking;
+    TArray<class UBakeConfig*> CurrentBakeConfigs;
+    class ACSGBuilder* CDO;
+    void BakeCSG();
 };
 
 class UCSGBakedChildInstance : public UCSGBase
@@ -1037,33 +1013,17 @@ public:
     FDeepCSGFloatTree TempTree;
 };
 
-class UCSGWarpedComponent : public UCSGBaseComponent
+class UCSGBuilderBaseSceneComponent : public USceneComponent
 {
 public:
-    UE_CLASS("/Script/FSDEngine", "CSGWarpedComponent");
-    FWarpedProperties Properties;
+    UE_CLASS("/Script/FSDEngine", "CSGBuilderBaseSceneComponent");
 };
 
-class UCSGSplineWarpComponent : public UCSGWarpedComponent
+class UCSGBaseComponent : public UCSGBuilderBaseSceneComponent
 {
 public:
-    UE_CLASS("/Script/FSDEngine", "CSGSplineWarpComponent");
-    FSplineWarpProperties SplineProperties;
-};
-
-class USimpleMeshWithCachedTree : public UCSGBase
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SimpleMeshWithCachedTree");
-    FBinaryTerrainMaterialCombiner Materials;
-    bool InvertCSG;
-};
-
-class UCSGSTL : public USimpleMeshWithCachedTree
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGSTL");
-    FCSGSTLProperties Properties;
+    UE_CLASS("/Script/FSDEngine", "CSGBaseComponent");
+    FMeshBaseProperties BaseProperties;
 };
 
 class UCSGBakedChildInstanceComponent : public UCSGBaseComponent
@@ -1073,44 +1033,6 @@ public:
     FCSGBakedChildInstanceProperties Properties;
 };
 
-class UCSGGroup : public UCSGBase
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGGroup");
-    TArray<class UCSGBase*> Children;
-};
-
-class UCSGLayer : public UCSGGroup
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGLayer");
-    FMeshLayerProperties Properties;
-    FGeneralTerrainMaterialCombiner Materials;
-    FBox WorldSpaceBoundingBox;
-    FDeepCSGFloatTree BoundingTree;
-    FDeepCSGTree TempTree;
-    FMatrix TransformMatInv;
-};
-
-class USDFBaseComponent : public UCSGBuilderBaseSceneComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SDFBaseComponent");
-    FSDFBaseProperties BaseProperties;
-};
-
-class USDFBaseWithTransformComponent : public USDFBaseComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SDFBaseWithTransformComponent");
-};
-
-class USDFPlaneComponent : public USDFBaseWithTransformComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SDFPlaneComponent");
-};
-
 class UCSGSingleChildBase : public UCSGBase
 {
 public:
@@ -1118,33 +1040,11 @@ public:
     class UCSGBase* Child;
 };
 
-class UCSGModulatedSDFInstanceComponent : public UCSGBaseComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGModulatedSDFInstanceComponent");
-    FCSGSDFModulatedInstanceProperties Properties;
-    FBinaryTerrainMaterialCombiner Materials;
-};
-
 class UCSGDuplicateSingleChildBase : public UCSGBase
 {
 public:
     UE_CLASS("/Script/FSDEngine", "CSGDuplicateSingleChildBase");
     TArray<class UCSGBase*> Children;
-};
-
-class UCSGRandomizeTransform : public UCSGSingleChildBase
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGRandomizeTransform");
-    FCSGRandomizeTransformProperties Properties;
-};
-
-class USDFCylinderComponent : public USDFBaseWithTransformComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SDFCylinderComponent");
-    FSDFCylinderProperties Properties;
 };
 
 class UBakeConfig : public UObject
@@ -1160,13 +1060,6 @@ public:
     UE_PURE class UBuilderBase* GetObject(FName Name_0);
     FRandomStream GetRandomStream();
     UE_PURE FVector GetVectorSetting(FName Name_0, FVector defaultVal);
-};
-
-class UCSGSTLComponent : public USimpleMeshWithCachedTreeComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGSTLComponent");
-    FCSGSTLProperties Properties;
 };
 
 class UCSGCellNoise : public UCSGBase
@@ -1204,40 +1097,12 @@ public:
     FDeepCSGTree TempTree;
 };
 
-class UCSGGridDuplicator : public UCSGDuplicateSingleChildBase
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGGridDuplicator");
-    FCSGGridDuplicatorProperties Properties;
-};
-
-class USDFTorusComponent : public USDFBaseWithTransformComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "SDFTorusComponent");
-    FSDFTorusProperties Properties;
-};
-
 class UCSGChildInstanceComponent : public UCSGBaseComponent
 {
 public:
     UE_CLASS("/Script/FSDEngine", "CSGChildInstanceComponent");
     FCSGChildInstanceProperties Properties;
     FGeneralTerrainMaterialCombiner Materials;
-};
-
-class UConvexMeshWithCachedTree : public USimpleMeshWithCachedTree
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "ConvexMeshWithCachedTree");
-    FConvexNoiseProperties Noise;
-};
-
-class UCSGRandomizeTransformComponent : public UCSGBaseComponent
-{
-public:
-    UE_CLASS("/Script/FSDEngine", "CSGRandomizeTransformComponent");
-    FCSGRandomizeTransformProperties Properties;
 };
 
 class UCSGConvexCollider : public UConvexMeshWithCachedTree
@@ -1247,15 +1112,19 @@ public:
     FCSGConvexColliderProperties Properties;
 };
 
-class UCSGPreviewComponent : public USceneComponent
+class USimpleMeshWithCachedTreeComponent : public UCSGBaseComponent
 {
 public:
-    UE_CLASS("/Script/FSDEngine", "CSGPreviewComponent");
-    class ACSGBuilderBase* BaseBuilder;
-    class UBakeConfig* CurrentBakeConfig;
-    TMap<FChunkId, class UDeepProceduralMeshComponent*> Meshes;
-    bool UsePreviewScene;
-    int ChangeCount;
+    UE_CLASS("/Script/FSDEngine", "SimpleMeshWithCachedTreeComponent");
+    FBinaryTerrainMaterialCombiner Materials;
+    bool InvertCSG;
+};
+
+class UConvexMeshWithCachedTreeComponent : public USimpleMeshWithCachedTreeComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "ConvexMeshWithCachedTreeComponent");
+    FConvexNoiseProperties Noise;
 };
 
 class UCSGConvexColliderComponent : public UConvexMeshWithCachedTreeComponent
@@ -1265,10 +1134,29 @@ public:
     FCSGConvexColliderProperties Properties;
 };
 
+class UCSGGroup : public UCSGBase
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGGroup");
+    TArray<class UCSGBase*> Children;
+};
+
 class UCSGGroupComponent : public UCSGBaseComponent
 {
 public:
     UE_CLASS("/Script/FSDEngine", "CSGGroupComponent");
+};
+
+class UCSGLayer : public UCSGGroup
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGLayer");
+    FMeshLayerProperties Properties;
+    FGeneralTerrainMaterialCombiner Materials;
+    FBox WorldSpaceBoundingBox;
+    FDeepCSGFloatTree BoundingTree;
+    FDeepCSGTree TempTree;
+    FMatrix TransformMatInv;
 };
 
 class UCSGLayerComponent : public UCSGGroupComponent
@@ -1293,6 +1181,20 @@ public:
     FCSGAddMaterialLayersProperties Properties;
 };
 
+class UCSGRandomizeTransform : public UCSGSingleChildBase
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGRandomizeTransform");
+    FCSGRandomizeTransformProperties Properties;
+};
+
+class UCSGRandomizeTransformComponent : public UCSGBaseComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGRandomizeTransformComponent");
+    FCSGRandomizeTransformProperties Properties;
+};
+
 class UCSGRandomDisable : public UCSGSingleChildBase
 {
 public:
@@ -1305,6 +1207,13 @@ class UCSGRandomDisableComponent : public UCSGBaseComponent
 public:
     UE_CLASS("/Script/FSDEngine", "CSGRandomDisableComponent");
     FCSGRandomDisableProperties Properties;
+};
+
+class UCSGGridDuplicator : public UCSGDuplicateSingleChildBase
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGGridDuplicator");
+    FCSGGridDuplicatorProperties Properties;
 };
 
 class UCSGGridDuplicatorComponent : public UCSGBaseComponent
@@ -1328,6 +1237,17 @@ public:
     FCSGCircleDuplicatorProperties Properties;
 };
 
+class UCSGPreviewComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGPreviewComponent");
+    class ACSGBuilderBase* BaseBuilder;
+    class UBakeConfig* CurrentBakeConfig;
+    TMap<FChunkId, class UDeepProceduralMeshComponent*> Meshes;
+    bool UsePreviewScene;
+    int ChangeCount;
+};
+
 class UCSGPreviewScene : public UDataAsset
 {
 public:
@@ -1342,6 +1262,12 @@ class UCSGPlane : public UConvexMeshWithCachedTree
 {
 public:
     UE_CLASS("/Script/FSDEngine", "CSGPlane");
+};
+
+class UCSGPlaneComponent : public UConvexMeshWithCachedTreeComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGPlaneComponent");
 };
 
 class UCSGBox : public UConvexMeshWithCachedTree
@@ -1393,10 +1319,24 @@ public:
     FCSGSphereProperties Properties;
 };
 
+class UCSGSphereComponent : public UConvexMeshWithCachedTreeComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGSphereComponent");
+    FCSGSphereProperties Properties;
+};
+
 class UCSGWarped : public UCSGSingleChildBase
 {
 public:
     UE_CLASS("/Script/FSDEngine", "CSGWarped");
+    FWarpedProperties Properties;
+};
+
+class UCSGWarpedComponent : public UCSGBaseComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGWarpedComponent");
     FWarpedProperties Properties;
 };
 
@@ -1410,6 +1350,13 @@ public:
     TArray<float> Keys;
     TArray<FVector4> planes;
     FBox TotalAABB;
+};
+
+class UCSGSplineWarpComponent : public UCSGWarpedComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGSplineWarpComponent");
+    FSplineWarpProperties SplineProperties;
 };
 
 class UCSGSDFInstance : public UCSGBase
@@ -1450,6 +1397,14 @@ public:
     FMatrix TransformMatInv;
 };
 
+class UCSGModulatedSDFInstanceComponent : public UCSGBaseComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGModulatedSDFInstanceComponent");
+    FCSGSDFModulatedInstanceProperties Properties;
+    FBinaryTerrainMaterialCombiner Materials;
+};
+
 class UCSGVoronoi : public USimpleMeshWithCachedTree
 {
 public:
@@ -1462,6 +1417,20 @@ class UCSGVoronoiComponent : public USimpleMeshWithCachedTreeComponent
 public:
     UE_CLASS("/Script/FSDEngine", "CSGVoronoiComponent");
     FVoronoiProperties Properties;
+};
+
+class UCSGSTL : public USimpleMeshWithCachedTree
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGSTL");
+    FCSGSTLProperties Properties;
+};
+
+class UCSGSTLComponent : public USimpleMeshWithCachedTreeComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "CSGSTLComponent");
+    FCSGSTLProperties Properties;
 };
 
 class ADeepCSGSection : public AActor
@@ -1530,6 +1499,13 @@ public:
     UE_CLASS("/Script/FSDEngine", "SDFHeightMap");
     FSDFHeightMaproperties Properties;
     class UHeightMapWithMinMaxQuadTree* Heightmap;
+};
+
+class USDFBaseComponent : public UCSGBuilderBaseSceneComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SDFBaseComponent");
+    FSDFBaseProperties BaseProperties;
 };
 
 class USDFHeightMapComponent : public USDFBaseComponent
@@ -1656,6 +1632,12 @@ public:
     UE_CLASS("/Script/FSDEngine", "SDFBaseWithTransform");
 };
 
+class USDFBaseWithTransformComponent : public USDFBaseComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SDFBaseWithTransformComponent");
+};
+
 class USDFSphere : public USDFBaseWithTransform
 {
 public:
@@ -1674,6 +1656,12 @@ class USDFPlane : public USDFBaseWithTransform
 {
 public:
     UE_CLASS("/Script/FSDEngine", "SDFPlane");
+};
+
+class USDFPlaneComponent : public USDFBaseWithTransformComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SDFPlaneComponent");
 };
 
 class USDFBox : public USDFBaseWithTransform
@@ -1697,6 +1685,13 @@ public:
     FSDFCylinderProperties Properties;
 };
 
+class USDFCylinderComponent : public USDFBaseWithTransformComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SDFCylinderComponent");
+    FSDFCylinderProperties Properties;
+};
+
 class USDFCapsule : public USDFBaseWithTransform
 {
 public:
@@ -1715,6 +1710,13 @@ class USDFTorus : public USDFBaseWithTransform
 {
 public:
     UE_CLASS("/Script/FSDEngine", "SDFTorus");
+    FSDFTorusProperties Properties;
+};
+
+class USDFTorusComponent : public USDFBaseWithTransformComponent
+{
+public:
+    UE_CLASS("/Script/FSDEngine", "SDFTorusComponent");
     FSDFTorusProperties Properties;
 };
 

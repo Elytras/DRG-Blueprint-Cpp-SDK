@@ -21,7 +21,7 @@ class UUpgradableBoscoComponent;
 class UVerticalBox;
 class UWidget;
 class UWidgetSwitcher;
-namespace Game { namespace UI { namespace Menu_Cheats { class UCheat_ConsoleCmd; class UCheat_ConvertSave; class UCheat_FSDEvents; class UCheat_LevelScale; class UCheat_MakeMainSave; class UCheat_MaterialInfo; class UCheat_MiscUpgradesItem; class UCheat_RoomList; class UCheat_SetPromotionRank; class UCheat_SpawnEnemyAdvanced; }}}
+namespace Game { namespace UI { namespace Menu_Cheats { class UCheat_ConsoleCmd; class UCheat_ConvertSave; class UCheat_FSDEvents; class UCheat_LevelScale; class UCheat_MakeMainSave; class UCheat_MaterialInfo; class UCheat_MiscUpgradesItem; class UCheat_PerkMaintenance; class UCheat_RoomList; class UCheat_SetPerk; class UCheat_SetProficiency; class UCheat_SetPromotionRank; class UCheat_SpawnEnemyAdvanced; }}}
 namespace Game { namespace UI { namespace Menu_Cheats { namespace MissionCheat { class UMENU_MissionCheat; }}}}
 namespace Game { namespace UI { namespace Menu_Cheats { namespace VanityCheatWidgets { class UCheat_VanityTab; class UCheat_WeaponsTab; }}}}
 
@@ -38,7 +38,10 @@ public:
     using UCheat_MakeMainSave = ::Game::UI::Menu_Cheats::UCheat_MakeMainSave;
     using UCheat_MaterialInfo = ::Game::UI::Menu_Cheats::UCheat_MaterialInfo;
     using UCheat_MiscUpgradesItem = ::Game::UI::Menu_Cheats::UCheat_MiscUpgradesItem;
+    using UCheat_PerkMaintenance = ::Game::UI::Menu_Cheats::UCheat_PerkMaintenance;
     using UCheat_RoomList = ::Game::UI::Menu_Cheats::UCheat_RoomList;
+    using UCheat_SetPerk = ::Game::UI::Menu_Cheats::UCheat_SetPerk;
+    using UCheat_SetProficiency = ::Game::UI::Menu_Cheats::UCheat_SetProficiency;
     using UCheat_SetPromotionRank = ::Game::UI::Menu_Cheats::UCheat_SetPromotionRank;
     using UCheat_SpawnEnemyAdvanced = ::Game::UI::Menu_Cheats::UCheat_SpawnEnemyAdvanced;
     using UCheat_VanityTab = ::Game::UI::Menu_Cheats::VanityCheatWidgets::UCheat_VanityTab;
@@ -70,10 +73,13 @@ public:
     UCheat_MaterialInfo* Cheat_MaterialInfo_C_2;
     UCheat_MaterialInfo* Cheat_MaterialInfo_C_3;
     UCheat_MaterialInfo* Cheat_MaterialInfo_C_4;
+    UCheat_PerkMaintenance* Cheat_PerkMaintenance;
     class UButton* Cheat_QueryAchievements;
     class UButton* Cheat_ResetAchievement;
     UCheat_RoomList* Cheat_RoomList;
     UCheat_MiscUpgradesItem* Cheat_SecondItem;
+    UCheat_SetPerk* Cheat_SetPerk;
+    UCheat_SetProficiency* Cheat_SetProficiency_78;
     UCheat_SetPromotionRank* Cheat_SetPromotionRank;
     UCheat_MiscUpgradesItem* Cheat_SixthItem;
     UCheat_MiscUpgradesItem* Cheat_ThirdItem;

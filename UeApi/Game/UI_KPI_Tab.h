@@ -16,6 +16,7 @@ public:
     UE_CLASS("/Game/UI/HUD_SpaceRig/KPI/UI_KPI_Tab", "UI_KPI_Tab_C");
     virtual void HandleKeyEvent(FKeyEvent InKeyEvent, bool InUp, bool& OutHandled);
     virtual void HandleMouseEvent(const FPointerEvent& InMouseEvent, bool InUp, bool& OutHandled);
+    virtual void OpenTab();
 };
 
 using UI_KPI_Tab_C = ::Game::UI::HUD_SpaceRig::KPI::UI_KPI_Tab;

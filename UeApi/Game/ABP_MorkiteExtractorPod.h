@@ -56,7 +56,7 @@ public:
     UBP_Extractor_Shell* BP_Extractor_Shell1;
     UBP_Extractor_Shell* BP_Extractor_Shell;
     class USingleUsableComponent* SingleUsable;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UAutoCarverComponent* AutoCarver;
     class UTerrainScannerStaticMesh* TerrainScannerStaticMesh;
     class UOutlineComponent* outline;
@@ -100,7 +100,7 @@ private:
         static constexpr const char* BP_Extractor_Shell1__UeScsNode = "e1669e4fc60aa1428850f066613e31d0";
         static constexpr const char* BP_Extractor_Shell__UeScsNode = "06efc63cd9d01d4b808d80ef399db75d";
         static constexpr const char* SingleUsable__UeScsNode = "37719eeab37817478e26c1e714894830";
-        static constexpr const char* Drill__UeScsNode = "8b41d86b4df7d94a893edfe87e616dd3";
+        static constexpr const char* drill__UeScsNode = "8b41d86b4df7d94a893edfe87e616dd3";
         static constexpr const char* AutoCarver__UeScsNode = "3f0a28f2f23c2d4facd465b3d50f1663";
         static constexpr const char* TerrainScannerStaticMesh__UeScsNode = "71802759c886824abc8bd7e0a5c2e1a6";
         static constexpr const char* outline__UeScsNode = "7edea3a92f731e41b5af8e020f59d25e";

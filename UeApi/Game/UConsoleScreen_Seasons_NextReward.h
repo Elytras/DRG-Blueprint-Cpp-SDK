@@ -24,7 +24,7 @@ public:
     using UITM_Season_CharacterIcon = ::Game::UI::Menu_Seasons::UITM_Season_CharacterIcon;
     using UITM_Season_RewardImageSingle = ::Game::UI::Menu_Seasons::UITM_Season_RewardImageSingle;
     FPointerToUberGraphFrame UberGraphFrame;
-    UE_READONLY class UWidgetAnimation* BGglow;
+    UE_READONLY class UWidgetAnimation* BgGlow;
     class UBorder* Border_3;
     class UImage* I_Background;
     class UImage* I_Gradient;

@@ -11,10 +11,8 @@ A member is here if and only if AssetGen can compile a use of it.
 class AActor;
 class APlayerCharacter;
 class UBoxComponent;
-class UDialogDataAsset;
 class UPrimitiveComponent;
 class USceneComponent;
-class USoundBase;
 class UStaticMeshComponent;
 namespace Game { namespace GameElements { namespace Resources { namespace Embedded { namespace Gems { class ABP_Gem; }}}}}
 
@@ -36,10 +34,10 @@ public:
     TArray<class AActor*> ToAlert;
     bool HasPlayedGemMissionShout;
     bool HasPlayedBoneCollectorShout;
-    class USoundBase* AllTerrainScannerNotification;
-    class UDialogDataAsset* TerrainScannerUpdatedShout;
+    bool CollectorLost;
+    bool HasPlayedBoneCollectorLostShout;
     virtual void ExecuteUbergraph_BP_TunnelEventBase(int EntryPoint);
-    UE_MULTICAST virtual void All_TerrainScannerUpdated();
+    virtual void OnBoneCollectorLost();
     UE_PROTECTED virtual void OnAllGemsReleased();
     virtual void BndEvt__BP_TunnelEventBase_ShowTerrainScannerTrigger_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
     virtual void CarveChildren(class USceneComponent* Parent);
@@ -48,6 +46,9 @@ public:
     virtual void PlayGemMissionShout();
     virtual void PlayFoundBoneCollectorShout();
     virtual void SetBeaconVisibility(bool IsVisible);
+    virtual void OnRep_CollectorLost();
+    virtual void UpdateBeacon();
+    virtual void PlayCollectorLostShout();
 private:
     struct UeMarkers
     {
@@ -55,6 +56,7 @@ private:
         static constexpr const char* TerrainScannerMesh__UeScsNode = "d9a704583bc3834eaddd2b467066360f";
         static constexpr const char* OnEnteredTrigger__UeScsNode = "9d31dfadbbd7944792ea81e04a95c875";
         static constexpr const char* AnyPlayerHasEntered__Replicated = "OnRep_AnyPlayerHasEntered:";
+        static constexpr const char* CollectorLost__Replicated = "OnRep_CollectorLost:";
     };
 };
 

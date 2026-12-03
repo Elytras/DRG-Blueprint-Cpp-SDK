@@ -13,7 +13,7 @@ class AFSDMiningHead;
 class AFSDRefinery;
 class AMolly;
 class ATeamTransport;
-class UClass;
+class UPawnStat;
 
 namespace Game { namespace GameElements { namespace KPI { namespace Perks {
 
@@ -22,21 +22,21 @@ class UBP_ExpertDepositorLogic : public UPerkLogic
 public:
     UE_CLASS("/Game/GameElements/KPI/Perks/BP_ExpertDepositorLogic", "BP_ExpertDepositorLogic_C");
     FPointerToUberGraphFrame UberGraphFrame;
-    int MollyEffectRank1;
+    float DamageResistanceValue;
     class AMolly* Molly;
-    float MinDistance;
-    int MollyEffectRank2;
-    class UClass* StatusEffect;
     bool InRange;
     class AFSDMiningHead* MineHead;
     class AFSDRefinery* Refinery;
     class ATeamTransport* DropPod;
+    float range;
+    class UPawnStat* DamageResistance;
+    class UPawnStat* Distance;
     virtual void ExecuteUbergraph_BP_ExpertDepositorLogic(int EntryPoint);
+    virtual void NextFrame();
     virtual void Try_start_logic();
     virtual void CheckMollyDistance();
     UE_PROTECTED virtual void StartLogic(int Rank);
     virtual void CheckInRange(class AActor* OtherActor);
-    UE_BLUEPRINT_CALLABLE virtual FText GetAdditionalText(int Rank) const;
 private:
     struct UeMarkers
     {

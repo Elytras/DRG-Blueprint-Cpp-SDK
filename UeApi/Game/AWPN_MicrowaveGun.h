@@ -30,6 +30,7 @@ public:
     UE_CLASS("/Game/WeaponsNTools/MicrowaveGun/WPN_MicrowaveGun", "WPN_MicrowaveGun_C");
     using UWeaponDisplay_MicrowaveGun_Heat = ::Game::WeaponsNTools::MicrowaveGun::UWeaponDisplay_MicrowaveGun_Heat;
     FPointerToUberGraphFrame UberGraphFrame;
+    class UAudioComponent* AC_ChargeLevel;
     class UFirstPersonNiagaraComponent* HeatSmoke;
     class UProjectileLauncherComponent* projectileLauncher;
     class UFirstPersonWidgetComponent* Widget_HeatNew;
@@ -42,7 +43,14 @@ public:
     class UAudioComponent* ParticleImpactSoundLoop;
     FVector LastClosestHit;
     bool LastHitEnemy;
+    TArray<class UItemUpgrade*> Upgrades;
     virtual void ExecuteUbergraph_WPN_MicrowaveGun(int EntryPoint);
+    UE_PROTECTED virtual void ReceiveEndPlay(TEnum<EEndPlayReason> EndPlayReason);
+    UE_PROTECTED virtual void FireSoundTailStarted(class UAudioComponent* TailSound, bool wasRelease);
+    UE_PROTECTED virtual void RecieveFiredWeapon();
+    virtual void Upgraded(const TArray<class UItemUpgrade*>& Upgrades_0);
+    UE_PROTECTED virtual void RecieveEquipped();
+    UE_PROTECTED virtual void SinusValueUpdated(float Value);
     UE_PROTECTED virtual void RecieveUnequipped();
     virtual void OnStartCharacterOverheat_Event();
     virtual void BndEvt__WPN_MicrowaveGun_CapsuleHitscanComp_K2Node_ComponentBoundEvent_0_OnClosestHitDelegate__DelegateSignature(const FVector& Location, const FVector& Normal, bool bHitEnemy);
@@ -54,11 +62,13 @@ public:
     UE_PROTECTED virtual void AddedToInventory(class APlayerCharacter* ItemOwner);
     UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
+    UE_PURE virtual bool Has_OC_SinusoidalAmplifier();
     UE_BLUEPRINT_PURE UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;
 private:
     struct UeMarkers
     {
         static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent TPMesh;/Script/FSD.AmmoDriveWeaponAggregator Aggregator;/Script/FSD.CapsuleHitscanComponent CapsuleHitscanComponent;/Script/FSD.DamageComponent ExplodingTargetsDamage;/Script/FSD.DamageComponent MicrowaveDamage;/Script/FSD.DamageComponent RadiantSuperheaterFrostShock;/Script/FSD.DamageComponent RadiantSuperheaterHeat;/Script/FSD.DamageConversionBonus MicrowaveDamage:DamageConversionBonus_0;/Script/FSD.FirstPersonSkeletalMeshComponent FPMesh;/Script/FSD.SkinnableComponent Skinnable;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_2;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_3;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_4;/Script/FSD.UpgradableItemComponent Upgradable";
+        static constexpr const char* AC_ChargeLevel__UeScsNode = "0bd3d889f7f0394db2960910cd12a69a";
         static constexpr const char* HeatSmoke__UeScsNode = "85caf5da71e6624fb9d3bc95d1317795";
         static constexpr const char* projectileLauncher__UeScsNode = "71198f86fe55444fa9b93c76f6a19b1f";
         static constexpr const char* Widget_HeatNew__UeScsNode = "ef9d76635e133e44860e853d1ae40cbb";
@@ -66,6 +76,7 @@ private:
         static constexpr const char* FirstPersonWidget__UeScsNode = "1a8703c1ae7a4f43a4d01d28fe486346";
         static constexpr const char* MuzzlePointLight__UeScsNode = "d81895c14f838642a4ab04da0cfb0d0f";
         static constexpr const char* CrosshairAggregator__UeScsNode = "9db288b98389e04781277486bcc60c7a";
+        static constexpr const char* Has_OC_SinusoidalAmplifier__UeName = "Has OC SinusoidalAmplifier";
     };
 };
 

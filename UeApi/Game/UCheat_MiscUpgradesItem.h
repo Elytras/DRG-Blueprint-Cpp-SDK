@@ -10,6 +10,7 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../SlateCore.h"
 #include "../UMG.h"
 
+class UBorder;
 class UComboBoxString;
 class UScrollBox;
 class UTextBlock;
@@ -21,19 +22,25 @@ class UCheat_MiscUpgradesItem : public UUserWidget
 public:
     UE_CLASS("/Game/UI/Menu_Cheats/Cheat_MiscUpgradesItem", "Cheat_MiscUpgradesItem_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    class UBorder* B_ColorSkins;
     class UTextBlock* ItemName;
     class UComboBoxString* ItemSelect;
+    class UScrollBox* SB_ColorSkins;
     class UScrollBox* SB_MiscUpgrades;
     TEnum<EItemCategory> ItemCategory;
     virtual void ExecuteUbergraph_Cheat_MiscUpgradesItem(int EntryPoint);
+    virtual void Reload_Skins(TEnum<EItemCategory> Category);
+    virtual void Initialize_Skin_SB();
     virtual void Initialize_Current_Item();
     virtual void BndEvt__ItemSelect_K2Node_ComponentBoundEvent_0_OnSelectionChangedEvent__DelegateSignature(FString SelectedItem, TEnum<ESelectInfo> SelectionType);
-    virtual void Initiate_Widget(TEnum<EItemCategory> First_Upgrade_Item);
+    virtual void Initiate_widget(TEnum<EItemCategory> First_Upgrade_Item);
 private:
     struct UeMarkers
     {
+        static constexpr const char* Reload_Skins__UeName = "Reload Skins";
+        static constexpr const char* Initialize_Skin_SB__UeName = "Initialize Skin SB";
         static constexpr const char* Initialize_Current_Item__UeName = "Initialize Current Item";
-        static constexpr const char* Initiate_Widget__UeName = "Initiate Widget";
+        static constexpr const char* Initiate_widget__UeName = "Initiate widget";
     };
 };
 

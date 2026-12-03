@@ -38,7 +38,7 @@ public:
     UI_ImageTinted* Img_PowerStation;
     UI_ImageTinted* Img_PowerStation_Outline;
     int PowerStationIndex;
-    bool destroyed;
+    bool Destroyed;
     class UTexture2D* StationWorking;
     class UTexture2D* StationWorkingOutline;
     class UTexture2D* StationDestroyed;

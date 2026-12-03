@@ -64,6 +64,7 @@ public:
     virtual void CreateSchematicAnnouncement(class USchematic* InSchematic);
     virtual void CreatePickaxeAnnouncement(class UPickaxePart* PickaxePart);
     virtual void CreateVanityAnnouncement(class UVanityItem* VanityItem, class UPlayerCharacterID* VanityOwner);
+    virtual void CreateTattooAnnouncement(class UVanityItem* VanityItem, class UPlayerCharacterID* VanityOwner);
     virtual void CreateEverythingCollectedAnnouncement(FText Message);
 private:
     struct UeMarkers

@@ -47,6 +47,7 @@ public:
     bool RagdolEnabled;
     FTimerHandle RagdollTimer;
     virtual void ExecuteUbergraph_ENE_SpiderBase_Large(int EntryPoint);
+    virtual void NukedDeath();
     virtual void TriggerDissolve();
     virtual void DissolveAfterRagdoll();
     UE_PROTECTED virtual void OnTriggerFadeRagdoll();
@@ -67,8 +68,8 @@ public:
     virtual void MakeElite();
     virtual void DeathDetailedBase(float amount, const FDamageData& DamageData, const TArray<class UDamageTag*>& Tags_0);
     virtual void GibbedDeath();
-    virtual void BurrowingEscape();
     virtual void SpawnLegGib_Local();
+    virtual void BurrowingEscape();
     virtual void TrySpawnEnemies();
     virtual void Play_Body_Death_Effects();
     virtual void ExplodedDeath();

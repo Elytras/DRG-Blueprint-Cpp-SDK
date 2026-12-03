@@ -35,8 +35,8 @@ public:
     class UButton* ClickButton;
     UITM_UpgGear_SideBar_GrenadeSelect_GrenadeIcon_Lock* GrenadeLock;
     class UImage* Icon;
-    class UImage* ICON_BG;
-    class UPlayerCharacterID* PlayerId;
+    class UImage* Icon_BG;
+    class UPlayerCharacterID* playerID;
     class UItemID* itemClass;
     TMulticastInlineDelegate<void(class UItemID* itemClass_0)> ItemEquipped;
     UE_READONLY TEnum<EItemUpgradeStatus> PreviewItemStatus;

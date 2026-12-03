@@ -28,6 +28,7 @@ public:
 private:
     struct UeMarkers
     {
+        static constexpr const char* UeIchRecords = "ICH-DefaultSceneRoot";
         static constexpr const char* UberGraphFrame_BP_BarGlass_Random_C__UeName = "UberGraphFrame";
         static constexpr const char* RandomDrink__Replicated = "OnRep_RandomDrink:";
     };

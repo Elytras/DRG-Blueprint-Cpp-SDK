@@ -22,7 +22,7 @@ public:
     using ABP_Salvage_FuelPod = ::Game::GameElements::Objectives::Salvage::ABP_Salvage_FuelPod;
     FPointerToUberGraphFrame UberGraphFrame_BP_Salvage_FuelPoint_C;
     class UTerrainPlacementComponent* terrainPlacement;
-    ABP_Salvage_FuelPod* pod;
+    ABP_Salvage_FuelPod* Pod;
     TArray<TSoftClassPtr<class UClass>> MoveIfCloseTo;
     FVector InitalLocation;
     int TriesToSpawn;
@@ -40,7 +40,7 @@ private:
     {
         static constexpr const char* UberGraphFrame_BP_Salvage_FuelPoint_C__UeName = "UberGraphFrame";
         static constexpr const char* terrainPlacement__UeScsNode = "fa8b0af428dbeb48a829841b90ba6684";
-        static constexpr const char* pod__Replicated = ":";
+        static constexpr const char* Pod__Replicated = ":";
         static constexpr const char* Call_In_Pod__UeName = "Call In Pod";
     };
 };

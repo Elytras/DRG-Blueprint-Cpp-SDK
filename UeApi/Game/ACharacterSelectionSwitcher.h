@@ -147,6 +147,7 @@ public:
     virtual void CleanVictoryPoseStuff();
     virtual void RestartVanityIdleAnimMonatge();
     virtual void CleanActors();
+    virtual void HandleDrill(class AItem* Item);
     UE_PURE virtual class APlayerCharacter* GetActiveCharacter() const;
     UE_PURE virtual class AActor* GetViewerActor() const;
 private:

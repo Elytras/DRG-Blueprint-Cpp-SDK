@@ -916,6 +916,12 @@ private:
     };
 };
 
+class UBlackboardKeyType : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "BlackboardKeyType");
+};
+
 class UBTNode : public UObject
 {
 public:
@@ -945,16 +951,33 @@ public:
     FBlackboardKeySelector BlackboardKey;
 };
 
-class UBlackboardKeyType : public UObject
+class UAIPerceptionComponent : public UActorComponent
 {
 public:
-    UE_CLASS("/Script/AIModule", "BlackboardKeyType");
-};
-
-class UBlackboardKeyType_Bool : public UBlackboardKeyType
-{
-public:
-    UE_CLASS("/Script/AIModule", "BlackboardKeyType_Bool");
+    UE_CLASS("/Script/AIModule", "AIPerceptionComponent");
+    TArray<class UAISenseConfig*> SensesConfig;
+    TSubclassOf<class UAISense> DominantSense;
+    class AAIController* AIOwner;
+    TMulticastInlineDelegate<void(TArray<class AActor*> UpdatedActors)> OnPerceptionUpdated;
+    TMulticastInlineDelegate<void(class AActor* Actor, FAIStimulus Stimulus)> OnTargetPerceptionUpdated;
+    TMulticastInlineDelegate<void(FActorPerceptionUpdateInfo UpdateInfo)> OnTargetPerceptionInfoUpdated;
+    void ForgetAll();
+    bool GetActorsPerception(class AActor* Actor, FActorPerceptionBlueprintInfo& Info);
+    void OnOwnerEndPlay(class AActor* Actor, TEnum<EEndPlayReason> EndPlayReason);
+    void RequestStimuliListenerUpdate();
+    void SetSenseEnabled(TSubclassOf<class UAISense> SenseClass, bool bEnable);
+    void GetCurrentlyPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
+    void GetKnownPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
+    void GetPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
+    void GetPerceivedHostileActors(TArray<class AActor*>& OutActors) const;
+    void GetPerceivedHostileActorsBySense(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnPerceptionUpdated__UeDispatcher = "Assignable";
+        static constexpr const char* OnTargetPerceptionUpdated__UeDispatcher = "Assignable";
+        static constexpr const char* OnTargetPerceptionInfoUpdated__UeDispatcher = "Assignable";
+    };
 };
 
 class UBTAuxiliaryNode : public UBTNode
@@ -971,72 +994,32 @@ public:
     TEnum<EBTFlowAbortMode> FlowAbortMode;
 };
 
-class IAIPerceptionListenerInterface
+class UPawnAction : public UObject
 {
 public:
-    UE_CLASS("/Script/AIModule", "AIPerceptionListenerInterface");
-};
-
-class UAIHotSpotManager : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "AIHotSpotManager");
-};
-
-class UBlackboardComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/AIModule", "BlackboardComponent");
+    UE_CLASS("/Script/AIModule", "PawnAction");
+    class UPawnAction* ChildAction;
+    class UPawnAction* ParentAction;
+    class UPawnActionsComponent* OwnerComponent;
+    class UObject* Instigator;
     class UBrainComponent* BrainComp;
-    class UBlackboardData* DefaultBlackboardAsset;
-    class UBlackboardData* BlackboardAsset;
-    TArray<class UBlackboardKeyType*> KeyInstances;
-    void ClearValue(const FName& KeyName);
-    void SetValueAsBool(const FName& KeyName, bool boolValue);
-    void SetValueAsClass(const FName& KeyName, class UClass* ClassValue);
-    void SetValueAsEnum(const FName& KeyName, uint8 EnumValue);
-    void SetValueAsFloat(const FName& KeyName, float FloatValue);
-    void SetValueAsInt(const FName& KeyName, int IntValue);
-    void SetValueAsName(const FName& KeyName, FName nameValue);
-    void SetValueAsObject(const FName& KeyName, class UObject* ObjectValue);
-    void SetValueAsRotator(const FName& KeyName, FRotator vectorValue);
-    void SetValueAsString(const FName& KeyName, FString StringValue);
-    void SetValueAsVector(const FName& KeyName, FVector vectorValue);
-    bool GetLocationFromEntry(const FName& KeyName, FVector& ResultLocation) const;
-    bool GetRotationFromEntry(const FName& KeyName, FRotator& ResultRotation) const;
-    UE_PURE bool GetValueAsBool(const FName& KeyName) const;
-    UE_PURE class UClass* GetValueAsClass(const FName& KeyName) const;
-    UE_PURE uint8 GetValueAsEnum(const FName& KeyName) const;
-    UE_PURE float GetValueAsFloat(const FName& KeyName) const;
-    UE_PURE int GetValueAsInt(const FName& KeyName) const;
-    UE_PURE FName GetValueAsName(const FName& KeyName) const;
-    UE_PURE class UObject* GetValueAsObject(const FName& KeyName) const;
-    UE_PURE FRotator GetValueAsRotator(const FName& KeyName) const;
-    UE_PURE FString GetValueAsString(const FName& KeyName) const;
-    UE_PURE FVector GetValueAsVector(const FName& KeyName) const;
-    UE_PURE bool IsVectorValueSet(const FName& KeyName) const;
+    UE_READONLY bool bAllowNewSameClassInstance;
+    bool bReplaceActiveSameClassInstance;
+    bool bShouldPauseMovement;
+    bool bAlwaysNotifyOnFinished;
+    static class UPawnAction* CreateActionInstance(class UObject* WorldContextObject, TSubclassOf<class UPawnAction> ActionClass);
+    static class UPawnAction* CreateActionInstance(TSubclassOf<class UPawnAction> ActionClass);
+    void Finish(TEnum<EPawnActionResult> WithResult);
+    UE_PURE TEnum<EAIRequestPriority> GetActionPriority();
 };
 
-class UAISenseConfig : public UObject
+class UPawnAction_Sequence : public UPawnAction
 {
 public:
-    UE_CLASS("/Script/AIModule", "AISenseConfig");
-    UE_READONLY FColor DebugColor;
-    UE_READONLY float MaxAge;
-    UE_READONLY bool bStartsEnabled;
-};
-
-class UAISenseConfig_Touch : public UAISenseConfig
-{
-public:
-    UE_CLASS("/Script/AIModule", "AISenseConfig_Touch");
-};
-
-class UBTDecorator_BlackboardBase : public UBTDecorator
-{
-public:
-    UE_CLASS("/Script/AIModule", "BTDecorator_BlackboardBase");
-    FBlackboardKeySelector BlackboardKey;
+    UE_CLASS("/Script/AIModule", "PawnAction_Sequence");
+    TArray<class UPawnAction*> ActionSequence;
+    UE_READONLY TEnum<EPawnActionFailHandling> ChildFailureHandlingMode;
+    class UPawnAction* RecentActionCopy;
 };
 
 class UAISense : public UObject
@@ -1050,14 +1033,92 @@ public:
     class UAIPerceptionSystem* PerceptionSystemInstance;
 };
 
-class UAISense_Hearing : public UAISense
+class UNavLocalGridManager : public UObject
 {
 public:
-    UE_CLASS("/Script/AIModule", "AISense_Hearing");
-    TArray<FAINoiseEvent> NoiseEvents;
-    float SpeedOfSoundSq;
-    static void ReportNoiseEvent(class UObject* WorldContextObject, FVector NoiseLocation, float Loudness, class AActor* Instigator, float MaxRange, FName Tag);
-    static void ReportNoiseEvent(FVector NoiseLocation, float Loudness, class AActor* Instigator, float MaxRange, FName Tag);
+    UE_CLASS("/Script/AIModule", "NavLocalGridManager");
+    static int AddLocalNavigationGridForBox(class UObject* WorldContextObject, const FVector& Location, FVector Extent, FRotator Rotation, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForBox(const FVector& Location, FVector Extent, FRotator Rotation, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForCapsule(class UObject* WorldContextObject, const FVector& Location, float CapsuleRadius, float CapsuleHalfHeight, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForCapsule(const FVector& Location, float CapsuleRadius, float CapsuleHalfHeight, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForPoint(class UObject* WorldContextObject, const FVector& Location, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForPoint(const FVector& Location, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForPoints(class UObject* WorldContextObject, const TArray<FVector>& Locations, int Radius2D, float Height, bool bRebuildGrids);
+    static int AddLocalNavigationGridForPoints(const TArray<FVector>& Locations, int Radius2D, float Height, bool bRebuildGrids);
+    static bool FindLocalNavigationGridPath(class UObject* WorldContextObject, const FVector& Start, const FVector& End, TArray<FVector>& PathPoints);
+    static bool FindLocalNavigationGridPath(const FVector& Start, const FVector& End, TArray<FVector>& PathPoints);
+    static void RemoveLocalNavigationGrid(class UObject* WorldContextObject, int GridId, bool bRebuildGrids);
+    static void RemoveLocalNavigationGrid(int GridId, bool bRebuildGrids);
+    static bool SetLocalNavigationGridDensity(class UObject* WorldContextObject, float CellSize);
+    static bool SetLocalNavigationGridDensity(float CellSize);
+};
+
+class UAISense_Team : public UAISense
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISense_Team");
+    TArray<FAITeamStimulusEvent> RegisteredEvents;
+};
+
+class UAISystem : public UAISystemBase
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISystem");
+    FSoftClassPath PerceptionSystemClassName;
+    FSoftClassPath HotSpotManagerClassName;
+    float AcceptanceRadius;
+    float PathfollowingRegularPathPointAcceptanceRadius;
+    float PathfollowingNavLinkAcceptanceRadius;
+    bool bFinishMoveOnGoalOverlap;
+    bool bAcceptPartialPaths;
+    bool bAllowStrafing;
+    bool bEnableBTAITasks;
+    bool bAllowControllersAsEQSQuerier;
+    bool bEnableDebuggerPlugin;
+    bool bForgetStaleActors;
+    bool bAddBlackboardSelfKey;
+    TEnum<ECollisionChannel> DefaultSightCollisionChannel;
+    class UBehaviorTreeManager* BehaviorTreeManager;
+    class UEnvQueryManager* EnvironmentQueryManager;
+    class UAIPerceptionSystem* PerceptionSystem;
+    TArray<class UAIAsyncTaskBlueprintProxy*> AllProxyObjects;
+    class UAIHotSpotManager* HotSpotManager;
+    class UNavLocalGridManager* NavLocalGrids;
+    void AIIgnorePlayers();
+    void AILoggingVerbose();
+};
+
+class UBTDecorator_BlackboardBase : public UBTDecorator
+{
+public:
+    UE_CLASS("/Script/AIModule", "BTDecorator_BlackboardBase");
+    FBlackboardKeySelector BlackboardKey;
+};
+
+class UBlackboardKeyType_NativeEnum : public UBlackboardKeyType
+{
+public:
+    UE_CLASS("/Script/AIModule", "BlackboardKeyType_NativeEnum");
+    FString EnumName;
+    class UEnum* EnumType;
+};
+
+class UEnvQueryItemType : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryItemType");
+};
+
+class UAIPerceptionStimuliSourceComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/AIModule", "AIPerceptionStimuliSourceComponent");
+    UE_READONLY bool bAutoRegisterAsSource;
+    UE_READONLY TArray<TSubclassOf<class UAISense>> RegisterAsSourceForSenses;
+    void RegisterForSense(TSubclassOf<class UAISense> SenseClass);
+    void RegisterWithPerceptionSystem();
+    void UnregisterFromPerceptionSystem();
+    void UnregisterFromSense(TSubclassOf<class UAISense> SenseClass);
 };
 
 class UBTService : public UBTAuxiliaryNode
@@ -1070,42 +1131,16 @@ public:
     bool bRestartTimerOnEachActivation;
 };
 
-class UAIDataProvider : public UObject
+class UEnvQueryContext : public UObject
 {
 public:
-    UE_CLASS("/Script/AIModule", "AIDataProvider");
+    UE_CLASS("/Script/AIModule", "EnvQueryContext");
 };
 
-class UAIDataProvider_QueryParams : public UAIDataProvider
+class UEnvQueryContext_Querier : public UEnvQueryContext
 {
 public:
-    UE_CLASS("/Script/AIModule", "AIDataProvider_QueryParams");
-    FName ParamName;
-    float FloatValue;
-    int IntValue;
-    bool boolValue;
-};
-
-class UAISubsystem : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "AISubsystem");
-    class UAISystem* AISystem;
-};
-
-class UEnvQueryManager : public UAISubsystem
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryManager");
-    TArray<FEnvQueryInstanceCache> InstanceCache;
-    TArray<class UEnvQueryContext*> LocalContexts;
-    TArray<class UEnvQueryInstanceBlueprintWrapper*> GCShieldedWrappers;
-    float MaxAllowedTestingTime;
-    bool bTestQueriesUsingBreadth;
-    int QueryCountWarningThreshold;
-    double QueryCountWarningInterval;
-    static class UEnvQueryInstanceBlueprintWrapper* RunEQSQuery(class UObject* WorldContextObject, class UEnvQuery* QueryTemplate, class UObject* Querier, TEnum<EEnvQueryRunMode> RunMode, TSubclassOf<class UEnvQueryInstanceBlueprintWrapper> WrapperClass);
-    static class UEnvQueryInstanceBlueprintWrapper* RunEQSQuery(class UEnvQuery* QueryTemplate, class UObject* Querier, TEnum<EEnvQueryRunMode> RunMode, TSubclassOf<class UEnvQueryInstanceBlueprintWrapper> WrapperClass);
+    UE_CLASS("/Script/AIModule", "EnvQueryContext_Querier");
 };
 
 class UBrainComponent : public UActorComponent
@@ -1130,6 +1165,29 @@ public:
     void AddCooldownTagDuration(FGameplayTag CooldownTag, float CooldownDuration, bool bAddToExistingDuration);
     void SetDynamicSubtree(FGameplayTag InjectTag, class UBehaviorTree* BehaviorAsset);
     UE_PURE float GetTagCooldownEndTime(FGameplayTag CooldownTag) const;
+};
+
+class UEnvQueryNode : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryNode");
+    int VerNum;
+};
+
+class UEnvQueryGenerator : public UEnvQueryNode
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryGenerator");
+    FString OptionName;
+    TSubclassOf<class UEnvQueryItemType> ItemType;
+    bool bAutoSortTests;
+};
+
+class UEnvQueryGenerator_ProjectedPoints : public UEnvQueryGenerator
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_ProjectedPoints");
+    FEnvTraceData ProjectionData;
 };
 
 class UAIAsyncTaskBlueprintProxy : public UObject
@@ -1171,6 +1229,54 @@ public:
     UE_AUTHORITY_ONLY static void UnlockAIResourcesWithAnimation(class UAnimInstance* AnimInstance, bool bUnlockMovement, bool UnlockAILogic);
 };
 
+class UAIDataProvider : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "AIDataProvider");
+};
+
+class UAIDataProvider_QueryParams : public UAIDataProvider
+{
+public:
+    UE_CLASS("/Script/AIModule", "AIDataProvider_QueryParams");
+    FName ParamName;
+    float FloatValue;
+    int IntValue;
+    bool boolValue;
+};
+
+class UEnvQueryTest : public UEnvQueryNode
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryTest");
+    int TestOrder;
+    TEnum<EEnvTestPurpose> TestPurpose;
+    FString TestComment;
+    TEnum<EEnvTestFilterOperator> MultipleContextFilterOp;
+    TEnum<EEnvTestScoreOperator> MultipleContextScoreOp;
+    TEnum<EEnvTestFilterType> FilterType;
+    FAIDataProviderBoolValue boolValue;
+    FAIDataProviderFloatValue FloatValueMin;
+    FAIDataProviderFloatValue FloatValueMax;
+    TEnum<EEnvTestScoreEquation> ScoringEquation;
+    TEnum<EEnvQueryTestClamping> ClampMinType;
+    TEnum<EEnvQueryTestClamping> ClampMaxType;
+    TEnum<EEQSNormalizationType> NormalizationType;
+    FAIDataProviderFloatValue ScoreClampMin;
+    FAIDataProviderFloatValue ScoreClampMax;
+    FAIDataProviderFloatValue ScoringFactor;
+    FAIDataProviderFloatValue ReferenceValue;
+    bool bDefineReferenceValue;
+    bool bWorkOnFloatValues;
+};
+
+class UEnvQueryTest_Overlap : public UEnvQueryTest
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryTest_Overlap");
+    FEnvOverlapData OverlapData;
+};
+
 class UAIDataProvider_Random : public UAIDataProvider_QueryParams
 {
 public:
@@ -1180,45 +1286,23 @@ public:
     bool bInteger;
 };
 
-class UAIPerceptionComponent : public UActorComponent
+class UAIHotSpotManager : public UObject
 {
 public:
-    UE_CLASS("/Script/AIModule", "AIPerceptionComponent");
-    TArray<class UAISenseConfig*> SensesConfig;
-    TSubclassOf<class UAISense> DominantSense;
-    class AAIController* AIOwner;
-    TMulticastInlineDelegate<void(TArray<class AActor*> UpdatedActors)> OnPerceptionUpdated;
-    TMulticastInlineDelegate<void(class AActor* Actor, FAIStimulus Stimulus)> OnTargetPerceptionUpdated;
-    TMulticastInlineDelegate<void(FActorPerceptionUpdateInfo UpdateInfo)> OnTargetPerceptionInfoUpdated;
-    void ForgetAll();
-    bool GetActorsPerception(class AActor* Actor, FActorPerceptionBlueprintInfo& Info);
-    void OnOwnerEndPlay(class AActor* Actor, TEnum<EEndPlayReason> EndPlayReason);
-    void RequestStimuliListenerUpdate();
-    void SetSenseEnabled(TSubclassOf<class UAISense> SenseClass, bool bEnable);
-    void GetCurrentlyPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
-    void GetKnownPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
-    void GetPerceivedActors(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
-    void GetPerceivedHostileActors(TArray<class AActor*>& OutActors) const;
-    void GetPerceivedHostileActorsBySense(TSubclassOf<class UAISense> SenseToUse, TArray<class AActor*>& OutActors) const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnPerceptionUpdated__UeDispatcher = "Assignable";
-        static constexpr const char* OnTargetPerceptionUpdated__UeDispatcher = "Assignable";
-        static constexpr const char* OnTargetPerceptionInfoUpdated__UeDispatcher = "Assignable";
-    };
+    UE_CLASS("/Script/AIModule", "AIHotSpotManager");
 };
 
-class UAIPerceptionStimuliSourceComponent : public UActorComponent
+class IAIPerceptionListenerInterface
 {
 public:
-    UE_CLASS("/Script/AIModule", "AIPerceptionStimuliSourceComponent");
-    UE_READONLY bool bAutoRegisterAsSource;
-    UE_READONLY TArray<TSubclassOf<class UAISense>> RegisterAsSourceForSenses;
-    void RegisterForSense(TSubclassOf<class UAISense> SenseClass);
-    void RegisterWithPerceptionSystem();
-    void UnregisterFromPerceptionSystem();
-    void UnregisterFromSense(TSubclassOf<class UAISense> SenseClass);
+    UE_CLASS("/Script/AIModule", "AIPerceptionListenerInterface");
+};
+
+class UAISubsystem : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISubsystem");
+    class UAISystem* AISystem;
 };
 
 class UAIPerceptionSystem : public UAISubsystem
@@ -1241,6 +1325,12 @@ class IAIResourceInterface
 {
 public:
     UE_CLASS("/Script/AIModule", "AIResourceInterface");
+};
+
+class IEQSQueryResultSourceInterface
+{
+public:
+    UE_CLASS("/Script/AIModule", "EQSQueryResultSourceInterface");
 };
 
 class UAIResource_Movement : public UGameplayTaskResource
@@ -1280,6 +1370,22 @@ public:
     static void ReportDamageEvent(class AActor* DamagedActor, class AActor* Instigator, float damageAmount, FVector EventLocation, FVector HitLocation, FName Tag);
 };
 
+class UAISense_Hearing : public UAISense
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISense_Hearing");
+    TArray<FAINoiseEvent> NoiseEvents;
+    float SpeedOfSoundSq;
+    static void ReportNoiseEvent(class UObject* WorldContextObject, FVector NoiseLocation, float Loudness, class AActor* Instigator, float MaxRange, FName Tag);
+    static void ReportNoiseEvent(FVector NoiseLocation, float Loudness, class AActor* Instigator, float MaxRange, FName Tag);
+};
+
+class UVisualLoggerExtension : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "VisualLoggerExtension");
+};
+
 class UAISense_Prediction : public UAISense
 {
 public:
@@ -1301,13 +1407,6 @@ public:
     float SightLimitQueryImportance;
 };
 
-class UAISense_Team : public UAISense
-{
-public:
-    UE_CLASS("/Script/AIModule", "AISense_Team");
-    TArray<FAITeamStimulusEvent> RegisteredEvents;
-};
-
 class UAISense_Touch : public UAISense
 {
 public:
@@ -1319,6 +1418,21 @@ class UAISenseBlueprintListener : public UUserDefinedStruct
 {
 public:
     UE_CLASS("/Script/AIModule", "AISenseBlueprintListener");
+};
+
+class UAISenseConfig : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISenseConfig");
+    UE_READONLY FColor DebugColor;
+    UE_READONLY float MaxAge;
+    UE_READONLY bool bStartsEnabled;
+};
+
+class UEnvQueryTest_Random : public UEnvQueryTest
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryTest_Random");
 };
 
 class UAISenseConfig_Blueprint : public UAISenseConfig
@@ -1352,6 +1466,20 @@ public:
     UE_CLASS("/Script/AIModule", "AISenseConfig_Prediction");
 };
 
+class UPawnActionsComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/AIModule", "PawnActionsComponent");
+    UE_READONLY class APawn* ControlledPawn;
+    TArray<FPawnActionStack> ActionStacks;
+    TArray<FPawnActionEvent> ActionEvents;
+    class UPawnAction* CurrentAction;
+    static bool K2_PerformAction(class APawn* Pawn, class UPawnAction* Action, TEnum<EAIRequestPriority> Priority);
+    TEnum<EPawnActionAbortState> K2_AbortAction(class UPawnAction* ActionToAbort);
+    TEnum<EPawnActionAbortState> K2_ForceAbortAction(class UPawnAction* ActionToAbort);
+    bool K2_PushAction(class UPawnAction* NewAction, TEnum<EAIRequestPriority> Priority, class UObject* Instigator);
+};
+
 class UAISenseConfig_Sight : public UAISenseConfig
 {
 public:
@@ -1372,10 +1500,36 @@ public:
     UE_CLASS("/Script/AIModule", "AISenseConfig_Team");
 };
 
+class UEnvQueryDebugHelpers : public UObject
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryDebugHelpers");
+};
+
+class UAISenseConfig_Touch : public UAISenseConfig
+{
+public:
+    UE_CLASS("/Script/AIModule", "AISenseConfig_Touch");
+};
+
 class UAISenseEvent : public UObject
 {
 public:
     UE_CLASS("/Script/AIModule", "AISenseEvent");
+};
+
+class AGridPathAIController : public AAIController
+{
+public:
+    UE_CLASS("/Script/AIModule", "GridPathAIController");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ActionsComp__UeSubobject = "ActionsComp /Script/AIModule.PawnActionsComponent";
+        static constexpr const char* PathFollowingComponent__UeSubobject = "PathFollowingComponent /Script/AIModule.GridPathFollowingComponent";
+        static constexpr const char* RootComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
+        static constexpr const char* TransformComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
+    };
 };
 
 class UAISenseEvent_Damage : public UAISenseEvent
@@ -1392,38 +1546,23 @@ public:
     FAINoiseEvent Event;
 };
 
+class UEnvQueryGenerator_BlueprintBase : public UEnvQueryGenerator
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_BlueprintBase");
+    FText GeneratorsActionDescription;
+    TSubclassOf<class UEnvQueryContext> Context;
+    TSubclassOf<class UEnvQueryItemType> GeneratedItemType;
+    void AddGeneratedActor(class AActor* GeneratedActor) const;
+    void AddGeneratedVector(FVector GeneratedVector) const;
+    void DoItemGeneration(const TArray<FVector>& ContextLocations) const;
+    UE_PURE class UObject* GetQuerier() const;
+};
+
 class IAISightTargetInterface
 {
 public:
     UE_CLASS("/Script/AIModule", "AISightTargetInterface");
-};
-
-class UAISystem : public UAISystemBase
-{
-public:
-    UE_CLASS("/Script/AIModule", "AISystem");
-    FSoftClassPath PerceptionSystemClassName;
-    FSoftClassPath HotSpotManagerClassName;
-    float AcceptanceRadius;
-    float PathfollowingRegularPathPointAcceptanceRadius;
-    float PathfollowingNavLinkAcceptanceRadius;
-    bool bFinishMoveOnGoalOverlap;
-    bool bAcceptPartialPaths;
-    bool bAllowStrafing;
-    bool bEnableBTAITasks;
-    bool bAllowControllersAsEQSQuerier;
-    bool bEnableDebuggerPlugin;
-    bool bForgetStaleActors;
-    bool bAddBlackboardSelfKey;
-    TEnum<ECollisionChannel> DefaultSightCollisionChannel;
-    class UBehaviorTreeManager* BehaviorTreeManager;
-    class UEnvQueryManager* EnvironmentQueryManager;
-    class UAIPerceptionSystem* PerceptionSystem;
-    TArray<class UAIAsyncTaskBlueprintProxy*> AllProxyObjects;
-    class UAIHotSpotManager* HotSpotManager;
-    class UNavLocalGridManager* NavLocalGrids;
-    void AIIgnorePlayers();
-    void AILoggingVerbose();
 };
 
 class UAITask : public UGameplayTask
@@ -1437,6 +1576,13 @@ class UAITask_LockLogic : public UAITask
 {
 public:
     UE_CLASS("/Script/AIModule", "AITask_LockLogic");
+};
+
+class UEnvQueryGenerator_CurrentLocation : public UEnvQueryGenerator
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_CurrentLocation");
+    TSubclassOf<class UEnvQueryContext> QueryContext;
 };
 
 class UAITask_MoveTo : public UAITask
@@ -1460,6 +1606,23 @@ class UAITask_RunEQS : public UAITask
 public:
     UE_CLASS("/Script/AIModule", "AITask_RunEQS");
     static class UAITask_RunEQS* RunEQS(class AAIController* Controller, class UEnvQuery* QueryTemplate);
+};
+
+class UPawnAction_Move : public UPawnAction
+{
+public:
+    UE_CLASS("/Script/AIModule", "PawnAction_Move");
+    class AActor* GoalActor;
+    FVector GoalLocation;
+    float AcceptableRadius;
+    TSubclassOf<class UNavigationQueryFilter> FilterClass;
+    bool bAllowStrafe;
+    bool bFinishOnOverlap;
+    bool bUsePathfinding;
+    bool bAllowPartialPath;
+    bool bProjectGoalToNavigation;
+    bool bUpdatePathToGoal;
+    bool bAbortChildActionOnPathChange;
 };
 
 class UBehaviorTree : public UObject
@@ -1494,6 +1657,40 @@ public:
     UE_PURE class UBlackboardData* GetBlackboardAsset() const;
 };
 
+class UBlackboardComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/AIModule", "BlackboardComponent");
+    class UBrainComponent* BrainComp;
+    class UBlackboardData* DefaultBlackboardAsset;
+    class UBlackboardData* BlackboardAsset;
+    TArray<class UBlackboardKeyType*> KeyInstances;
+    void ClearValue(const FName& KeyName);
+    void SetValueAsBool(const FName& KeyName, bool boolValue);
+    void SetValueAsClass(const FName& KeyName, class UClass* ClassValue);
+    void SetValueAsEnum(const FName& KeyName, uint8 EnumValue);
+    void SetValueAsFloat(const FName& KeyName, float FloatValue);
+    void SetValueAsInt(const FName& KeyName, int IntValue);
+    void SetValueAsName(const FName& KeyName, FName nameValue);
+    void SetValueAsObject(const FName& KeyName, class UObject* ObjectValue);
+    void SetValueAsRotator(const FName& KeyName, FRotator vectorValue);
+    void SetValueAsString(const FName& KeyName, FString StringValue);
+    void SetValueAsVector(const FName& KeyName, FVector vectorValue);
+    bool GetLocationFromEntry(const FName& KeyName, FVector& ResultLocation) const;
+    bool GetRotationFromEntry(const FName& KeyName, FRotator& ResultRotation) const;
+    UE_PURE bool GetValueAsBool(const FName& KeyName) const;
+    UE_PURE class UClass* GetValueAsClass(const FName& KeyName) const;
+    UE_PURE uint8 GetValueAsEnum(const FName& KeyName) const;
+    UE_PURE float GetValueAsFloat(const FName& KeyName) const;
+    UE_PURE int GetValueAsInt(const FName& KeyName) const;
+    UE_PURE FName GetValueAsName(const FName& KeyName) const;
+    UE_PURE class UObject* GetValueAsObject(const FName& KeyName) const;
+    UE_PURE FRotator GetValueAsRotator(const FName& KeyName) const;
+    UE_PURE FString GetValueAsString(const FName& KeyName) const;
+    UE_PURE FVector GetValueAsVector(const FName& KeyName) const;
+    UE_PURE bool IsVectorValueSet(const FName& KeyName) const;
+};
+
 class UBlackboardData : public UDataAsset
 {
 public:
@@ -1501,6 +1698,12 @@ public:
     class UBlackboardData* Parent;
     TArray<FBlackboardEntry> Keys;
     bool bHasSynchronizedKeys;
+};
+
+class UBlackboardKeyType_Bool : public UBlackboardKeyType
+{
+public:
+    UE_CLASS("/Script/AIModule", "BlackboardKeyType_Bool");
 };
 
 class UBlackboardKeyType_Class : public UBlackboardKeyType
@@ -1535,14 +1738,6 @@ class UBlackboardKeyType_Name : public UBlackboardKeyType
 {
 public:
     UE_CLASS("/Script/AIModule", "BlackboardKeyType_Name");
-};
-
-class UBlackboardKeyType_NativeEnum : public UBlackboardKeyType
-{
-public:
-    UE_CLASS("/Script/AIModule", "BlackboardKeyType_NativeEnum");
-    FString EnumName;
-    class UEnum* EnumType;
 };
 
 class UBlackboardKeyType_Object : public UBlackboardKeyType
@@ -2067,12 +2262,6 @@ public:
     TArray<class UEnvQueryOption*> options;
 };
 
-class UEnvQueryContext : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryContext");
-};
-
 class UEnvQueryContext_BlueprintBase : public UEnvQueryContext
 {
 public:
@@ -2089,34 +2278,6 @@ public:
     UE_CLASS("/Script/AIModule", "EnvQueryContext_Item");
 };
 
-class UEnvQueryContext_Querier : public UEnvQueryContext
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryContext_Querier");
-};
-
-class UEnvQueryDebugHelpers : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryDebugHelpers");
-};
-
-class UEnvQueryNode : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryNode");
-    int VerNum;
-};
-
-class UEnvQueryGenerator : public UEnvQueryNode
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryGenerator");
-    FString OptionName;
-    TSubclassOf<class UEnvQueryItemType> ItemType;
-    bool bAutoSortTests;
-};
-
 class UEnvQueryGenerator_ActorsOfClass : public UEnvQueryGenerator
 {
 public:
@@ -2125,19 +2286,6 @@ public:
     FAIDataProviderBoolValue GenerateOnlyActorsInRadius;
     FAIDataProviderFloatValue SearchRadius;
     TSubclassOf<class UEnvQueryContext> SearchCenter;
-};
-
-class UEnvQueryGenerator_BlueprintBase : public UEnvQueryGenerator
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_BlueprintBase");
-    FText GeneratorsActionDescription;
-    TSubclassOf<class UEnvQueryContext> Context;
-    TSubclassOf<class UEnvQueryItemType> GeneratedItemType;
-    void AddGeneratedActor(class AActor* GeneratedActor) const;
-    void AddGeneratedVector(FVector GeneratedVector) const;
-    void DoItemGeneration(const TArray<FVector>& ContextLocations) const;
-    UE_PURE class UObject* GetQuerier() const;
 };
 
 class UEnvQueryGenerator_Composite : public UEnvQueryGenerator
@@ -2150,13 +2298,6 @@ public:
     TSubclassOf<class UEnvQueryItemType> ForcedItemType;
 };
 
-class UEnvQueryGenerator_ProjectedPoints : public UEnvQueryGenerator
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_ProjectedPoints");
-    FEnvTraceData ProjectionData;
-};
-
 class UEnvQueryGenerator_Cone : public UEnvQueryGenerator_ProjectedPoints
 {
 public:
@@ -2167,13 +2308,6 @@ public:
     FAIDataProviderFloatValue range;
     TSubclassOf<class UEnvQueryContext> CenterActor;
     bool bIncludeContextLocation;
-};
-
-class UEnvQueryGenerator_CurrentLocation : public UEnvQueryGenerator
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryGenerator_CurrentLocation");
-    TSubclassOf<class UEnvQueryContext> QueryContext;
 };
 
 class UEnvQueryGenerator_Donut : public UEnvQueryGenerator_ProjectedPoints
@@ -2248,12 +2382,6 @@ private:
     };
 };
 
-class UEnvQueryItemType : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryItemType");
-};
-
 class UEnvQueryItemType_VectorBase : public UEnvQueryItemType
 {
 public:
@@ -2284,37 +2412,27 @@ public:
     UE_CLASS("/Script/AIModule", "EnvQueryItemType_Point");
 };
 
+class UEnvQueryManager : public UAISubsystem
+{
+public:
+    UE_CLASS("/Script/AIModule", "EnvQueryManager");
+    TArray<FEnvQueryInstanceCache> InstanceCache;
+    TArray<class UEnvQueryContext*> LocalContexts;
+    TArray<class UEnvQueryInstanceBlueprintWrapper*> GCShieldedWrappers;
+    float MaxAllowedTestingTime;
+    bool bTestQueriesUsingBreadth;
+    int QueryCountWarningThreshold;
+    double QueryCountWarningInterval;
+    static class UEnvQueryInstanceBlueprintWrapper* RunEQSQuery(class UObject* WorldContextObject, class UEnvQuery* QueryTemplate, class UObject* Querier, TEnum<EEnvQueryRunMode> RunMode, TSubclassOf<class UEnvQueryInstanceBlueprintWrapper> WrapperClass);
+    static class UEnvQueryInstanceBlueprintWrapper* RunEQSQuery(class UEnvQuery* QueryTemplate, class UObject* Querier, TEnum<EEnvQueryRunMode> RunMode, TSubclassOf<class UEnvQueryInstanceBlueprintWrapper> WrapperClass);
+};
+
 class UEnvQueryOption : public UObject
 {
 public:
     UE_CLASS("/Script/AIModule", "EnvQueryOption");
     class UEnvQueryGenerator* Generator;
     TArray<class UEnvQueryTest*> Tests;
-};
-
-class UEnvQueryTest : public UEnvQueryNode
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryTest");
-    int TestOrder;
-    TEnum<EEnvTestPurpose> TestPurpose;
-    FString TestComment;
-    TEnum<EEnvTestFilterOperator> MultipleContextFilterOp;
-    TEnum<EEnvTestScoreOperator> MultipleContextScoreOp;
-    TEnum<EEnvTestFilterType> FilterType;
-    FAIDataProviderBoolValue boolValue;
-    FAIDataProviderFloatValue FloatValueMin;
-    FAIDataProviderFloatValue FloatValueMax;
-    TEnum<EEnvTestScoreEquation> ScoringEquation;
-    TEnum<EEnvQueryTestClamping> ClampMinType;
-    TEnum<EEnvQueryTestClamping> ClampMaxType;
-    TEnum<EEQSNormalizationType> NormalizationType;
-    FAIDataProviderFloatValue ScoreClampMin;
-    FAIDataProviderFloatValue ScoreClampMax;
-    FAIDataProviderFloatValue ScoringFactor;
-    FAIDataProviderFloatValue ReferenceValue;
-    bool bDefineReferenceValue;
-    bool bWorkOnFloatValues;
 };
 
 class UEnvQueryTest_Distance : public UEnvQueryTest
@@ -2345,13 +2463,6 @@ public:
     FGameplayTagContainer GameplayTags;
 };
 
-class UEnvQueryTest_Overlap : public UEnvQueryTest
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryTest_Overlap");
-    FEnvOverlapData OverlapData;
-};
-
 class UEnvQueryTest_Pathfinding : public UEnvQueryTest
 {
 public:
@@ -2375,12 +2486,6 @@ class UEnvQueryTest_Project : public UEnvQueryTest
 public:
     UE_CLASS("/Script/AIModule", "EnvQueryTest_Project");
     FEnvTraceData ProjectionData;
-};
-
-class UEnvQueryTest_Random : public UEnvQueryTest
-{
-public:
-    UE_CLASS("/Script/AIModule", "EnvQueryTest_Random");
 };
 
 class UEnvQueryTest_Trace : public UEnvQueryTest
@@ -2407,12 +2512,6 @@ class UEnvQueryTypes : public UObject
 {
 public:
     UE_CLASS("/Script/AIModule", "EnvQueryTypes");
-};
-
-class IEQSQueryResultSourceInterface
-{
-public:
-    UE_CLASS("/Script/AIModule", "EQSQueryResultSourceInterface");
 };
 
 class UEQSRenderingComponent : public UPrimitiveComponent
@@ -2453,20 +2552,6 @@ public:
     UE_CLASS("/Script/AIModule", "GenericTeamAgentInterface");
 };
 
-class AGridPathAIController : public AAIController
-{
-public:
-    UE_CLASS("/Script/AIModule", "GridPathAIController");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* ActionsComp__UeSubobject = "ActionsComp /Script/AIModule.PawnActionsComponent";
-        static constexpr const char* PathFollowingComponent__UeSubobject = "PathFollowingComponent /Script/AIModule.GridPathFollowingComponent";
-        static constexpr const char* RootComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
-        static constexpr const char* TransformComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
-    };
-};
-
 class UGridPathFollowingComponent : public UPathFollowingComponent
 {
 public:
@@ -2503,49 +2588,10 @@ private:
     };
 };
 
-class UNavLocalGridManager : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "NavLocalGridManager");
-    static int AddLocalNavigationGridForBox(class UObject* WorldContextObject, const FVector& Location, FVector Extent, FRotator Rotation, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForBox(const FVector& Location, FVector Extent, FRotator Rotation, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForCapsule(class UObject* WorldContextObject, const FVector& Location, float CapsuleRadius, float CapsuleHalfHeight, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForCapsule(const FVector& Location, float CapsuleRadius, float CapsuleHalfHeight, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForPoint(class UObject* WorldContextObject, const FVector& Location, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForPoint(const FVector& Location, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForPoints(class UObject* WorldContextObject, const TArray<FVector>& Locations, int Radius2D, float Height, bool bRebuildGrids);
-    static int AddLocalNavigationGridForPoints(const TArray<FVector>& Locations, int Radius2D, float Height, bool bRebuildGrids);
-    static bool FindLocalNavigationGridPath(class UObject* WorldContextObject, const FVector& Start, const FVector& End, TArray<FVector>& PathPoints);
-    static bool FindLocalNavigationGridPath(const FVector& Start, const FVector& End, TArray<FVector>& PathPoints);
-    static void RemoveLocalNavigationGrid(class UObject* WorldContextObject, int GridId, bool bRebuildGrids);
-    static void RemoveLocalNavigationGrid(int GridId, bool bRebuildGrids);
-    static bool SetLocalNavigationGridDensity(class UObject* WorldContextObject, float CellSize);
-    static bool SetLocalNavigationGridDensity(float CellSize);
-};
-
 class UPathFollowingManager : public UObject
 {
 public:
     UE_CLASS("/Script/AIModule", "PathFollowingManager");
-};
-
-class UPawnAction : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "PawnAction");
-    class UPawnAction* ChildAction;
-    class UPawnAction* ParentAction;
-    class UPawnActionsComponent* OwnerComponent;
-    class UObject* Instigator;
-    class UBrainComponent* BrainComp;
-    UE_READONLY bool bAllowNewSameClassInstance;
-    bool bReplaceActiveSameClassInstance;
-    bool bShouldPauseMovement;
-    bool bAlwaysNotifyOnFinished;
-    static class UPawnAction* CreateActionInstance(class UObject* WorldContextObject, TSubclassOf<class UPawnAction> ActionClass);
-    static class UPawnAction* CreateActionInstance(TSubclassOf<class UPawnAction> ActionClass);
-    void Finish(TEnum<EPawnActionResult> WithResult);
-    UE_PURE TEnum<EAIRequestPriority> GetActionPriority();
 };
 
 class UPawnAction_BlueprintBase : public UPawnAction
@@ -2559,23 +2605,6 @@ public:
     void ActionTick(class APawn* ControlledPawn, float DeltaSeconds);
 };
 
-class UPawnAction_Move : public UPawnAction
-{
-public:
-    UE_CLASS("/Script/AIModule", "PawnAction_Move");
-    class AActor* GoalActor;
-    FVector GoalLocation;
-    float AcceptableRadius;
-    TSubclassOf<class UNavigationQueryFilter> FilterClass;
-    bool bAllowStrafe;
-    bool bFinishOnOverlap;
-    bool bUsePathfinding;
-    bool bAllowPartialPath;
-    bool bProjectGoalToNavigation;
-    bool bUpdatePathToGoal;
-    bool bAbortChildActionOnPathChange;
-};
-
 class UPawnAction_Repeat : public UPawnAction
 {
 public:
@@ -2585,34 +2614,11 @@ public:
     UE_READONLY TEnum<EPawnActionFailHandling> ChildFailureHandlingMode;
 };
 
-class UPawnAction_Sequence : public UPawnAction
-{
-public:
-    UE_CLASS("/Script/AIModule", "PawnAction_Sequence");
-    TArray<class UPawnAction*> ActionSequence;
-    UE_READONLY TEnum<EPawnActionFailHandling> ChildFailureHandlingMode;
-    class UPawnAction* RecentActionCopy;
-};
-
 class UPawnAction_Wait : public UPawnAction
 {
 public:
     UE_CLASS("/Script/AIModule", "PawnAction_Wait");
     float TimeToWait;
-};
-
-class UPawnActionsComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/AIModule", "PawnActionsComponent");
-    UE_READONLY class APawn* ControlledPawn;
-    TArray<FPawnActionStack> ActionStacks;
-    TArray<FPawnActionEvent> ActionEvents;
-    class UPawnAction* CurrentAction;
-    static bool K2_PerformAction(class APawn* Pawn, class UPawnAction* Action, TEnum<EAIRequestPriority> Priority);
-    TEnum<EPawnActionAbortState> K2_AbortAction(class UPawnAction* ActionToAbort);
-    TEnum<EPawnActionAbortState> K2_ForceAbortAction(class UPawnAction* ActionToAbort);
-    bool K2_PushAction(class UPawnAction* NewAction, TEnum<EAIRequestPriority> Priority, class UObject* Instigator);
 };
 
 class UPawnSensingComponent : public UActorComponent
@@ -2643,10 +2649,4 @@ private:
         static constexpr const char* OnSeePawn__UeDispatcher = "Assignable";
         static constexpr const char* OnHearNoise__UeDispatcher = "Assignable";
     };
-};
-
-class UVisualLoggerExtension : public UObject
-{
-public:
-    UE_CLASS("/Script/AIModule", "VisualLoggerExtension");
 };

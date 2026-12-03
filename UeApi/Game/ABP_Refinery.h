@@ -114,7 +114,7 @@ public:
     class USimpleObjectInfoComponent* SimpleObjectInfo;
     class UActorTrackingComponent* ActorTracking;
     class UTerrainPlacementComponent* terrainPlacement;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UEnemyWaveController* ActiveRefiningWave;
     TArray<class APipelineStart*> CompletedPipelines;
     class UEnemyWaveController* ActiveRefiningWaveConstant;
@@ -225,7 +225,7 @@ private:
         static constexpr const char* SimpleObjectInfo__UeScsNode = "6ca8d6987154594ea0a85b2792a2cc37";
         static constexpr const char* ActorTracking__UeScsNode = "b7e051f4dffb2d4a99188c0adac24f4e";
         static constexpr const char* terrainPlacement__UeScsNode = "741c9774058efc4897576dda54d40bc2";
-        static constexpr const char* Drill__UeScsNode = "7669438900bc16488a6ffda782616b96";
+        static constexpr const char* drill__UeScsNode = "7669438900bc16488a6ffda782616b96";
         static constexpr const char* Mission_Shouts_on_State_Changed__UeName = "Mission Shouts on State Changed";
         static constexpr const char* Spawn_Landing_Zone__UeName = "Spawn Landing Zone";
     };

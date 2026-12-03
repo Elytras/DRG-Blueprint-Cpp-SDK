@@ -52,6 +52,8 @@ public:
     UITM_Wardrobe_ItemSlot_Vanity* Slot_Moustache;
     UITM_Wardrobe_ItemSlot_Vanity* Slot_SideBurns;
     UITM_Wardrobe_ItemSlot_Vanity* Slot_SkinColor;
+    UITM_Wardrobe_ItemSlot_Vanity* Slot_TattooLeft;
+    UITM_Wardrobe_ItemSlot_Vanity* Slot_TattooRight;
     UITM_Wardrobe_ItemSlot_VictoryMoves* Slot_VictoryMoves;
     class UVerticalBox* SlotsLeftBox;
     class UVerticalBox* SlotsRightBox;

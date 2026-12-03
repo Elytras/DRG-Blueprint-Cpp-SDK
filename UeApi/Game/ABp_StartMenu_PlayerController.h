@@ -44,12 +44,12 @@ public:
     TArray<class UNiagaraComponent*> SpawnedParticles;
     bool Force_Intro_Screen;
     FString Current_Id;
-    virtual void OnModdedSaveCancelled();
     UE_BLUEPRINT_PURE virtual void ShouldPromptUserToDeleteMainSaves(bool& Should, TArray<class UFSDSaveGame*>& outMainSaves);
     virtual void Prompt_Delete_Main_Save(TArray<class UFSDSaveGame*>& Saves);
+    virtual void OnModdedSaveCancelled();
     virtual void ModdingSavegameCheck(bool& WaitForCallback);
-    virtual void JoinInvite();
     UE_PURE virtual bool ShouldSkipInfoScreen();
+    virtual void JoinInvite();
     virtual void OpenGameLevel();
     virtual void DetectControllerMovement(float A);
     virtual void DetectMouseMovement(float A);
@@ -57,6 +57,9 @@ public:
     virtual void InpActEvt_AnyKey_K2Node_InputKeyEvent_0(FKey Key);
     virtual void OnFailure_04D1FF9C451C776CE714DD955E807494();
     virtual void OnSuccess_04D1FF9C451C776CE714DD955E807494(FBlueprintSessionResult Result);
+    virtual void OnFailure_A64EBA1647E90DBDF8B6D99030E3E0D5();
+    virtual void OnSuccess_A64EBA1647E90DBDF8B6D99030E3E0D5();
+    virtual void OnLoaded_5BEC96E84FBD6958EFD47D9A09FD96A9(TSubclassOf<class UObject> Loaded);
     virtual void OnLoaded_7CBF629D4A9F4FCA015C509A1D6E8A59(class UObject* Loaded);
     virtual void OnLoaded_7CBF629D4A9F4FCA015C509AA9E0F545(class UObject* Loaded);
     virtual void OnLoaded_7CBF629D4A9F4FCA015C509A49AA71BD(class UObject* Loaded);
@@ -85,9 +88,6 @@ public:
     virtual void Check_Info_Screen_Guid();
     virtual void Reset_Shown_Info_Screen();
     virtual void ExecuteUbergraph_Bp_StartMenu_PlayerController(int EntryPoint);
-    virtual void OnFailure_A64EBA1647E90DBDF8B6D99030E3E0D5();
-    virtual void OnSuccess_A64EBA1647E90DBDF8B6D99030E3E0D5();
-    virtual void OnLoaded_5BEC96E84FBD6958EFD47D9A09FD96A9(TSubclassOf<class UObject> Loaded);
 private:
     struct UeMarkers
     {

@@ -35,7 +35,7 @@ public:
     virtual void BurrowingAttack(class AActor* AttackTarget, FVector BurrowLocation);
     UE_BLUEPRINT_PURE virtual void FindGroundLocation(bool& success, FVector& Location);
     virtual void PlaceEndTentacles(FVector PlayerLocation, bool& success, class AActor*& SpawnedTentacle);
-    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_FacilityTentacle*& tentacle);
+    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_FacilityTentacle*& Tentacle);
 private:
     struct UeMarkers
     {

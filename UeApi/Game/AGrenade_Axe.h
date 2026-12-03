@@ -30,7 +30,7 @@ public:
 private:
     struct UeMarkers
     {
-        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.ProjectileMovementComponent ProjectileMovement";
+        static constexpr const char* UeDefaultSubobjects = "/Script/FSD.GravityZoneAwareProjectileMovementComponent ProjectileMovement";
         static constexpr const char* UeIchRecords = "Box;P_GrenadeTrail;StaticMesh;UpgradableGear";
         static constexpr const char* UberGraphFrame_Grenade_Axe_C__UeName = "UberGraphFrame";
         static constexpr const char* BluntDamage__UeScsNode = "4556e1edd8d9354db0a2bee3719fd733";

@@ -31,6 +31,7 @@ public:
     UE_BLUEPRINT_PURE static void GetRewardText(class UReward* Reward, class UObject* __WorldContext, FText& Title, FText& Category, FText& Description, bool& HasOptionalCharacterID, class UPlayerCharacterID*& characterID);
     UE_BLUEPRINT_PURE static void GetRewardIcon(class UReward* Reward, class UObject* __WorldContext, class UTexture*& Icon);
     UE_BLUEPRINT_PURE static void GetSkinText(class UItemSkin* InSkin, class UItemID* InOptionalItem, class UPlayerCharacterID* InOptionalCharacter, class UObject* __WorldContext, FText& Title, FText& Category, FText& Description, bool& HasOptionalCharacterID, class UPlayerCharacterID*& characterID);
+    UE_BLUEPRINT_PURE static void GetCategoryText(class UItemSkin* Skin, class UObject* __WorldContext, FText& Category);
 private:
     struct UeMarkers
     {

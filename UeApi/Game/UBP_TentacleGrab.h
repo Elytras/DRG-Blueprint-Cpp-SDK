@@ -22,7 +22,7 @@ public:
     FPointerToUberGraphFrame UberGraphFrame;
     class USceneComponent* AttackLocation;
     class AActor* CurrentTarget;
-    class ATerminatorTentacle* tentacle;
+    class ATerminatorTentacle* Tentacle;
     bool InProgress;
     TMulticastInlineDelegate<void()> Started;
     TMulticastInlineDelegate<void()> Ended;

@@ -30,8 +30,10 @@ public:
     class UBorder* Border_0;
     class UBorder* Border_1;
     class ::Game::UI::Global_UI_Elements::UI_AdvancedLabel* InstructionsLabel;
+    class ::Game::UI::Global_UI_Elements::UI_AdvancedLabel* InstructionsLabel_1;
     class ::Game::UI::Global_UI_Elements::UI_AdvancedLabel* UI_AdvancedLabel;
     class ::Game::UI::MainOnscreenHUD::UI_FrozenInputSequence* UI_FrozenInputSequence;
+    class ::Game::UI::MainOnscreenHUD::UI_FrozenInputSequence* UI_FrozenInputSequence_1;
     class UProgressBar* UnfreezeProgressBar;
     class UWidgetSwitcher* WidgetSwitcher_214;
     float CurrentProgress;

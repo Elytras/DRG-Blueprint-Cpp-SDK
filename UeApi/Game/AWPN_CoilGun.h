@@ -86,6 +86,7 @@ public:
     virtual void HandleHeatAudio();
     UE_PRIVATE virtual void FadeOutIfValid(class UAudioComponent*& AC);
     UE_BLUEPRINT_PURE UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;
+    virtual void GetMaxAmmo(const FGearStatEntry& GearStatEntry, class AFSDPlayerState* PlayerState, FGearStatEntry& OutputPin) const;
 private:
     struct UeMarkers
     {

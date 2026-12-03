@@ -14,7 +14,9 @@ class UDamageComponent;
 class UFirstPersonStaticMeshComponent;
 class UFirstPersonWidgetComponent;
 class UHitscanComponent;
+class UItemUpgrade;
 class UPointLightComponent;
+class USceneComponent;
 
 namespace Game { namespace WeaponsNTools { namespace DualMachinePistols {
 
@@ -32,6 +34,10 @@ public:
     class UDamageComponent* Damage;
     class UPointLightComponent* MuzzleFlash;
     virtual void ExecuteUbergraph_WPN_DualMPs(int EntryPoint);
+    virtual void CrosshairUpgradedEvent(class UItemUpgrade* Event);
+    virtual void Upgraded(const TArray<class UItemUpgrade*>& Upgrades);
+    UE_PROTECTED virtual void OnEmptyClipFearTriggered(class USceneComponent* AttachTo, float Radius, bool IsFirstPerson_0);
+    UE_PROTECTED virtual void Receive_ClipEmptied();
     UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;

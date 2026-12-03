@@ -30,7 +30,7 @@ class UUpgradableBoscoComponent;
 class UVerticalBox;
 class UWidget;
 class UWidgetSwitcher;
-namespace Game { namespace UI { namespace Menu_Cheats { class UCheat_AddGold; class UCheat_AddMorkite; class UCheat_AddNitra; class UCheat_CharacterPointLight; class UCheat_CompleteMission; class UCheat_ConsoleCmd; class UCheat_DestroyAllFlares; class UCheat_DestroyMolly; class UCheat_FastMovement; class UCheat_FlyMode; class UCheat_GiveBeerBuff; class UCheat_God; class UCheat_InfiniteAmmo; class UCheat_JumpToNextRoom; class UCheat_KillAll; class UCheat_LevelScale; class UCheat_MaterialInfo; class UCheat_MiscUpgradesItem; class UCheat_QuadPickAxe; class UCheat_QuickLight; class UCheat_RecordMode; class UCheat_Resupply; class UCheat_ReturnToSpacerig; class UCheat_RoomList; class UCheat_ScriptedWave; class UCheat_SetDifficulty; class UCheat_SetFastFlares; class UCheat_SetPerk; class UCheat_ShowHUD; class UCheat_ShowPathfinder; class UCheat_SimulateLateJoin; class UCheat_SimulatePlayerCount; class UCheat_SpawnBeers; class UCheat_SpawnBosco; class UCheat_SpawnCritter; class UCheat_SpawnEarthQuake; class UCheat_SpawnEnemies; class UCheat_SpawnEnemyAdvanced; class UCheat_SpawnEnemy; class UCheat_SpawnGems; class UCheat_SpawnMeteor; class UCheat_SpawnRift; class UCheat_SpawnSandStorm; class UCheat_SpawnSnowStorm; class UCheat_Spawn_CoreCrystal; class UCheat_StandingDown; class UCheat_StopAIMovement; class UCheat_SuperRapidFire; class UCheat_TikTokOverlay; }}}
+namespace Game { namespace UI { namespace Menu_Cheats { class UCheat_AddGold; class UCheat_AddMorkite; class UCheat_AddNitra; class UCheat_CharacterPointLight; class UCheat_CompleteMission; class UCheat_ConsoleCmd; class UCheat_Despawn_GravityZones; class UCheat_DestroyAllFlares; class UCheat_DestroyMolly; class UCheat_FastMovement; class UCheat_FlyMode; class UCheat_GiveBeerBuff; class UCheat_God; class UCheat_InfiniteAmmo; class UCheat_JumpToNextRoom; class UCheat_KillAll; class UCheat_LevelScale; class UCheat_MaterialInfo; class UCheat_MiscUpgradesItem; class UCheat_QuadPickAxe; class UCheat_QuickLight; class UCheat_RecordMode; class UCheat_Resupply; class UCheat_ReturnToSpacerig; class UCheat_RoomList; class UCheat_ScriptedWave; class UCheat_SetDifficulty; class UCheat_SetFastFlares; class UCheat_SetPerk; class UCheat_SetProficiency; class UCheat_ShowHUD; class UCheat_ShowPathfinder; class UCheat_SimulateLateJoin; class UCheat_SimulatePlayerCount; class UCheat_SpawnBeers; class UCheat_SpawnBosco; class UCheat_SpawnCritter; class UCheat_SpawnEarthQuake; class UCheat_SpawnEnemies; class UCheat_SpawnEnemyAdvanced; class UCheat_SpawnEnemy; class UCheat_SpawnGems; class UCheat_SpawnMeteor; class UCheat_SpawnSandStorm; class UCheat_SpawnSnowStorm; class UCheat_Spawn_AntiGravity; class UCheat_Spawn_LowGravity; class UCheat_StandingDown; class UCheat_StopAIMovement; class UCheat_SuperRapidFire; class UCheat_TikTokOverlay; }}}
 namespace Game { namespace UI { namespace Menu_Cheats { namespace VanityCheatWidgets { class UCheat_VanityTab; }}}}
 
 namespace Game { namespace UI { namespace Menu_Cheats {
@@ -45,6 +45,7 @@ public:
     using UCheat_CharacterPointLight = ::Game::UI::Menu_Cheats::UCheat_CharacterPointLight;
     using UCheat_CompleteMission = ::Game::UI::Menu_Cheats::UCheat_CompleteMission;
     using UCheat_ConsoleCmd = ::Game::UI::Menu_Cheats::UCheat_ConsoleCmd;
+    using UCheat_Despawn_GravityZones = ::Game::UI::Menu_Cheats::UCheat_Despawn_GravityZones;
     using UCheat_DestroyAllFlares = ::Game::UI::Menu_Cheats::UCheat_DestroyAllFlares;
     using UCheat_DestroyMolly = ::Game::UI::Menu_Cheats::UCheat_DestroyMolly;
     using UCheat_FastMovement = ::Game::UI::Menu_Cheats::UCheat_FastMovement;
@@ -67,6 +68,7 @@ public:
     using UCheat_SetDifficulty = ::Game::UI::Menu_Cheats::UCheat_SetDifficulty;
     using UCheat_SetFastFlares = ::Game::UI::Menu_Cheats::UCheat_SetFastFlares;
     using UCheat_SetPerk = ::Game::UI::Menu_Cheats::UCheat_SetPerk;
+    using UCheat_SetProficiency = ::Game::UI::Menu_Cheats::UCheat_SetProficiency;
     using UCheat_ShowHUD = ::Game::UI::Menu_Cheats::UCheat_ShowHUD;
     using UCheat_ShowPathfinder = ::Game::UI::Menu_Cheats::UCheat_ShowPathfinder;
     using UCheat_SimulateLateJoin = ::Game::UI::Menu_Cheats::UCheat_SimulateLateJoin;
@@ -80,10 +82,10 @@ public:
     using UCheat_SpawnEnemyAdvanced = ::Game::UI::Menu_Cheats::UCheat_SpawnEnemyAdvanced;
     using UCheat_SpawnGems = ::Game::UI::Menu_Cheats::UCheat_SpawnGems;
     using UCheat_SpawnMeteor = ::Game::UI::Menu_Cheats::UCheat_SpawnMeteor;
-    using UCheat_SpawnRift = ::Game::UI::Menu_Cheats::UCheat_SpawnRift;
     using UCheat_SpawnSandStorm = ::Game::UI::Menu_Cheats::UCheat_SpawnSandStorm;
     using UCheat_SpawnSnowStorm = ::Game::UI::Menu_Cheats::UCheat_SpawnSnowStorm;
-    using UCheat_Spawn_CoreCrystal = ::Game::UI::Menu_Cheats::UCheat_Spawn_CoreCrystal;
+    using UCheat_Spawn_AntiGravity = ::Game::UI::Menu_Cheats::UCheat_Spawn_AntiGravity;
+    using UCheat_Spawn_LowGravity = ::Game::UI::Menu_Cheats::UCheat_Spawn_LowGravity;
     using UCheat_StandingDown = ::Game::UI::Menu_Cheats::UCheat_StandingDown;
     using UCheat_StopAIMovement = ::Game::UI::Menu_Cheats::UCheat_StopAIMovement;
     using UCheat_SuperRapidFire = ::Game::UI::Menu_Cheats::UCheat_SuperRapidFire;
@@ -118,6 +120,7 @@ public:
     UCheat_ConsoleCmd* Cheat_ConsoleCmd;
     UCheat_ConsoleCmd* Cheat_ConsoleCmd_C_0;
     UCheat_FlyMode* Cheat_DebugCam;
+    UCheat_Despawn_GravityZones* Cheat_Despawn_GravityZones;
     UCheat_DestroyAllFlares* Cheat_DestroyAllFlares;
     UCheat_DestroyMolly* Cheat_DestroyMolly;
     UCheat_FastMovement* Cheat_FastMovement;
@@ -142,12 +145,14 @@ public:
     UCheat_SetDifficulty* Cheat_SetDifficulty;
     UCheat_SetFastFlares* Cheat_SetFastFlares;
     UCheat_SetPerk* Cheat_SetPerk;
+    UCheat_SetProficiency* Cheat_SetProficiency;
     UCheat_ShowHUD* Cheat_ShowHUD;
     UCheat_ShowPathfinder* Cheat_ShowPathfinder;
     UCheat_SimulateLateJoin* Cheat_SimulateLateJoin;
     UCheat_SimulatePlayerCount* Cheat_SimulatePlayerCount;
     UCheat_MiscUpgradesItem* Cheat_SixthItem;
-    UCheat_Spawn_CoreCrystal* Cheat_Spawn_CoreCrystal;
+    UCheat_Spawn_AntiGravity* Cheat_Spawn_AntiGravity;
+    UCheat_Spawn_LowGravity* Cheat_Spawn_LowGravity;
     UCheat_SpawnBeers* Cheat_SpawnBeers_239;
     UCheat_SpawnBosco* Cheat_SpawnBosco;
     UCheat_SpawnCritter* Cheat_SpawnCritter;
@@ -159,7 +164,6 @@ public:
     UCheat_SpawnGems* Cheat_SpawnGems;
     UCheat_SpawnMeteor* Cheat_SpawnMeteor;
     UCheat_SpawnEnemies* Cheat_SpawnOnOff;
-    UCheat_SpawnRift* Cheat_SpawnRift;
     UCheat_SpawnSandStorm* Cheat_SpawnSnowStorm;
     UCheat_SpawnSnowStorm* Cheat_SpawnSnowStorm_456;
     UCheat_ScriptedWave* Cheat_SpawnWave;

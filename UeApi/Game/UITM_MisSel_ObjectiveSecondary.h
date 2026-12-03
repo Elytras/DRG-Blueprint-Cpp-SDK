@@ -24,7 +24,7 @@ public:
     class UImage* Image_0;
     virtual void ExecuteUbergraph_ITM_MisSel_ObjectiveSecondary(int EntryPoint);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
-    UE_BLUEPRINT_CALLABLE virtual void SetData(class UClass* Objective, float missionLength, float HazardBonus);
+    UE_BLUEPRINT_CALLABLE virtual void SetData(class UClass* Objective, float missionLength, float HazardBonus, bool HazardBonusHidden);
 };
 
 using ITM_MisSel_ObjectiveSecondary_C = ::Game::UI::Menu_MissionSelectionMK3::UITM_MisSel_ObjectiveSecondary;

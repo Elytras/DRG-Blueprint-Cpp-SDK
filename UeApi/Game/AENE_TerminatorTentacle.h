@@ -75,7 +75,7 @@ public:
     virtual void OnNotifyEnd_A95BA6584C48C6EABBD6A895A1E446D7(FName NotifyName);
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     virtual void HitTerrainAndStop(FVector TargetLocation_0, float Penetration, FVector& NewTargetLocation, bool& HitTerrain);
-    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_TerminatorTentacle*& tentacle);
+    UE_BLUEPRINT_PURE virtual void GetTentacle(AENE_TerminatorTentacle*& Tentacle);
     UE_PROTECTED UE_BLUEPRINT_CALLABLE virtual class USceneComponent* GetHeadRoot();
     UE_PROTECTED UE_BLUEPRINT_CALLABLE virtual class USceneComponent* GetHeadRotator();
     virtual void Spawn_Crush_Particles();

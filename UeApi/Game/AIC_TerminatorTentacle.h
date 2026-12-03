@@ -20,7 +20,7 @@ public:
     UE_CLASS("/Game/Enemies/RivalTech/Terminator/AIC_TerminatorTentacle", "AIC_TerminatorTentacle_C");
     using AENE_TerminatorTentacle = ::Game::Enemies::RivalTech::Terminator::AENE_TerminatorTentacle;
     FPointerToUberGraphFrame UberGraphFrame;
-    AENE_TerminatorTentacle* tentacle;
+    AENE_TerminatorTentacle* Tentacle;
     class UBehaviorTree* Behavior;
     bool IsChildOfOtherTentacle;
     virtual void ExecuteUbergraph_AIC_TerminatorTentacle(int EntryPoint);

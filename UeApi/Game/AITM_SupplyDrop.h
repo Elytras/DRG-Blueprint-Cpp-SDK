@@ -22,10 +22,17 @@ public:
     FPointerToUberGraphFrame UberGraphFrame;
     class AItemMarker* Marker;
     UOnScreenIndicator_SupplyDrop_Order* Widget;
+    class AItemMarker* MarkerDefault;
+    UOnScreenIndicator_SupplyDrop_Order* WidgetDefault;
+    class AItemMarker* MarkerPerkUse;
+    UOnScreenIndicator_SupplyDrop_Order* WidgetPerkUse;
+    FText PerkUseName;
     virtual void ExecuteUbergraph_ITM_SupplyDrop(int EntryPoint);
-    UE_PROTECTED virtual void ReceiveItemPlacerSpawned(class UItemPlacerAggregator* InItemPlacer);
-    virtual void Update_Widget();
-    virtual void OnMarkerSpawned_Event(class AItemMarker* Marker_0);
+    UE_PROTECTED virtual void Receive_OnIsPerkUseChanged(bool IsPerkUse);
+    virtual void OnMarkerPerkUseSpawned_Event(class AItemMarker* Marker_0);
+    UE_PROTECTED virtual void ReceiveItemPlacerSpawned(class UItemPlacerAggregator* InItemPlacer, bool bIsItemPlacerPerkUse);
+    virtual void Update_Widget(UOnScreenIndicator_SupplyDrop_Order* Widget_0);
+    virtual void OnMarkerDefaultSpawned_Event(class AItemMarker* Marker_0);
     UE_PROTECTED virtual void RecieveEquipped();
     UE_PROTECTED virtual void RecieveCycledItem();
 private:

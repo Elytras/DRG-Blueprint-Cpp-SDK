@@ -15,6 +15,7 @@ class UFirstPersonStaticMeshComponent;
 class UFirstPersonWidgetComponent;
 class UHeatMaterialComponent;
 class USceneComponent;
+class USkinEffect;
 namespace Game { namespace UI { namespace WeaponDisplays { class UWeaponDisplay_Overheat; }}}
 namespace Game { namespace WeaponsNTools { namespace Drills { class UWeaponDisplay_Drill_Heat; }}}
 
@@ -40,6 +41,7 @@ public:
     UWeaponDisplay_Overheat* OverheaWidget2;
     UWeaponDisplay_Drill_Heat* OverheatWidget;
     virtual void ExecuteUbergraph_WPN_DoubleDrills(int EntryPoint);
+    virtual void OnDrillSkinChanged(class USkinEffect* Skin);
     UE_PROTECTED virtual void RecieveCycledItem();
     UE_SERVER virtual void Gunsling();
     UE_PROTECTED virtual void ReceiveBeginPlay();
@@ -56,7 +58,7 @@ public:
 private:
     struct UeMarkers
     {
-        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent TPLMesh;/Script/Engine.SkeletalMeshComponent TPRMesh;/Script/FSD.BreakIceBonus Damage:BreakIceBonus_0;/Script/FSD.DamageComponent Damage;/Script/FSD.DoubleDrillAggregator Aggregator;/Script/FSD.FirstPersonParticleSystemComponent FP_Left_DrillParticles;/Script/FSD.FirstPersonParticleSystemComponent FP_Right_DrillParticles;/Script/FSD.FirstPersonSkeletalMeshComponent FPLMesh;/Script/FSD.FirstPersonSkeletalMeshComponent FPRMesh;/Script/FSD.FSDAudioComponent Audio;/Script/FSD.UpgradableItemComponent Upgradable";
+        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent TPLMesh;/Script/Engine.SkeletalMeshComponent TPRMesh;/Script/FSD.BreakIceBonus Damage:BreakIceBonus_0;/Script/FSD.DamageComponent Damage;/Script/FSD.DoubleDrillAggregator Aggregator;/Script/FSD.FirstPersonParticleSystemComponent FP_Left_DrillParticles;/Script/FSD.FirstPersonParticleSystemComponent FP_Right_DrillParticles;/Script/FSD.FirstPersonSkeletalMeshComponent FPLMesh;/Script/FSD.FirstPersonSkeletalMeshComponent FPRMesh;/Script/FSD.FSDAudioComponent Audio;/Script/FSD.SkinnableComponent Skinnable;/Script/FSD.UpgradableItemComponent Upgradable";
         static constexpr const char* Widget_Heat__UeScsNode = "de62c620c9d56641a969852a49bf455d";
         static constexpr const char* Widget_Fuel__UeScsNode = "485d5d1de1dc1041a3dec4c1fbdcc970";
         static constexpr const char* FirstPersonStaticMesh1__UeScsNode = "f23b12573ddf1c4cb91895e8f715608c";

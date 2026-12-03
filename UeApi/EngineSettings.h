@@ -96,15 +96,6 @@ public:
     UE_PURE bool GetSkipAssigningGamepadToPlayer1() const;
 };
 
-class UGameSessionSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/EngineSettings", "GameSessionSettings");
-    int MaxSpectators;
-    int MaxPlayers;
-    bool bRequiresPushToTalk;
-};
-
 class UGameNetworkManagerSettings : public UObject
 {
 public:
@@ -120,6 +111,15 @@ public:
     float PercentMissingForTxStandby;
     float PercentForBadPing;
     float JoinInProgressStandbyWaitTime;
+};
+
+class UGameSessionSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/EngineSettings", "GameSessionSettings");
+    int MaxSpectators;
+    int MaxPlayers;
+    bool bRequiresPushToTalk;
 };
 
 class UGeneralEngineSettings : public UObject

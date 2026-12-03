@@ -16,7 +16,7 @@ class UPerkAsset;
 class UTextBlock;
 class UWidgetAnimation;
 namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UBasic_ButtonScalable2; }}}}
-namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI { class UI_AvailablePerkPoints; class UI_Perks_Buy; class UI_Perks_Item; }}}}
+namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI { class UI_AvailablePerkPoints; class UI_Perks_Buy; class UI_Perks_Item; class UI_Proficiency_Column_Items; class UI_Proficiency_Item; }}}}
 
 namespace Game { namespace UI { namespace HUD_SpaceRig { namespace KPI {
 
@@ -26,6 +26,8 @@ public:
     UE_CLASS("/Game/UI/HUD_SpaceRig/KPI/UI_Perks_View", "UI_Perks_View_C");
     using UBasic_ButtonScalable2 = ::Game::UI::Art::WidgetParts::UBasic_ButtonScalable2;
     using UI_Perks_Item = ::Game::UI::HUD_SpaceRig::KPI::UI_Perks_Item;
+    using UI_Proficiency_Column_Items = ::Game::UI::HUD_SpaceRig::KPI::UI_Proficiency_Column_Items;
+    using UI_Proficiency_Item = ::Game::UI::HUD_SpaceRig::KPI::UI_Proficiency_Item;
     FPointerToUberGraphFrame UberGraphFrame;
     UE_READONLY class UWidgetAnimation* AnimLoadoutHint;
     UBasic_ButtonScalable2* ButtonOkHint;
@@ -43,7 +45,13 @@ public:
     UI_Perks_Item* SelectedPerk;
     TArray<class UPerkAsset*> AllPerks;
     bool FirstPerkPurchase;
+    UI_Proficiency_Item* SelectedProfency;
+    UI_Proficiency_Column_Items* ProfiencyWidget;
+    float ResetHoldDuration;
+    float ResetHoldTime;
+    bool ResetHoldConsumed;
     virtual void ExecuteUbergraph_UI_Perks_View(int EntryPoint);
+    virtual void OnProfencyClicked_Event(UI_Proficiency_Item* ProfencyWidget);
     UE_COSMETIC virtual void OnFocusLost(FFocusEvent InFocusEvent);
     UE_COSMETIC virtual void Construct();
     virtual void Toggle_Loadout_Hint(bool Visible);
@@ -55,6 +63,8 @@ public:
     virtual void HandleKeyEvent(FKeyEvent InKeyEvent, bool InUp, bool& OutHandled);
     virtual void HandleMouseEvent(const FPointerEvent& InMouseEvent, bool InUp, bool& OutHandled);
     virtual void SetColors();
+    UE_PRIVATE virtual void SelectProfencyWidget(UI_Proficiency_Item* ProfencyWidget);
+    virtual void OpenTab();
 private:
     struct UeMarkers
     {

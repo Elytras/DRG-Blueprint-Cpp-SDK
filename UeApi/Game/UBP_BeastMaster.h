@@ -17,6 +17,7 @@ class UClass;
 class UFloatPerkAsset;
 class UHealthComponentBase;
 class UObject;
+class UPawnStat;
 class UPrimitiveComponent;
 class USingleUsableComponent;
 
@@ -40,7 +41,12 @@ public:
     class ASpiderEnemy* ActiveTarget;
     class USingleUsableComponent* UsableComponent;
     class ASpiderEnemy* CurrentTarget;
+    class UPawnStat* DamageResistancePST;
+    class UPawnStat* MaxAttackersPST;
+    float SpiderDamageResistance;
+    float BaseMaxAttackerSlots;
     virtual void ExecuteUbergraph_BP_BeastMaster(int EntryPoint);
+    virtual void NextTick();
     virtual void CustomEvent_0();
     virtual void TrackingUpdate();
     virtual void EndUse();

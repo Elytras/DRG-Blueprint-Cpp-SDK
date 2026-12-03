@@ -23,17 +23,25 @@ class UHUD_Health_Base : public UUserWidget
 public:
     UE_CLASS("/Game/UI/MainOnscreenHUD/HUD_Health_Base", "HUD_Health_Base_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    UE_READONLY class UWidgetAnimation* SecondChance;
     UE_READONLY class UWidgetAnimation* PingPong;
     UE_READONLY class UWidgetAnimation* BeginRegen;
     class UBorder* EndBorder;
     class UProgressBar* HealthBar;
     class UImage* IconImage;
+    class UImage* Image_126;
     class UProgressBar* RegenBar;
+    class UProgressBar* TempHealthbar;
     class UPlayerHealthComponent* HealthComponent;
     FSlateColor RegenTint;
     bool isRegenerating;
     float AlphaHealthbar;
     virtual void ExecuteUbergraph_HUD_Health_Base(int EntryPoint);
+    virtual void OnSecondChanceTriggered();
+    virtual void UnbindOnSecondChanceTriggered();
+    virtual void UnbindTempHealthChanged();
+    virtual void TempHealthChanged(float Health);
+    virtual void SetTempHealthPct(float InPercent);
     virtual void Unbind_Regenerating_Changed();
     virtual void Unbind_HealthChanged();
     virtual void OnHealthRegeneratingChanged_Event(bool isRegenerating_0);

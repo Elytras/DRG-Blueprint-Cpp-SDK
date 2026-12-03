@@ -41,7 +41,7 @@ public:
     class USceneComponent* DefaultSceneRoot;
     float HeadMovementDuration;
     TArray<AENE_StabberVine_Tentacle*> TentaclesCPP;
-    bool isBusy;
+    bool IsBusy;
     TArray<FTransform> HydraHeadsSpawnRelativeTransforms;
     FName MaterialColourParamString;
     FLinearColor IdleColor;

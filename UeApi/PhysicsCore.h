@@ -222,12 +222,6 @@ public:
     UE_READONLY TEnum<EPhysicalSurface> SurfaceType;
 };
 
-class UPhysicalMaterialPropertyBase : public UObject
-{
-public:
-    UE_CLASS("/Script/PhysicsCore", "PhysicalMaterialPropertyBase");
-};
-
 class UChaosPhysicalMaterial : public UObject
 {
 public:
@@ -239,4 +233,10 @@ public:
     UE_READONLY float AngularEtherDrag;
     UE_READONLY float SleepingLinearVelocityThreshold;
     UE_READONLY float SleepingAngularVelocityThreshold;
+};
+
+class UPhysicalMaterialPropertyBase : public UObject
+{
+public:
+    UE_CLASS("/Script/PhysicsCore", "PhysicalMaterialPropertyBase");
 };

@@ -35,6 +35,7 @@ public:
     class UHitscanComponent* HitScan;
     class UCrosshairAggregator* CrosshairAggregator;
     virtual void ExecuteUbergraph_WPN_AssaultRifle(int EntryPoint);
+    UE_PROTECTED virtual void ReceiveBonusShotFired();
     virtual void OnSkinChanged(class USkinEffect* Skin);
     virtual void Receive_ReloadEnd();
     virtual void Receive_ReloadBegin();

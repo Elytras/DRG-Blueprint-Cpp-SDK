@@ -694,6 +694,35 @@ public:
     void SetJustification(TEnum<ETextJustify> InJustification);
 };
 
+class URichTextBlock : public UTextLayoutWidget
+{
+public:
+    UE_CLASS("/Script/UMG", "RichTextBlock");
+    FText Text;
+    class UDataTable* TextStyleSet;
+    TArray<TSubclassOf<class URichTextBlockDecorator>> DecoratorClasses;
+    bool bOverrideDefaultStyle;
+    FTextBlockStyle DefaultTextStyleOverride;
+    UE_READONLY float MinDesiredWidth;
+    UE_READONLY TEnum<ETextTransformPolicy> TextTransformPolicy;
+    FTextBlockStyle DefaultTextStyle;
+    TArray<class URichTextBlockDecorator*> InstanceDecorators;
+    void ClearAllDefaultStyleOverrides();
+    class URichTextBlockDecorator* GetDecoratorByClass(TSubclassOf<class URichTextBlockDecorator> DecoratorClass);
+    void SetAutoWrapText(bool InAutoTextWrap);
+    void SetDefaultColorAndOpacity(FSlateColor InColorAndOpacity);
+    void SetDefaultFont(FSlateFontInfo InFontInfo);
+    void SetDefaultShadowColorAndOpacity(FLinearColor InShadowColorAndOpacity);
+    void SetDefaultShadowOffset(FVector2D InShadowOffset);
+    void SetDefaultStrikeBrush(FSlateBrush& InStrikeBrush);
+    void SetDefaultTextStyle(const FTextBlockStyle& InDefaultTextStyle);
+    void SetMinDesiredWidth(float InMinDesiredWidth);
+    void SetText(const FText& InText);
+    void SetTextStyleSet(class UDataTable* NewTextStyleSet);
+    void SetTextTransformPolicy(TEnum<ETextTransformPolicy> InTransformPolicy);
+    UE_PURE FText GetText() const;
+};
+
 class UTextBlock : public UTextLayoutWidget
 {
 public:
@@ -727,33 +756,69 @@ public:
     UE_PURE FText GetText() const;
 };
 
-class URichTextBlock : public UTextLayoutWidget
+class UPanelWidget : public UWidget
 {
 public:
-    UE_CLASS("/Script/UMG", "RichTextBlock");
-    FText Text;
-    class UDataTable* TextStyleSet;
-    TArray<TSubclassOf<class URichTextBlockDecorator>> DecoratorClasses;
-    bool bOverrideDefaultStyle;
-    FTextBlockStyle DefaultTextStyleOverride;
-    UE_READONLY float MinDesiredWidth;
-    UE_READONLY TEnum<ETextTransformPolicy> TextTransformPolicy;
-    FTextBlockStyle DefaultTextStyle;
-    TArray<class URichTextBlockDecorator*> InstanceDecorators;
-    void ClearAllDefaultStyleOverrides();
-    class URichTextBlockDecorator* GetDecoratorByClass(TSubclassOf<class URichTextBlockDecorator> DecoratorClass);
-    void SetAutoWrapText(bool InAutoTextWrap);
-    void SetDefaultColorAndOpacity(FSlateColor InColorAndOpacity);
-    void SetDefaultFont(FSlateFontInfo InFontInfo);
-    void SetDefaultShadowColorAndOpacity(FLinearColor InShadowColorAndOpacity);
-    void SetDefaultShadowOffset(FVector2D InShadowOffset);
-    void SetDefaultStrikeBrush(FSlateBrush& InStrikeBrush);
-    void SetDefaultTextStyle(const FTextBlockStyle& InDefaultTextStyle);
-    void SetMinDesiredWidth(float InMinDesiredWidth);
-    void SetText(const FText& InText);
-    void SetTextStyleSet(class UDataTable* NewTextStyleSet);
-    void SetTextTransformPolicy(TEnum<ETextTransformPolicy> InTransformPolicy);
-    UE_PURE FText GetText() const;
+    UE_CLASS("/Script/UMG", "PanelWidget");
+    TArray<class UPanelSlot*> Slots;
+    class UPanelSlot* AddChild(class UWidget* Content);
+    void ClearChildren();
+    bool RemoveChild(class UWidget* Content);
+    bool RemoveChildAt(int Index_0);
+    UE_PURE TArray<class UWidget*> GetAllChildren() const;
+    UE_PURE class UWidget* GetChildAt(int Index_0) const;
+    UE_PURE int GetChildIndex(class UWidget* Content) const;
+    UE_PURE int GetChildrenCount() const;
+    UE_PURE bool HasAnyChildren() const;
+    UE_PURE bool HasChild(class UWidget* Content) const;
+};
+
+class UScrollBox : public UPanelWidget
+{
+public:
+    UE_CLASS("/Script/UMG", "ScrollBox");
+    FScrollBoxStyle WidgetStyle;
+    FScrollBarStyle WidgetBarStyle;
+    class USlateWidgetStyleAsset* Style;
+    class USlateWidgetStyleAsset* BarStyle;
+    UE_READONLY TEnum<EOrientation> Orientation;
+    UE_READONLY TEnum<ESlateVisibility> ScrollbarVisibility;
+    UE_READONLY TEnum<EConsumeMouseWheel> ConsumeMouseWheel;
+    UE_READONLY FVector2D ScrollbarThickness;
+    UE_READONLY FMargin ScrollbarPadding;
+    UE_READONLY bool AlwaysShowScrollbar;
+    UE_READONLY bool AlwaysShowScrollbarTrack;
+    UE_READONLY bool AllowOverscroll;
+    UE_READONLY bool bAnimateWheelScrolling;
+    UE_READONLY TEnum<EDescendantScrollDestination> NavigationDestination;
+    UE_READONLY float NavigationScrollPadding;
+    UE_READONLY TEnum<EScrollWhenFocusChanges> ScrollWhenFocusChanges;
+    UE_READONLY bool bAllowRightClickDragScrolling;
+    UE_READONLY float WheelScrollMultiplier;
+    TMulticastInlineDelegate<void(float CurrentOffset)> OnUserScrolled;
+    void EndInertialScrolling();
+    void ScrollToEnd();
+    void ScrollToStart();
+    void ScrollWidgetIntoView(class UWidget* WidgetToFind, bool AnimateScroll, TEnum<EDescendantScrollDestination> ScrollDestination, float Padding);
+    void SetAllowOverscroll(bool NewAllowOverscroll);
+    void SetAlwaysShowScrollbar(bool NewAlwaysShowScrollbar);
+    void SetAnimateWheelScrolling(bool bShouldAnimateWheelScrolling);
+    void SetConsumeMouseWheel(TEnum<EConsumeMouseWheel> NewConsumeMouseWheel);
+    void SetOrientation(TEnum<EOrientation> NewOrientation);
+    void SetScrollbarPadding(const FMargin& NewScrollbarPadding);
+    void SetScrollbarThickness(const FVector2D& NewScrollbarThickness);
+    void SetScrollbarVisibility(TEnum<ESlateVisibility> NewScrollBarVisibility);
+    void SetScrollOffset(float NewScrollOffset);
+    void SetScrollWhenFocusChanges(TEnum<EScrollWhenFocusChanges> NewScrollWhenFocusChanges);
+    void SetWheelScrollMultiplier(float NewWheelScrollMultiplier);
+    UE_PURE float GetScrollOffset() const;
+    UE_PURE float GetScrollOffsetOfEnd() const;
+    UE_PURE float GetViewOffsetFraction() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnUserScrolled__UeDispatcher = "Assignable";
+    };
 };
 
 class UEditableTextBox : public UWidget
@@ -838,23 +903,6 @@ private:
         static constexpr const char* OnTextChanged__UeDispatcher = "Assignable";
         static constexpr const char* OnTextCommitted__UeDispatcher = "Assignable";
     };
-};
-
-class UPanelWidget : public UWidget
-{
-public:
-    UE_CLASS("/Script/UMG", "PanelWidget");
-    TArray<class UPanelSlot*> Slots;
-    class UPanelSlot* AddChild(class UWidget* Content);
-    void ClearChildren();
-    bool RemoveChild(class UWidget* Content);
-    bool RemoveChildAt(int Index_0);
-    UE_PURE TArray<class UWidget*> GetAllChildren() const;
-    UE_PURE class UWidget* GetChildAt(int Index_0) const;
-    UE_PURE int GetChildIndex(class UWidget* Content) const;
-    UE_PURE int GetChildrenCount() const;
-    UE_PURE bool HasAnyChildren() const;
-    UE_PURE bool HasChild(class UWidget* Content) const;
 };
 
 class UOverlay : public UPanelWidget
@@ -1281,54 +1329,6 @@ public:
     UE_PURE class UMaterialInstanceDynamic* GetEffectMaterial() const;
 };
 
-class UScrollBox : public UPanelWidget
-{
-public:
-    UE_CLASS("/Script/UMG", "ScrollBox");
-    FScrollBoxStyle WidgetStyle;
-    FScrollBarStyle WidgetBarStyle;
-    class USlateWidgetStyleAsset* Style;
-    class USlateWidgetStyleAsset* BarStyle;
-    UE_READONLY TEnum<EOrientation> Orientation;
-    UE_READONLY TEnum<ESlateVisibility> ScrollbarVisibility;
-    UE_READONLY TEnum<EConsumeMouseWheel> ConsumeMouseWheel;
-    UE_READONLY FVector2D ScrollbarThickness;
-    UE_READONLY FMargin ScrollbarPadding;
-    UE_READONLY bool AlwaysShowScrollbar;
-    UE_READONLY bool AlwaysShowScrollbarTrack;
-    UE_READONLY bool AllowOverscroll;
-    UE_READONLY bool bAnimateWheelScrolling;
-    UE_READONLY TEnum<EDescendantScrollDestination> NavigationDestination;
-    UE_READONLY float NavigationScrollPadding;
-    UE_READONLY TEnum<EScrollWhenFocusChanges> ScrollWhenFocusChanges;
-    UE_READONLY bool bAllowRightClickDragScrolling;
-    UE_READONLY float WheelScrollMultiplier;
-    TMulticastInlineDelegate<void(float CurrentOffset)> OnUserScrolled;
-    void EndInertialScrolling();
-    void ScrollToEnd();
-    void ScrollToStart();
-    void ScrollWidgetIntoView(class UWidget* WidgetToFind, bool AnimateScroll, TEnum<EDescendantScrollDestination> ScrollDestination, float Padding);
-    void SetAllowOverscroll(bool NewAllowOverscroll);
-    void SetAlwaysShowScrollbar(bool NewAlwaysShowScrollbar);
-    void SetAnimateWheelScrolling(bool bShouldAnimateWheelScrolling);
-    void SetConsumeMouseWheel(TEnum<EConsumeMouseWheel> NewConsumeMouseWheel);
-    void SetOrientation(TEnum<EOrientation> NewOrientation);
-    void SetScrollbarPadding(const FMargin& NewScrollbarPadding);
-    void SetScrollbarThickness(const FVector2D& NewScrollbarThickness);
-    void SetScrollbarVisibility(TEnum<ESlateVisibility> NewScrollBarVisibility);
-    void SetScrollOffset(float NewScrollOffset);
-    void SetScrollWhenFocusChanges(TEnum<EScrollWhenFocusChanges> NewScrollWhenFocusChanges);
-    void SetWheelScrollMultiplier(float NewWheelScrollMultiplier);
-    UE_PURE float GetScrollOffset() const;
-    UE_PURE float GetScrollOffsetOfEnd() const;
-    UE_PURE float GetViewOffsetFraction() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnUserScrolled__UeDispatcher = "Assignable";
-    };
-};
-
 class USizeBox : public UContentWidget
 {
 public:
@@ -1444,6 +1444,62 @@ public:
     class UDataTable* ImageSet;
 };
 
+class UInputKeySelector : public UWidget
+{
+public:
+    UE_CLASS("/Script/UMG", "InputKeySelector");
+    FButtonStyle WidgetStyle;
+    FTextBlockStyle TextStyle;
+    UE_READONLY FInputChord SelectedKey;
+    FSlateFontInfo Font;
+    UE_READONLY FMargin Margin;
+    FLinearColor ColorAndOpacity;
+    UE_READONLY FText KeySelectionText;
+    UE_READONLY FText NoKeySpecifiedText;
+    UE_READONLY bool bAllowModifierKeys;
+    UE_READONLY bool bAllowGamepadKeys;
+    UE_READONLY TArray<FKey> EscapeKeys;
+    TMulticastInlineDelegate<void(FInputChord SelectedKey_0)> OnKeySelected;
+    TMulticastInlineDelegate<void()> OnIsSelectingKeyChanged;
+    void SetAllowGamepadKeys(bool bInAllowGamepadKeys);
+    void SetAllowModifierKeys(bool bInAllowModifierKeys);
+    void SetEscapeKeys(const TArray<FKey>& InKeys);
+    void SetKeySelectionText(FText InKeySelectionText);
+    void SetNoKeySpecifiedText(FText InNoKeySpecifiedText);
+    void SetSelectedKey(const FInputChord& InSelectedKey);
+    void SetTextBlockVisibility(TEnum<ESlateVisibility> InVisibility);
+    UE_PURE bool GetIsSelectingKey() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnKeySelected__UeDispatcher = "Assignable";
+        static constexpr const char* OnIsSelectingKeyChanged__UeDispatcher = "Assignable";
+    };
+};
+
+class UUserObjectListEntryLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/UMG", "UserObjectListEntryLibrary");
+    UE_PURE static class UObject* GetListItemObject(TScriptInterface<class IUserObjectListEntry> UserObjectListEntry);
+};
+
+class UPropertyBinding : public UObject
+{
+public:
+    UE_CLASS("/Script/UMG", "PropertyBinding");
+    TWeakObjectPtr<class UObject> SourceObject;
+    FDynamicPropertyPath SourcePath;
+    FName DestinationProperty;
+};
+
+class UFloatBinding : public UPropertyBinding
+{
+public:
+    UE_CLASS("/Script/UMG", "FloatBinding");
+    float GetValue() const;
+};
+
 class IUserListEntry
 {
 public:
@@ -1453,19 +1509,60 @@ public:
     void BP_OnItemSelectionChanged(bool bIsSelected);
 };
 
-class UAsyncTaskDownloadImage : public UBlueprintAsyncActionBase
+class UBrushBinding : public UPropertyBinding
 {
 public:
-    UE_CLASS("/Script/UMG", "AsyncTaskDownloadImage");
-    TMulticastInlineDelegate<void(class UTexture2DDynamic* Texture)> OnSuccess;
-    TMulticastInlineDelegate<void(class UTexture2DDynamic* Texture)> OnFail;
-    static class UAsyncTaskDownloadImage* DownloadImage(FString URL);
+    UE_CLASS("/Script/UMG", "BrushBinding");
+    FSlateBrush GetValue() const;
+};
+
+class UListViewDesignerPreviewItem : public UObject
+{
+public:
+    UE_CLASS("/Script/UMG", "ListViewDesignerPreviewItem");
+};
+
+class UInt32Binding : public UPropertyBinding
+{
+public:
+    UE_CLASS("/Script/UMG", "Int32Binding");
+    int GetValue() const;
+};
+
+class UDragDropOperation : public UObject
+{
+public:
+    UE_CLASS("/Script/UMG", "DragDropOperation");
+    FString Tag;
+    class UObject* Payload;
+    UE_READONLY class UWidget* DefaultDragVisual;
+    TEnum<EDragPivot> Pivot;
+    FVector2D Offset;
+    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDrop;
+    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDragCancelled;
+    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDragged;
+    void DragCancelled(const FPointerEvent& PointerEvent);
+    void Dragged(const FPointerEvent& PointerEvent);
+    void Drop(const FPointerEvent& PointerEvent);
 private:
     struct UeMarkers
     {
-        static constexpr const char* OnSuccess__UeDispatcher = "Assignable";
-        static constexpr const char* OnFail__UeDispatcher = "Assignable";
+        static constexpr const char* OnDrop__UeDispatcher = "Assignable";
+        static constexpr const char* OnDragCancelled__UeDispatcher = "Assignable";
+        static constexpr const char* OnDragged__UeDispatcher = "Assignable";
     };
+};
+
+class UButtonSlot : public UPanelSlot
+{
+public:
+    UE_CLASS("/Script/UMG", "ButtonSlot");
+    UE_READONLY FMargin Padding;
+    UE_READONLY TEnum<EHorizontalAlignment> HorizontalAlignment;
+    UE_READONLY TEnum<EVerticalAlignment> VerticalAlignment;
+    void SetHorizontalAlignment(TEnum<EHorizontalAlignment> InHorizontalAlignment);
+    void SetPadding(FMargin InPadding);
+    void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
 };
 
 class UHorizontalBoxSlot : public UPanelSlot
@@ -1482,160 +1579,26 @@ public:
     void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
 };
 
-class UCanvasPanelSlot : public UPanelSlot
+class UHorizontalBox : public UPanelWidget
 {
 public:
-    UE_CLASS("/Script/UMG", "CanvasPanelSlot");
-    UE_READONLY FAnchorData LayoutData;
-    UE_READONLY bool bAutoSize;
-    UE_READONLY int ZOrder;
-    void SetAlignment(FVector2D InAlignment);
-    void SetAnchors(FAnchors InAnchors);
-    void SetAutoSize(bool InbAutoSize);
-    void SetLayout(const FAnchorData& InLayoutData);
-    void SetMaximum(FVector2D InMaximumAnchors);
-    void SetMinimum(FVector2D InMinimumAnchors);
-    void SetOffsets(FMargin InOffset);
-    void SetPosition(FVector2D InPosition);
-    void SetSize(FVector2D InSize);
-    void SetZOrder(int InZOrder);
-    UE_PURE FVector2D GetAlignment() const;
-    UE_PURE FAnchors GetAnchors() const;
-    UE_PURE bool GetAutoSize() const;
-    UE_PURE FAnchorData GetLayout() const;
-    UE_PURE FMargin GetOffsets() const;
-    UE_PURE FVector2D GetPosition() const;
-    UE_PURE FVector2D GetSize() const;
-    UE_PURE int GetZOrder() const;
+    UE_CLASS("/Script/UMG", "HorizontalBox");
+    class UHorizontalBoxSlot* AddChildToHorizontalBox(class UWidget* Content);
 };
 
-class UUserListEntryLibrary : public UBlueprintFunctionLibrary
+class UAsyncTaskDownloadImage : public UBlueprintAsyncActionBase
 {
 public:
-    UE_CLASS("/Script/UMG", "UserListEntryLibrary");
-    UE_PURE static class UListViewBase* GetOwningListView(TScriptInterface<class IUserListEntry> UserListEntry);
-    UE_PURE static bool IsListItemExpanded(TScriptInterface<class IUserListEntry> UserListEntry);
-    UE_PURE static bool IsListItemSelected(TScriptInterface<class IUserListEntry> UserListEntry);
-};
-
-class UExpandableArea : public UWidget
-{
-public:
-    UE_CLASS("/Script/UMG", "ExpandableArea");
-    FExpandableAreaStyle Style;
-    UE_READONLY FSlateBrush BorderBrush;
-    UE_READONLY FSlateColor BorderColor;
-    UE_READONLY bool bIsExpanded;
-    UE_READONLY float MaxHeight;
-    UE_READONLY FMargin HeaderPadding;
-    UE_READONLY FMargin AreaPadding;
-    TMulticastInlineDelegate<void(class UExpandableArea* Area, bool bIsExpanded)> OnExpansionChanged;
-    class UWidget* HeaderContent;
-    class UWidget* BodyContent;
-    void SetIsExpanded(bool IsExpanded);
-    void SetIsExpanded_Animated(bool IsExpanded);
-    UE_PURE bool GetIsExpanded() const;
+    UE_CLASS("/Script/UMG", "AsyncTaskDownloadImage");
+    TMulticastInlineDelegate<void(class UTexture2DDynamic* Texture)> OnSuccess;
+    TMulticastInlineDelegate<void(class UTexture2DDynamic* Texture)> OnFail;
+    static class UAsyncTaskDownloadImage* DownloadImage(FString URL);
 private:
     struct UeMarkers
     {
-        static constexpr const char* OnExpansionChanged__UeDispatcher = "Assignable";
+        static constexpr const char* OnSuccess__UeDispatcher = "Assignable";
+        static constexpr const char* OnFail__UeDispatcher = "Assignable";
     };
-};
-
-class UMovieScene2DTransformTrack : public UMovieScenePropertyTrack
-{
-public:
-    UE_CLASS("/Script/UMG", "MovieScene2DTransformTrack");
-};
-
-class UPropertyBinding : public UObject
-{
-public:
-    UE_CLASS("/Script/UMG", "PropertyBinding");
-    TWeakObjectPtr<class UObject> SourceObject;
-    FDynamicPropertyPath SourcePath;
-    FName DestinationProperty;
-};
-
-class UCheckedStateBinding : public UPropertyBinding
-{
-public:
-    UE_CLASS("/Script/UMG", "CheckedStateBinding");
-    TEnum<ECheckBoxState> GetValue() const;
-};
-
-class UWidgetSwitcherSlot : public UPanelSlot
-{
-public:
-    UE_CLASS("/Script/UMG", "WidgetSwitcherSlot");
-    UE_READONLY FMargin Padding;
-    UE_READONLY TEnum<EHorizontalAlignment> HorizontalAlignment;
-    UE_READONLY TEnum<EVerticalAlignment> VerticalAlignment;
-    void SetHorizontalAlignment(TEnum<EHorizontalAlignment> InHorizontalAlignment);
-    void SetPadding(FMargin InPadding);
-    void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
-};
-
-class UInvalidationBox : public UContentWidget
-{
-public:
-    UE_CLASS("/Script/UMG", "InvalidationBox");
-    bool bCanCache;
-    bool CacheRelativeTransforms;
-    void InvalidateCache();
-    void SetCanCache(bool CanCache);
-    UE_PURE bool GetCanCache() const;
-};
-
-class USlider : public UWidget
-{
-public:
-    UE_CLASS("/Script/UMG", "Slider");
-    float Value;
-    TDelegate<void()> ValueDelegate;
-    UE_READONLY float MinValue;
-    UE_READONLY float MaxValue;
-    FSliderStyle WidgetStyle;
-    UE_READONLY TEnum<EOrientation> Orientation;
-    UE_READONLY FLinearColor SliderBarColor;
-    UE_READONLY FLinearColor SliderHandleColor;
-    UE_READONLY bool IndentHandle;
-    UE_READONLY bool Locked;
-    UE_READONLY bool MouseUsesStep;
-    UE_READONLY bool RequiresControllerLock;
-    UE_READONLY float StepSize;
-    UE_READONLY bool IsFocusable;
-    TMulticastInlineDelegate<void()> OnMouseCaptureBegin;
-    TMulticastInlineDelegate<void()> OnMouseCaptureEnd;
-    TMulticastInlineDelegate<void()> OnControllerCaptureBegin;
-    TMulticastInlineDelegate<void()> OnControllerCaptureEnd;
-    TMulticastInlineDelegate<void(float Value)> OnValueChanged;
-    void SetIndentHandle(bool InValue);
-    void SetLocked(bool InValue);
-    void SetMaxValue(float InValue);
-    void SetMinValue(float InValue);
-    void SetSliderBarColor(FLinearColor InValue);
-    void SetSliderHandleColor(FLinearColor InValue);
-    void SetStepSize(float InValue);
-    void SetValue(float InValue);
-    UE_PURE float GetNormalizedValue() const;
-    UE_PURE float GetValue() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnMouseCaptureBegin__UeDispatcher = "Assignable";
-        static constexpr const char* OnMouseCaptureEnd__UeDispatcher = "Assignable";
-        static constexpr const char* OnControllerCaptureBegin__UeDispatcher = "Assignable";
-        static constexpr const char* OnControllerCaptureEnd__UeDispatcher = "Assignable";
-        static constexpr const char* OnValueChanged__UeDispatcher = "Assignable";
-    };
-};
-
-class UInt32Binding : public UPropertyBinding
-{
-public:
-    UE_CLASS("/Script/UMG", "Int32Binding");
-    int GetValue() const;
 };
 
 class UBackgroundBlur : public UContentWidget
@@ -1690,30 +1653,45 @@ public:
     void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
 };
 
-class UBrushBinding : public UPropertyBinding
-{
-public:
-    UE_CLASS("/Script/UMG", "BrushBinding");
-    FSlateBrush GetValue() const;
-};
-
-class UButtonSlot : public UPanelSlot
-{
-public:
-    UE_CLASS("/Script/UMG", "ButtonSlot");
-    UE_READONLY FMargin Padding;
-    UE_READONLY TEnum<EHorizontalAlignment> HorizontalAlignment;
-    UE_READONLY TEnum<EVerticalAlignment> VerticalAlignment;
-    void SetHorizontalAlignment(TEnum<EHorizontalAlignment> InHorizontalAlignment);
-    void SetPadding(FMargin InPadding);
-    void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
-};
-
 class UCanvasPanel : public UPanelWidget
 {
 public:
     UE_CLASS("/Script/UMG", "CanvasPanel");
     class UCanvasPanelSlot* AddChildToCanvas(class UWidget* Content);
+};
+
+class UCanvasPanelSlot : public UPanelSlot
+{
+public:
+    UE_CLASS("/Script/UMG", "CanvasPanelSlot");
+    UE_READONLY FAnchorData LayoutData;
+    UE_READONLY bool bAutoSize;
+    UE_READONLY int ZOrder;
+    void SetAlignment(FVector2D InAlignment);
+    void SetAnchors(FAnchors InAnchors);
+    void SetAutoSize(bool InbAutoSize);
+    void SetLayout(const FAnchorData& InLayoutData);
+    void SetMaximum(FVector2D InMaximumAnchors);
+    void SetMinimum(FVector2D InMinimumAnchors);
+    void SetOffsets(FMargin InOffset);
+    void SetPosition(FVector2D InPosition);
+    void SetSize(FVector2D InSize);
+    void SetZOrder(int InZOrder);
+    UE_PURE FVector2D GetAlignment() const;
+    UE_PURE FAnchors GetAnchors() const;
+    UE_PURE bool GetAutoSize() const;
+    UE_PURE FAnchorData GetLayout() const;
+    UE_PURE FMargin GetOffsets() const;
+    UE_PURE FVector2D GetPosition() const;
+    UE_PURE FVector2D GetSize() const;
+    UE_PURE int GetZOrder() const;
+};
+
+class UCheckedStateBinding : public UPropertyBinding
+{
+public:
+    UE_CLASS("/Script/UMG", "CheckedStateBinding");
+    TEnum<ECheckBoxState> GetValue() const;
 };
 
 class UCircularThrobber : public UWidget
@@ -1737,30 +1715,6 @@ public:
     UE_CLASS("/Script/UMG", "ColorBinding");
     FLinearColor GetLinearValue() const;
     FSlateColor GetSlateValue() const;
-};
-
-class UDragDropOperation : public UObject
-{
-public:
-    UE_CLASS("/Script/UMG", "DragDropOperation");
-    FString Tag;
-    class UObject* Payload;
-    UE_READONLY class UWidget* DefaultDragVisual;
-    TEnum<EDragPivot> Pivot;
-    FVector2D Offset;
-    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDrop;
-    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDragCancelled;
-    TMulticastInlineDelegate<void(class UDragDropOperation* Operation)> OnDragged;
-    void DragCancelled(const FPointerEvent& PointerEvent);
-    void Dragged(const FPointerEvent& PointerEvent);
-    void Drop(const FPointerEvent& PointerEvent);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnDrop__UeDispatcher = "Assignable";
-        static constexpr const char* OnDragCancelled__UeDispatcher = "Assignable";
-        static constexpr const char* OnDragged__UeDispatcher = "Assignable";
-    };
 };
 
 class UDynamicEntryBoxBase : public UWidget
@@ -1793,11 +1747,28 @@ public:
     void Reset(bool bDeleteWidgets);
 };
 
-class UFloatBinding : public UPropertyBinding
+class UExpandableArea : public UWidget
 {
 public:
-    UE_CLASS("/Script/UMG", "FloatBinding");
-    float GetValue() const;
+    UE_CLASS("/Script/UMG", "ExpandableArea");
+    FExpandableAreaStyle Style;
+    UE_READONLY FSlateBrush BorderBrush;
+    UE_READONLY FSlateColor BorderColor;
+    UE_READONLY bool bIsExpanded;
+    UE_READONLY float MaxHeight;
+    UE_READONLY FMargin HeaderPadding;
+    UE_READONLY FMargin AreaPadding;
+    TMulticastInlineDelegate<void(class UExpandableArea* Area, bool bIsExpanded)> OnExpansionChanged;
+    class UWidget* HeaderContent;
+    class UWidget* BodyContent;
+    void SetIsExpanded(bool IsExpanded);
+    void SetIsExpanded_Animated(bool IsExpanded);
+    UE_PURE bool GetIsExpanded() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnExpansionChanged__UeDispatcher = "Assignable";
+    };
 };
 
 class UGridSlot : public UPanelSlot
@@ -1824,57 +1795,24 @@ public:
     void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
 };
 
-class UHorizontalBox : public UPanelWidget
+class UInvalidationBox : public UContentWidget
 {
 public:
-    UE_CLASS("/Script/UMG", "HorizontalBox");
-    class UHorizontalBoxSlot* AddChildToHorizontalBox(class UWidget* Content);
+    UE_CLASS("/Script/UMG", "InvalidationBox");
+    bool bCanCache;
+    bool CacheRelativeTransforms;
+    void InvalidateCache();
+    void SetCanCache(bool CanCache);
+    UE_PURE bool GetCanCache() const;
 };
 
-class UInputKeySelector : public UWidget
+class UUserListEntryLibrary : public UBlueprintFunctionLibrary
 {
 public:
-    UE_CLASS("/Script/UMG", "InputKeySelector");
-    FButtonStyle WidgetStyle;
-    FTextBlockStyle TextStyle;
-    UE_READONLY FInputChord SelectedKey;
-    FSlateFontInfo Font;
-    UE_READONLY FMargin Margin;
-    FLinearColor ColorAndOpacity;
-    UE_READONLY FText KeySelectionText;
-    UE_READONLY FText NoKeySpecifiedText;
-    UE_READONLY bool bAllowModifierKeys;
-    UE_READONLY bool bAllowGamepadKeys;
-    UE_READONLY TArray<FKey> EscapeKeys;
-    TMulticastInlineDelegate<void(FInputChord SelectedKey_0)> OnKeySelected;
-    TMulticastInlineDelegate<void()> OnIsSelectingKeyChanged;
-    void SetAllowGamepadKeys(bool bInAllowGamepadKeys);
-    void SetAllowModifierKeys(bool bInAllowModifierKeys);
-    void SetEscapeKeys(const TArray<FKey>& InKeys);
-    void SetKeySelectionText(FText InKeySelectionText);
-    void SetNoKeySpecifiedText(FText InNoKeySpecifiedText);
-    void SetSelectedKey(const FInputChord& InSelectedKey);
-    void SetTextBlockVisibility(TEnum<ESlateVisibility> InVisibility);
-    UE_PURE bool GetIsSelectingKey() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnKeySelected__UeDispatcher = "Assignable";
-        static constexpr const char* OnIsSelectingKeyChanged__UeDispatcher = "Assignable";
-    };
-};
-
-class UUserObjectListEntryLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/UMG", "UserObjectListEntryLibrary");
-    UE_PURE static class UObject* GetListItemObject(TScriptInterface<class IUserObjectListEntry> UserObjectListEntry);
-};
-
-class UListViewDesignerPreviewItem : public UObject
-{
-public:
-    UE_CLASS("/Script/UMG", "ListViewDesignerPreviewItem");
+    UE_CLASS("/Script/UMG", "UserListEntryLibrary");
+    UE_PURE static class UListViewBase* GetOwningListView(TScriptInterface<class IUserListEntry> UserListEntry);
+    UE_PURE static bool IsListItemExpanded(TScriptInterface<class IUserListEntry> UserListEntry);
+    UE_PURE static bool IsListItemSelected(TScriptInterface<class IUserListEntry> UserListEntry);
 };
 
 class UMouseCursorBinding : public UPropertyBinding
@@ -1899,6 +1837,12 @@ public:
     FMovieSceneFloatChannel Rotation;
     FMovieSceneFloatChannel Scale[2];
     FMovieSceneFloatChannel Shear[2];
+};
+
+class UMovieScene2DTransformTrack : public UMovieScenePropertyTrack
+{
+public:
+    UE_CLASS("/Script/UMG", "MovieScene2DTransformTrack");
 };
 
 class UMovieSceneMarginPropertySystem : public UMovieScenePropertySystem
@@ -2117,6 +2061,50 @@ public:
     TDelegate<void()> AccessibleTextDelegate;
     FText AccessibleSummaryText;
     TDelegate<void()> AccessibleSummaryTextDelegate;
+};
+
+class USlider : public UWidget
+{
+public:
+    UE_CLASS("/Script/UMG", "Slider");
+    float Value;
+    TDelegate<void()> ValueDelegate;
+    UE_READONLY float MinValue;
+    UE_READONLY float MaxValue;
+    FSliderStyle WidgetStyle;
+    UE_READONLY TEnum<EOrientation> Orientation;
+    UE_READONLY FLinearColor SliderBarColor;
+    UE_READONLY FLinearColor SliderHandleColor;
+    UE_READONLY bool IndentHandle;
+    UE_READONLY bool Locked;
+    UE_READONLY bool MouseUsesStep;
+    UE_READONLY bool RequiresControllerLock;
+    UE_READONLY float StepSize;
+    UE_READONLY bool IsFocusable;
+    TMulticastInlineDelegate<void()> OnMouseCaptureBegin;
+    TMulticastInlineDelegate<void()> OnMouseCaptureEnd;
+    TMulticastInlineDelegate<void()> OnControllerCaptureBegin;
+    TMulticastInlineDelegate<void()> OnControllerCaptureEnd;
+    TMulticastInlineDelegate<void(float Value)> OnValueChanged;
+    void SetIndentHandle(bool InValue);
+    void SetLocked(bool InValue);
+    void SetMaxValue(float InValue);
+    void SetMinValue(float InValue);
+    void SetSliderBarColor(FLinearColor InValue);
+    void SetSliderHandleColor(FLinearColor InValue);
+    void SetStepSize(float InValue);
+    void SetValue(float InValue);
+    UE_PURE float GetNormalizedValue() const;
+    UE_PURE float GetValue() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnMouseCaptureBegin__UeDispatcher = "Assignable";
+        static constexpr const char* OnMouseCaptureEnd__UeDispatcher = "Assignable";
+        static constexpr const char* OnControllerCaptureBegin__UeDispatcher = "Assignable";
+        static constexpr const char* OnControllerCaptureEnd__UeDispatcher = "Assignable";
+        static constexpr const char* OnValueChanged__UeDispatcher = "Assignable";
+    };
 };
 
 class USpacer : public UWidget
@@ -2498,6 +2486,18 @@ public:
     UE_READONLY FWidgetNavigationData Right;
     UE_READONLY FWidgetNavigationData Next;
     UE_READONLY FWidgetNavigationData Previous;
+};
+
+class UWidgetSwitcherSlot : public UPanelSlot
+{
+public:
+    UE_CLASS("/Script/UMG", "WidgetSwitcherSlot");
+    UE_READONLY FMargin Padding;
+    UE_READONLY TEnum<EHorizontalAlignment> HorizontalAlignment;
+    UE_READONLY TEnum<EVerticalAlignment> VerticalAlignment;
+    void SetHorizontalAlignment(TEnum<EHorizontalAlignment> InHorizontalAlignment);
+    void SetPadding(FMargin InPadding);
+    void SetVerticalAlignment(TEnum<EVerticalAlignment> InVerticalAlignment);
 };
 
 class UWidgetTree : public UObject

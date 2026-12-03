@@ -235,7 +235,7 @@ public:
     UE_CLASS("/Script/InteractiveToolsFramework", "AxisAngleGizmo");
     TScriptInterface<class IGizmoAxisSource> AxisSource;
     TScriptInterface<class IGizmoFloatParameterSource> AngleSource;
-    TScriptInterface<class IGizmoClickTarget> HitTarget;
+    TScriptInterface<class IGizmoClickTarget> hitTarget;
     TScriptInterface<class IGizmoStateTarget> StateTarget;
     bool bInInteraction;
     FVector RotationOrigin;
@@ -265,7 +265,7 @@ public:
     UE_CLASS("/Script/InteractiveToolsFramework", "AxisPositionGizmo");
     TScriptInterface<class IGizmoAxisSource> AxisSource;
     TScriptInterface<class IGizmoFloatParameterSource> ParameterSource;
-    TScriptInterface<class IGizmoClickTarget> HitTarget;
+    TScriptInterface<class IGizmoClickTarget> hitTarget;
     TScriptInterface<class IGizmoStateTarget> StateTarget;
     bool bEnableSignedAxis;
     bool bInInteraction;
@@ -887,7 +887,7 @@ public:
     UE_CLASS("/Script/InteractiveToolsFramework", "PlanePositionGizmo");
     TScriptInterface<class IGizmoAxisSource> AxisSource;
     TScriptInterface<class IGizmoVec2ParameterSource> ParameterSource;
-    TScriptInterface<class IGizmoClickTarget> HitTarget;
+    TScriptInterface<class IGizmoClickTarget> hitTarget;
     TScriptInterface<class IGizmoStateTarget> StateTarget;
     bool bEnableSignedAxis;
     bool bFlipX;

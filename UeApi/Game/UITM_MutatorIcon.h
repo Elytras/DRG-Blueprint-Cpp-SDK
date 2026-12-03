@@ -23,6 +23,7 @@ public:
     UE_CLASS("/Game/UI/Menu_MissionSelectionMK3/ITM_MutatorIcon", "ITM_MutatorIcon_C");
     using UBasic_ToolTip = ::Game::UI::ToolTips::UBasic_ToolTip;
     FPointerToUberGraphFrame UberGraphFrame;
+    class UImage* IconMysteryBadge;
     class UImage* IconWarning;
     class USizeBox* WarningSizer;
     class UTexture2D* MutatorIcon;
@@ -30,6 +31,7 @@ public:
     FVector2D Size;
     FText ToolTip;
     UBasic_ToolTip* WarningToolTip;
+    class UTexture2D* MysteryBadge;
     virtual void ExecuteUbergraph_ITM_MutatorIcon(int EntryPoint);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
 };

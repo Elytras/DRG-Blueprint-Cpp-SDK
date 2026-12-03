@@ -37,7 +37,7 @@ public:
     TArray<UITM_UpgGear_SideBar_GrenadeSelect_GrenadeIcon*> Grenades;
     TMulticastInlineDelegate<void(class UClass* itemClass_0, bool Equip, bool IsUnlocked)> OnItemSelected;
     UITM_UpgGear_SideBar_GrenadeSelect_GrenadeIcon* PurchaseWidget;
-    class UPlayerCharacterID* PlayerId;
+    class UPlayerCharacterID* playerID;
     class UClass* ActiveClass;
     TMulticastInlineDelegate<void()> OnGrenadePurchased;
     virtual void ExecuteUbergraph_ITM_UpgGear_SideBar_GrenadeSelect(int EntryPoint);

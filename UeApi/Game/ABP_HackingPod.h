@@ -71,7 +71,7 @@ public:
     class UPointLightComponent* PointLight;
     class USphereComponent* SaluteTrigger;
     class USphereComponent* PettingUseSphere;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UAudioComponent* HackingPodHackingIdle;
     class USimpleObjectInfoComponent* SimpleObjectInfo;
     class UPointLightComponent* Light_FanRGB03;
@@ -189,7 +189,7 @@ private:
         static constexpr const char* PointLight__UeScsNode = "c2e6a9caad890d4baa7ec3b5463a619f";
         static constexpr const char* SaluteTrigger__UeScsNode = "a2971fada439844ab52221e877a4a7cc";
         static constexpr const char* PettingUseSphere__UeScsNode = "5e2e8b90a5ac54409f66cce5c60240ef";
-        static constexpr const char* Drill__UeScsNode = "f92479dd487a814c8a07645c6ac9342d";
+        static constexpr const char* drill__UeScsNode = "f92479dd487a814c8a07645c6ac9342d";
         static constexpr const char* HackingPodHackingIdle__UeScsNode = "c73349f40a908142a71c6bde843da6c1";
         static constexpr const char* SimpleObjectInfo__UeScsNode = "75e75b7901c02945ab58676847630ae6";
         static constexpr const char* Light_FanRGB03__UeScsNode = "de871245270f1d42be6aa4a60dae8ec6";

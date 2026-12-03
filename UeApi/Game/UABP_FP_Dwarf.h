@@ -6,6 +6,7 @@ A member is here if and only if AssetGen can compile a use of it.
 */
 #include "../UeMeta.h"
 #include "../AnimGraphRuntime.h"
+#include "../CoreUObject.h"
 #include "../Engine.h"
 #include "../FSD.h"
 
@@ -44,9 +45,9 @@ public:
     FAnimNode_TransitionResult AnimGraphNode_TransitionResult_3;
     FAnimNode_TransitionResult AnimGraphNode_TransitionResult_2;
     FAnimNode_TransitionResult AnimGraphNode_TransitionResult_1;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_6;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_10;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_6;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_7;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_12;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_7;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_21;
     FAnimNode_StateResult AnimGraphNode_StateResult_13;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_20;
@@ -64,9 +65,9 @@ public:
     FAnimNode_StateResult AnimGraphNode_StateResult_7;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_6;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_14;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_9;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_5;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_5;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_11;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_6;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_6;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_13;
     FAnimNode_StateResult AnimGraphNode_StateResult_6;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_12;
@@ -77,9 +78,9 @@ public:
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_5;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_9;
     FAnimNode_StateResult AnimGraphNode_StateResult_3;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_8;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_4;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_4;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_10;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_5;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_5;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_8;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_4;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_7;
@@ -88,9 +89,9 @@ public:
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_6;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_5;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_3;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_7;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_3;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_3;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_9;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_4;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_4;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_4;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_3;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_2;
@@ -98,27 +99,36 @@ public:
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_2;
     FAnimNode_StateResult AnimGraphNode_StateResult;
     FAnimNode_StateMachine AnimGraphNode_StateMachine;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_2;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_6;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_2;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_3;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_8;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_3;
     FAnimNode_SaveCachedPose AnimGraphNode_SaveCachedPose;
     FAnimNode_UseCachedPose AnimGraphNode_UseCachedPose;
     FAnimNode_Slot AnimGraphNode_Slot;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_7;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_6;
     FAnimNode_ModifyBone AnimGraphNode_ModifyBone_5;
     FAnimNode_ModifyBone AnimGraphNode_ModifyBone_4;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_3;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_2;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool_1;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer_1;
-    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_1;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_1;
-    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_1;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_2;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_2;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_3;
     FAnimNode_BlendListByBool AnimGraphNode_BlendListByBool;
     FAnimNode_SequencePlayer AnimGraphNode_SequencePlayer;
-    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace_1;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_2;
+    FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace_1;
+    FAnimNode_ModifyBone AnimGraphNode_ModifyBone_1;
     FAnimNode_ModifyBone AnimGraphNode_ModifyBone;
+    FAnimNode_ConvertLocalToComponentSpace AnimGraphNode_LocalToComponentSpace;
     FAnimNode_ConvertComponentToLocalSpace AnimGraphNode_ComponentToLocalSpace;
+    FVector Translation;
+    FVector Translation_0;
+    FRotator tempRotation;
+    FRotator tempRotation_0;
     virtual void ExecuteUbergraph_ABP_FP_Dwarf(int EntryPoint);
+    virtual void BlueprintUpdateAnimation(float DeltaTimeX);
     virtual void AnimNotify_Generic();
     virtual void AnimNotify_EndBuild();
     virtual void AnimNotify_BeginBuild();

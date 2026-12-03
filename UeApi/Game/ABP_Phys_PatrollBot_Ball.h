@@ -37,13 +37,14 @@ public:
     class UFSDAchievement* BarrelRiderAchievement;
     virtual void ExecuteUbergraph_BP_Phys_PatrollBot_Ball(int EntryPoint);
     virtual void BndEvt__BP_Phys_PatrollBot_Ball_SM_PatrollBotParts_Ball_K2Node_ComponentBoundEvent_2_ComponentHitSignature__DelegateSignature(class UPrimitiveComponent* HitComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
-    UE_MULTICAST virtual void Spawn_Bronzehead_Effects();
+    UE_MULTICAST virtual void SpawnKickEffects();
     UE_MULTICAST virtual void Play_Kick(class APlayerCharacter* Kicker);
     virtual void DestroyOvertime();
     UE_MULTICAST virtual void destroy();
     UE_PROTECTED virtual void ReceiveBeginPlay();
     virtual void BndEvt__InstantUsable_K2Node_ComponentBoundEvent_1_UsedBySignature__DelegateSignature(class APlayerCharacter* User, TEnum<EInputKeys> Key);
     virtual void OnRep_KickSoundLocation();
+    virtual void ShouldPlayKickEffect(class AActor* Player, bool& ShouldPlayEffect);
 private:
     struct UeMarkers
     {
@@ -53,7 +54,6 @@ private:
         static constexpr const char* GravityChanged__UeScsNode = "7e45b22f8f31214b9dd6208baad9419a";
         static constexpr const char* InstantUsable__UeScsNode = "718366fda56f164c93e950f789d30368";
         static constexpr const char* KickSoundLocation__Replicated = "OnRep_KickSoundLocation:";
-        static constexpr const char* Spawn_Bronzehead_Effects__UeName = "Spawn Bronzehead Effects";
     };
 };
 

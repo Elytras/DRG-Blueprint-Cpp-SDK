@@ -19,7 +19,6 @@ class UFirstPersonPointLightComponent;
 class UFirstPersonStaticMeshComponent;
 class UFirstPersonWidgetComponent;
 class UItemUpgrade;
-class UParticleSystemComponent;
 class UPointLightComponent;
 class UWeaponImpactComponent;
 namespace Game { namespace WeaponsNTools { namespace HeavyParticleCannon { class UWeaponDisplay_HeavyParticleCannon_AmmoCount; }}}
@@ -46,29 +45,32 @@ public:
     class UWeaponImpactComponent* WeaponImpact;
     class UCrosshairAggregator* CrosshairAggregator;
     UWeaponDisplay_HeavyParticleCannon_AmmoCount* AmmoWidget;
-    TArray<class UParticleSystemComponent*> ReflectedBeams;
     FTimerHandle AudioFadeTimerHandle;
     float BeamStartTime;
     float BeamTotalTime;
     float BeamTimeAlpha;
+    TArray<class UItemUpgrade*> Upgrades;
     virtual void ExecuteUbergraph_WPN_HeavyParticleCannon(int EntryPoint);
+    virtual void CrosshairUpgradedEvent(class UItemUpgrade* Event);
+    virtual void TargetChangeSound(TEnum<ETargetSound> TargetSound);
+    virtual void SetOverclockVisuals();
+    UE_PROTECTED virtual void ReceiveBeginPlay();
+    UE_PROTECTED virtual void RecieveEquipped();
     UE_MULTICAST UE_RELIABLE virtual void All_ExplodePlatform(FVector Location);
     UE_PROTECTED virtual void Server_ExplodePlatform(FVector Location);
     UE_PROTECTED virtual void ChargeChanged(bool isCharging);
     UE_PROTECTED virtual void IsHittngEnemyChanged(bool isHittingEnemy);
     virtual void UpdateReload(float alpha);
-    virtual void Upgraded(const TArray<class UItemUpgrade*>& Upgrades);
+    virtual void Upgraded(const TArray<class UItemUpgrade*>& Upgrades_0);
     UE_PROTECTED virtual void UpdateBeamsVisibility(bool isBeamVisible);
     virtual void BndEvt__WeaponImpact_K2Node_ComponentBoundEvent_1_HightAccelerationSignature__DelegateSignature();
     UE_PROTECTED virtual void RecieveUnequipped();
-    UE_PROTECTED virtual void RecieveEquipped();
-    UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     UE_BLUEPRINT_PURE UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;
 private:
     struct UeMarkers
     {
-        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent TPMesh;/Script/FSD.AmmoDriveWeaponAggregator Aggregator;/Script/FSD.DamageComponent Damage;/Script/FSD.DamageConversionBonus Damage:DamageConversionBonus_0;/Script/FSD.DamageConversionBonus Damage:DamageConversionBonus_1;/Script/FSD.DirectDamageCondition Damage:DamageConversionBonus_0:DirectDamageCondition_0;/Script/FSD.FirstPersonNiagaraComponent FirstPersonBeam;/Script/FSD.FirstPersonNiagaraComponent FirstPersonLaserSight;/Script/FSD.FirstPersonSkeletalMeshComponent FPMesh;/Script/FSD.ReflectionHitscanComponent ReflectionHitscanComponent;/Script/FSD.SkinnableComponent Skinnable;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_2;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_3;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_4;/Script/FSD.StickyFlameSpawner StickyFlames;/Script/FSD.UpgradableItemComponent Upgradable;/Script/Niagara.NiagaraComponent ThirdPersonBeam";
+        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent TPMesh;/Script/FSD.AmmoDriveWeaponAggregator Aggregator;/Script/FSD.DamageComponent Damage;/Script/FSD.DamageConversionBonus Damage:DamageConversionBonus_0;/Script/FSD.DamageConversionBonus Damage:DamageConversionBonus_1;/Script/FSD.DirectDamageCondition Damage:DamageConversionBonus_0:DirectDamageCondition_0;/Script/FSD.FirstPersonNiagaraComponent FirstPersonBeam;/Script/FSD.FirstPersonNiagaraComponent FirstPersonLaserSight;/Script/FSD.FirstPersonSkeletalMeshComponent FPMesh;/Script/FSD.FSDAudioComponent ShieldTransferAudio;/Script/FSD.ReflectionHitscanComponent ReflectionHitscanComponent;/Script/FSD.SkinnableComponent Skinnable;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_2;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_3;/Script/FSD.SkinUnlock Upgradable:SkinUnlock_4;/Script/FSD.StickyFlameSpawner StickyFlames;/Script/FSD.UpgradableItemComponent Upgradable;/Script/Niagara.NiagaraComponent ThirdPersonBeam";
         static constexpr const char* UeTemplateSubobjects = "/Script/FSD.DamageConversionBonus ExplosionDamage_GEN_VARIABLE:DamageConversionBonus_0";
         static constexpr const char* ExplosionDamage__UeScsNode = "4ef6180a401d124ca313a76a4f629ce4";
         static constexpr const char* Explosion__UeScsNode = "b59d5e6ee2e76a41818e95ed8bf11abc";

@@ -12,7 +12,7 @@ class UGridPanel;
 class UVerticalBox;
 namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UBasic_ButtonWithControls; class UBasic_Option; }}}}
 namespace Game { namespace UI { namespace Keybindings { class UOptions_Gamepad_CustomizeControls; class UOptions_Gamepad_EnableChat; class UOptions_Gamepad_EnableQuickSwap; class UOptions_Gamepad_SwapThumbsticks; class UOptions_MouseKeyboard_CustomizeControls; }}}
-namespace Game { namespace UI { namespace Menu_Options { class UOptions_Controller_AimAcceleration_Outer; class UOptions_Controller_AimDeadZone; class UOptions_Controller_AimSensitivity; class UOptions_Controller_ForceFeedbackScale; class UOptions_Ctrl_InvertMouse; class UOptions_DownedTurnDirection; class UOptions_GrapplingHookEquipPrevious; class UOptions_HoldToSprint; class UOptions_InvertFlightControls; class UOptions_InvertMouseWheel; class UOptions_MouseSmooting; class UOptions_MouseX_Sensitivity; class UOptions_MouseY_Sensitivity; class UOptions_Mouse_SeparateAxis; class UOptions_ToggleLaserpointer; class UOptions_ToggleTerrainScanner; class UOptions_ZiplineGunEquipPrevious; }}}
+namespace Game { namespace UI { namespace Menu_Options { class UOptions_Controller_AimAcceleration_Outer; class UOptions_Controller_AimDeadZone; class UOptions_Controller_AimSensitivity; class UOptions_Controller_ForceFeedbackScale; class UOptions_Ctrl_InvertMouse; class UOptions_DownedTurnDirection; class UOptions_GrapplingHookEquipPrevious; class UOptions_InvertFlightControls; class UOptions_InvertMouseWheel; class UOptions_MouseSmooting; class UOptions_MouseX_Sensitivity; class UOptions_MouseY_Sensitivity; class UOptions_Mouse_SeparateAxis; class UOptions_SprintMode; class UOptions_ToggleLaserpointer; class UOptions_ToggleTerrainScanner; class UOptions_ZiplineGunEquipPrevious; }}}
 namespace Game { namespace UI { namespace Menu_Options { namespace SonyOptions { class UOptions_SonyInput; }}}}
 
 namespace Game { namespace UI { namespace Menu_Options {
@@ -34,7 +34,6 @@ public:
     using UOptions_Gamepad_EnableQuickSwap = ::Game::UI::Keybindings::UOptions_Gamepad_EnableQuickSwap;
     using UOptions_Gamepad_SwapThumbsticks = ::Game::UI::Keybindings::UOptions_Gamepad_SwapThumbsticks;
     using UOptions_GrapplingHookEquipPrevious = ::Game::UI::Menu_Options::UOptions_GrapplingHookEquipPrevious;
-    using UOptions_HoldToSprint = ::Game::UI::Menu_Options::UOptions_HoldToSprint;
     using UOptions_InvertFlightControls = ::Game::UI::Menu_Options::UOptions_InvertFlightControls;
     using UOptions_InvertMouseWheel = ::Game::UI::Menu_Options::UOptions_InvertMouseWheel;
     using UOptions_MouseKeyboard_CustomizeControls = ::Game::UI::Keybindings::UOptions_MouseKeyboard_CustomizeControls;
@@ -43,6 +42,7 @@ public:
     using UOptions_MouseY_Sensitivity = ::Game::UI::Menu_Options::UOptions_MouseY_Sensitivity;
     using UOptions_Mouse_SeparateAxis = ::Game::UI::Menu_Options::UOptions_Mouse_SeparateAxis;
     using UOptions_SonyInput = ::Game::UI::Menu_Options::SonyOptions::UOptions_SonyInput;
+    using UOptions_SprintMode = ::Game::UI::Menu_Options::UOptions_SprintMode;
     using UOptions_ToggleLaserpointer = ::Game::UI::Menu_Options::UOptions_ToggleLaserpointer;
     using UOptions_ToggleTerrainScanner = ::Game::UI::Menu_Options::UOptions_ToggleTerrainScanner;
     using UOptions_ZiplineGunEquipPrevious = ::Game::UI::Menu_Options::UOptions_ZiplineGunEquipPrevious;
@@ -77,7 +77,6 @@ public:
     UOptions_Gamepad_EnableChat* Options_Gamepad_EnableChat;
     UOptions_Gamepad_EnableQuickSwap* Options_Gamepad_EnableQuickSwap;
     UOptions_GrapplingHookEquipPrevious* Options_GrapplingHookEquipPrevious;
-    UOptions_HoldToSprint* Options_HoldToSprint;
     UOptions_InvertFlightControls* Options_InvertFlightControls;
     UOptions_InvertMouseWheel* Options_InvertMouseWheel_277;
     UOptions_Mouse_SeparateAxis* Options_Mouse_SeparateAxis;
@@ -85,6 +84,7 @@ public:
     UOptions_MouseSmooting* Options_MouseSmooting;
     UOptions_MouseY_Sensitivity* Options_MouseY_Sensitivity;
     UOptions_SonyInput* Options_SonyInput;
+    UOptions_SprintMode* Options_SprintMode;
     UOptions_Gamepad_SwapThumbsticks* Options_SwapThumbsticks;
     UOptions_ToggleLaserpointer* Options_ToggleLaserpointer;
     UOptions_ToggleTerrainScanner* Options_ToggleTerrainScanner;

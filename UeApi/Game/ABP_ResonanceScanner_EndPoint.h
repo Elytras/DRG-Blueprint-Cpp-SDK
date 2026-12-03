@@ -63,7 +63,7 @@ public:
     UE_PROTECTED virtual void ReceiveBeginPlay();
     virtual void BndEvt__ConnectPoint_K2Node_ComponentBoundEvent_0_ConnectionDelegate__DelegateSignature(class UTrackBuilderConnectPoint* InConnectPoint, class ATrackBuilderSegment* InSegment);
     virtual void UpdateState();
-    virtual void GetResonancePod(class ATrackBuilderSegment* Segment, class AResonanceScannerPod*& pod);
+    virtual void GetResonancePod(class ATrackBuilderSegment* Segment, class AResonanceScannerPod*& Pod);
     virtual void EnableButton();
     virtual void OnRep_ShowBuildIcon();
     virtual void OnRep_ShouldHide();

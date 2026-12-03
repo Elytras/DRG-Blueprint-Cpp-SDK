@@ -14,6 +14,7 @@ class UPanelWidget;
 class UPawnAffliction;
 class USpacer;
 class UWidget;
+namespace Game { namespace GameElements { namespace KPI { namespace Perks { class UBP_ExecutionerComponent; }}}}
 namespace Game { namespace UI { namespace MainOnscreenHUD { class UHUD_DamageClass_Item; class UHUD_PlayerInfection; class UHUD_PlayerTemperature; }}}
 
 namespace Game { namespace UI { namespace MainOnscreenHUD {
@@ -22,6 +23,7 @@ class UHUD_DamageClass_Indicator : public UFSDUserWidget
 {
 public:
     UE_CLASS("/Game/UI/MainOnscreenHUD/HUD_DamageClass_Indicator", "HUD_DamageClass_Indicator_C");
+    using UBP_ExecutionerComponent = ::Game::GameElements::KPI::Perks::UBP_ExecutionerComponent;
     using UHUD_DamageClass_Item = ::Game::UI::MainOnscreenHUD::UHUD_DamageClass_Item;
     using UHUD_PlayerInfection = ::Game::UI::MainOnscreenHUD::UHUD_PlayerInfection;
     using UHUD_PlayerTemperature = ::Game::UI::MainOnscreenHUD::UHUD_PlayerTemperature;
@@ -30,11 +32,15 @@ public:
     class UHorizontalBox* AfflictionBox_Right;
     UHUD_PlayerInfection* HUD_PlayerInfection;
     UHUD_PlayerTemperature* HUD_PlayerTemperature;
-    class USpacer* Spacer_Left;
+    class USpacer* Spacer_left;
     class USpacer* Spacer_right;
+    class UPawnAffliction* ExecutionerPawnAffliction;
     bool IsOn;
     TMap<class UPawnAffliction*, UHUD_DamageClass_Item*> Indicators;
+    UBP_ExecutionerComponent* ExecutionerComponent;
+    FTimerHandle ActiveTimer;
     virtual void ExecuteUbergraph_HUD_DamageClass_Indicator(int EntryPoint);
+    virtual void OnStartFlashingEvent(class UPawnAffliction* Affliction);
     virtual void BndEvt__HUD_PlayerTemperature_K2Node_ComponentBoundEvent_0_VisibilityChangedDelegate__DelegateSignature(TEnum<ESlateVisibility> InVisibility);
     virtual void Elapsed(UHUD_DamageClass_Item* Item);
     virtual void OnAfflictionDeactivated(class UPawnAffliction* Affliction);

@@ -80,7 +80,7 @@ public:
     static void UPGDESC_CryoSprayProjectile(class UClass* Item, class AFSDPlayerState* Player, class UClass* ProjectileClass, FText UpgradeText, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
     static void UPGDESC_Generic(class AFSDPlayerState* Player, class UClass* Item, class UItemUpgrade* upgradeType, bool UseCustomText, FText Text, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
     UE_PROTECTED UE_BLUEPRINT_PURE static void FormatUpgrade(FUpgradeValues& UpgradeValues, uint8 StatFormat, uint8 PreviewFormat, class UObject* __WorldContext, FText& BaseText, FText& UpgradeText, FText& Value, EItemPreviewStatus& Format, bool& HasAnyupgrades);
-    UE_PROTECTED UE_BLUEPRINT_PURE static void FormatUpgradeToEntry(FText& Text, FUpgradeValues& UpgradeValues, uint8 StatFormat, uint8 PreviewFormat, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasAnyupgrades);
+    UE_BLUEPRINT_PURE static void FormatUpgradeToEntry(FText& Text, FUpgradeValues& UpgradeValues, uint8 StatFormat, uint8 PreviewFormat, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasAnyupgrades);
     static void UPGDESC_DPS(class UClass* Item, class UClass* upgradedItem, class AFSDPlayerState* Player, FText StatName, float Interval, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
     static void FormatStatic(FText Text, float Value, uint8 Format, class UObject* __WorldContext, FGearStatEntry& GearStatEntry);
     static void UPGDESC_GooCannon(class UClass* Item, class AFSDPlayerState* Player, TEnum<EGooGunUpgrades> upgradeType, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasAnyupgrades);
@@ -93,6 +93,11 @@ public:
     UE_PROTECTED static void FormatToPercentageZeroBasedNormalized(float Base_Value, float Upgrade_Value, float Old_Upgrade_Value, float Final_Value, uint8 FormatType, class UObject* __WorldContext, FText& Base_Text, FText& Upgrade_Text, FText& Value);
     static void UPGDESC_MicrowaveGun(class UClass* Item, class AFSDPlayerState* Player, FText Prefix, TEnum<EMicrowaveGunUpgrade> upgradeType, bool UseTextOnly, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasAnyupgrades);
     static void UPGDESC_CapsuleHitScan(class UClass* Item, class AFSDPlayerState* Player, TEnum<ECapsuleHitscanUpgradeType> upgradeType, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasAnyupgrades);
+    static void UPGDESC_PelletProjectileDamage(class UClass* Item, class UClass* ProjectileClass, class AFSDPlayerState* Player, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
+    static void UPGDESC_PelletProjectileStagger(class UClass* Item, class UClass* ProjectileClass, class AFSDPlayerState* Player, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
+    static void UPGDESC_PelletProjectileAreaDamage(class UClass* Item, class UClass* ProjectileClass, class AFSDPlayerState* Player, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
+    static void UPGDESC_DamageBonus_Sinusoidal(class UClass* Item, class AFSDPlayerState* Player, bool highDamage, FText StatName, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue, bool& HasSinusoidalUpgrade);
+    static void UPGDESC_GenericPenalty(class AFSDPlayerState* Player, class UClass* Item, class UItemUpgrade* upgradeType, bool UseCustomText, FText Text, class UObject* __WorldContext, FGearStatEntry& GearStatEntry, bool& HasUpgradedValue);
     UE_BLUEPRINT_PURE static void FormatValues(FUpgradeValues& UpgradeValues, uint8 Format, class UObject* __WorldContext, FText& BaseText, FText& UpgradeText, FText& Value);
     UE_PROTECTED UE_BLUEPRINT_PURE static TEnum<EItemPreviewStatus> FormatPreviewStatus(bool FormatValue, FUpgradeValues& UpgradeValues, uint8 FormatType, class UObject* __WorldContext);
 };

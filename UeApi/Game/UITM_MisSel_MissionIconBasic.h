@@ -24,7 +24,7 @@ public:
     UE_CLASS("/Game/UI/Menu_MissionSelectionMK3/ITM_MisSel_MissionIconBasic", "ITM_MisSel_MissionIconBasic_C");
     using UBasic_ToolTip = ::Game::UI::ToolTips::UBasic_ToolTip;
     FPointerToUberGraphFrame UberGraphFrame;
-    class UImage* ICON_BG;
+    class UImage* Icon_BG;
     class UImage* ICON_Frame;
     class UImage* ICON_MissionType;
     class UImage* ICON_Outline;

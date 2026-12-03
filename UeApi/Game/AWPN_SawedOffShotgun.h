@@ -28,9 +28,11 @@ public:
     class UCrosshairAggregator* CrosshairAggregator;
     class UMultiHitscanComponent* MultiHitscan;
     virtual void ExecuteUbergraph_WPN_SawedOffShotgun(int EntryPoint);
+    UE_PROTECTED virtual void RecieveIncendiaryDispersersEvent(float Radius, float LifeTime, float Distance);
     UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     UE_BLUEPRINT_PURE UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;
+    UE_PRIVATE UE_BLUEPRINT_PURE virtual void GetSwappedStatEntry(FGearStatEntry entry, FUpgradeValues ShownValues, FUpgradeValues ReplacedValues, TEnum<EItemPreviewStatus> PreviewStatus, FGearStatEntry& GearStatEntry) const;
 private:
     struct UeMarkers
     {

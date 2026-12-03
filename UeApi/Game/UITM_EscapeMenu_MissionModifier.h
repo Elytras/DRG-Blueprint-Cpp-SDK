@@ -26,9 +26,11 @@ public:
     FPointerToUberGraphFrame UberGraphFrame;
     class UButton* Button_Warning;
     class UTextBlock* DataWarningName;
+    class UImage* IconMysteryBadge;
     class UImage* Image_Warning;
     TMulticastInlineDelegate<void()> OnClicked;
     virtual void ExecuteUbergraph_ITM_EscapeMenu_MissionModifier(int EntryPoint);
+    virtual void SetWarningWithRoll(class UMissionWarning* Warning, class UMissionWarning* RolledWarning);
     virtual void SetVisuals(FText InText, class UTexture2D* Icon, TEnum<ENUM_MenuColors> Color);
     virtual void BndEvt__Button_Warning_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature();
     UE_BLUEPRINT_CALLABLE virtual void Hide();

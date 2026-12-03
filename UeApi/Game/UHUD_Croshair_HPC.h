@@ -33,6 +33,18 @@ public:
     class UImage* CH_In_R;
     class UImage* CH_In_T;
     class UImage* CH_Left;
+    class UImage* CH_Prism_Arrow_Bottom;
+    class UImage* CH_Prism_Arrow_Left;
+    class UImage* CH_Prism_Arrow_Right;
+    class UImage* CH_Prism_Arrow_Top;
+    class UImage* CH_Prism_Bracket_BotLeft;
+    class UImage* CH_Prism_Bracket_BotRight;
+    class UImage* CH_Prism_Bracket_TopLeft;
+    class UImage* CH_Prism_Bracket_TopRight;
+    class UImage* CH_Prism_DiagLine_BotLeft;
+    class UImage* CH_Prism_DiagLine_BotRight;
+    class UImage* CH_Prism_DiagLine_TopLeft;
+    class UImage* CH_Prism_DiagLine_TopRight;
     class UImage* CH_Right;
     class UImage* CH_Top;
     class UImage* Dot;
@@ -47,6 +59,7 @@ public:
     float Opacity_Low;
     class AAmmoDrivenWeapon* Weapon;
     virtual void ExecuteUbergraph_HUD_Croshair_HPC(int EntryPoint);
+    virtual void SetPrismaticLensCrosshair();
     virtual void OnBoosterActived(bool IsActive);
     virtual void OnClipCountChanged(int amount);
     virtual void OnSpreadChanged(float HorizontalSpread, float VerticalSpread, bool isAtRest);

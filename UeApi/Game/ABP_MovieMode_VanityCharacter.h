@@ -17,7 +17,7 @@ public:
 private:
     struct UeMarkers
     {
-        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.ChildActorComponent ItemInstance;/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent BodyMesh;/Script/Engine.SkeletalMeshComponent CharacterMesh0";
+        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.ChildActorComponent itemInstance;/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent BodyMesh;/Script/Engine.SkeletalMeshComponent CharacterMesh0";
     };
 };
 

@@ -16,12 +16,14 @@ class UHUDVisibilityGroup;
 class UImage;
 class UJetBootsFuelWidget;
 class UObjective;
+class UPowerBootsChargeWidget;
 class URetainerBox;
 class UVerticalBox;
 class UWidget;
 class UWidgetAnimation;
 class UWidgetSwitcher;
 namespace Game { namespace GameElements { namespace JetBoots { class UHUD_JetBootsFuel_Vertical; }}}
+namespace Game { namespace GameElements { namespace Missions { namespace Mutators { namespace HeavyImpact { class UHUD_PowerBootsChargeVertical; }}}}}
 namespace Game { namespace UI { class UHUD_PlayerDown; }}
 namespace Game { namespace UI { namespace Announcements { class UAnnouncement_Controller; }}}
 namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UBasic_HUD_BracketWindowBig_Single; class UI_PlayerSpeaking_List; }}}}
@@ -42,7 +44,7 @@ namespace Game { namespace UI { namespace MainOnscreenHUD { namespace Subtitles 
 namespace Game { namespace UI { namespace MainOnscreenHUD { namespace Team_Display { class UHUD_TeamDisplay_Small; }}}}
 namespace Game { namespace UI { namespace MainOnscreenHUD { namespace Warnings { class UHUD_Warning_Manager; }}}}
 namespace Game { namespace UI { namespace MissionControl { class UMissionControl_MainDialogue; }}}
-namespace Game { namespace UI { namespace OnScreenIndicators { class UOnScreenIndicator_UsableItem_Simple; class UOnScreenIndicator_UsableItem_WithDescription; }}}
+namespace Game { namespace UI { namespace OnScreenIndicators { class UOnScreenIndicator_UsableItem_Simple; class UOnScreenIndicator_UsableItem_WithDescription; class UOnScreen_Indicator_ActivePerkSelection; }}}
 namespace Game { namespace UI { namespace Radar { class UHUD_Radar2; }}}
 namespace Game { namespace UI { namespace ScreenOverlays { class UScreenOverlay_HealthDamage; class UScreenOverlay_Plague_Build; class UScreenOverlay_ShieldDamage; }}}
 namespace Game { namespace UI { namespace Tutorial { class UHUD_TutorialWidget; }}}
@@ -84,6 +86,7 @@ public:
     using UHUD_Oxygen = ::Game::UI::MainOnscreenHUD::Oxygen::UHUD_Oxygen;
     using UHUD_PlayerDown = ::Game::UI::UHUD_PlayerDown;
     using UHUD_PlayerInfo = ::Game::UI::MainOnscreenHUD::UHUD_PlayerInfo;
+    using UHUD_PowerBootsChargeVertical = ::Game::GameElements::Missions::Mutators::HeavyImpact::UHUD_PowerBootsChargeVertical;
     using UHUD_Radar2 = ::Game::UI::Radar::UHUD_Radar2;
     using UHUD_Resources_Player = ::Game::UI::MainOnscreenHUD::Resources::UHUD_Resources_Player;
     using UHUD_Resources_Team = ::Game::UI::MainOnscreenHUD::Resources::UHUD_Resources_Team;
@@ -98,12 +101,14 @@ public:
     using UMissionControl_MainDialogue = ::Game::UI::MissionControl::UMissionControl_MainDialogue;
     using UOnScreenIndicator_UsableItem_Simple = ::Game::UI::OnScreenIndicators::UOnScreenIndicator_UsableItem_Simple;
     using UOnScreenIndicator_UsableItem_WithDescription = ::Game::UI::OnScreenIndicators::UOnScreenIndicator_UsableItem_WithDescription;
+    using UOnScreen_Indicator_ActivePerkSelection = ::Game::UI::OnScreenIndicators::UOnScreen_Indicator_ActivePerkSelection;
     using UScreenOverlay_HealthDamage = ::Game::UI::ScreenOverlays::UScreenOverlay_HealthDamage;
     using UScreenOverlay_Plague_Build = ::Game::UI::ScreenOverlays::UScreenOverlay_Plague_Build;
     using UScreenOverlay_ShieldDamage = ::Game::UI::ScreenOverlays::UScreenOverlay_ShieldDamage;
     FPointerToUberGraphFrame UberGraphFrame;
     UE_READONLY class UWidgetAnimation* FadeToBlack;
     UE_READONLY class UWidgetAnimation* MoveIn;
+    class UCanvasPanel* AboveDamageOverlays;
     class UCanvasPanel* AllCameraModes;
     UAnnouncement_Controller* Announcement_Controller;
     class UCanvasPanel* BottomBar;
@@ -147,6 +152,7 @@ public:
     UHUD_Oxygen* HUD_Oxygen;
     UHUD_PlayerDown* HUD_PlayerDown;
     UHUD_PlayerInfo* HUD_PlayerInfo;
+    UHUD_PowerBootsChargeVertical* HUD_PowerBootsChargeVertical;
     UHUD_Radar2* HUD_Radar2;
     UHUD_Resources_Player* HUD_Resources_Player;
     UHUD_Resources_Team* HUD_Resources_Team;
@@ -156,6 +162,7 @@ public:
     UHUD_ThrowCarriable* HUD_ThrowCarriable;
     UHUD_TutorialWidget* HUD_TutorialWidget;
     UHUD_Warning_Manager* HUD_Warning_Manager;
+    UOnScreen_Indicator_ActivePerkSelection* OnScreen_Indicator_ActivePerkSelection;
     class URetainerBox* Retainer_BottomRight;
     class URetainerBox* Retainer_Chat;
     class URetainerBox* Retainer_PlayerInfo;
@@ -192,6 +199,7 @@ public:
     virtual void BndEvt__VG_Flares_K2Node_ComponentBoundEvent_1_VisibilityDelegate__DelegateSignature(class UHUDVisibilityGroup* Group, bool IsVisible_0);
     virtual void BndEvt__VG_Flashlight_K2Node_ComponentBoundEvent_2_VisibilityDelegate__DelegateSignature(class UHUDVisibilityGroup* Group, bool IsVisible_0);
     virtual void BndEvt__HUD_Main_VG_VersionNumber_K2Node_ComponentBoundEvent_0_VisibilityDelegate__DelegateSignature(class UHUDVisibilityGroup* Group, bool IsVisible_0);
+    virtual void OnPerkSelectionChanged(bool Activate);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     virtual void PopEvent(class UWidget* eventWidget, bool Left);
     virtual void PushEvent(class UWidget* eventWidget, bool Left);
@@ -207,6 +215,7 @@ public:
     UE_BLUEPRINT_PURE virtual FText Get_TEMPtestSeedText_Text_0();
     virtual void FixupRetainerWidgets();
     UE_PURE virtual class UJetBootsFuelWidget* GetHudJetBootsFuelVertical() const;
+    UE_PURE virtual class UPowerBootsChargeWidget* GetHudPowerBootsCharge() const;
 private:
     struct UeMarkers
     {

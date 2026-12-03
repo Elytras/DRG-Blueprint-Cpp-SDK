@@ -52,7 +52,7 @@ public:
     class UBorder* ClassName_OuterBorder;
     class UImage* ExtensionBG;
     class UImage* ExtensionFiller;
-    class UImage* ICON_BG;
+    class UImage* Icon_BG;
     class UImage* Icon_Border;
     UITM_SeasonChallengeIcon* Icon_Challenge;
     class UImage* Icon_Selection;

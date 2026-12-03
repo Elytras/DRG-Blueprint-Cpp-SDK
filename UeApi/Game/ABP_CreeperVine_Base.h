@@ -61,6 +61,7 @@ public:
     virtual void PrepareSpline(class USplineComponent* InSplineComponent, int InSeed);
     virtual void HandleActorHit(class AActor* SelfActor, class AActor* OtherActor, FVector NormalImpulse, const FHitResult& Hit);
     virtual void HandleActorOverlap(class AActor* OverlappedActor, class AActor* OtherActor);
+    virtual void HandleOnRetract();
 private:
     struct UeMarkers
     {

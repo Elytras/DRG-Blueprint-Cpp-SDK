@@ -33,7 +33,7 @@ public:
     FGearStatEntry GearStat;
     virtual void ExecuteUbergraph_ITM_UpgGear_GearStat(int EntryPoint);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
-    UE_BLUEPRINT_CALLABLE virtual void SetData(FText InStatName, FText InStatValue, FText InStatBaseValue, FText InStatUpgradeValue, TEnum<EItemPreviewStatus> InItemPreviewStatus);
+    UE_BLUEPRINT_CALLABLE virtual void SetData(FText InStatName, FText InStatValue, FText InStatBaseValue, FText InStatUpgradeValue, TEnum<EItemPreviewStatus> InItemPreviewStatus, bool InIsPenalty);
     virtual void SetGearStat(FGearStatEntry InStat);
 };
 

@@ -22,7 +22,7 @@ public:
     class UPointLightComponent* PointLight;
     FTimerHandle TimerHandle;
     float LifeTime;
-    bool destroyed;
+    bool Destroyed;
     class UMaterialInstanceDynamic* Dynamic_Material;
     FLinearColor Initial_Colour;
     FLinearColor Final_Colour;
@@ -43,7 +43,7 @@ private:
         static constexpr const char* UeIchRecords = "Box;FirstPersonStaticMesh;SimpleObjectInfo;Sphere";
         static constexpr const char* UberGraphFrame_BP_AmberChunk_C__UeName = "UberGraphFrame";
         static constexpr const char* PointLight__UeScsNode = "2c8feb0788f6b94c87a0116d7ed2e32f";
-        static constexpr const char* destroyed__Replicated = "OnRep_Destroyed:";
+        static constexpr const char* Destroyed__Replicated = "OnRep_Destroyed:";
         static constexpr const char* Dynamic_Material__UeName = "Dynamic Material";
         static constexpr const char* Initial_Colour__UeName = "Initial Colour";
         static constexpr const char* Final_Colour__UeName = "Final Colour";

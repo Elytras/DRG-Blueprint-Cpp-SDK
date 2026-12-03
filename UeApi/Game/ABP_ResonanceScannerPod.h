@@ -73,7 +73,7 @@ public:
     UE_PROTECTED virtual void OnDropStarted();
     UE_PROTECTED virtual void OnDroppodImpact();
     virtual void OnConnectedToTarget();
-    virtual void OnNewState(class ARessuplyPod* pod, TEnum<ERessuplyPodState> NewParam);
+    virtual void OnNewState(class ARessuplyPod* Pod, TEnum<ERessuplyPodState> NewParam);
     virtual void OnFirstFuelLineSegment(class AFuelLineSegment* InFirstSegment);
     virtual void BndEvt__BP_RockCrackerPod_DropToTerrain_K2Node_ComponentBoundEvent_3_OnIsFallingToTerrainChanged__DelegateSignature(bool IsFalling);
     UE_PROTECTED virtual void ReceiveBeginPlay();

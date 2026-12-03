@@ -37,6 +37,7 @@ public:
     class UGameDLCSettings* DLCSettings;
     class UWindowWidget* CheatMenu;
     virtual void ExecuteUbergraph_BP_HUD_SpaceRig(int EntryPoint);
+    virtual void Setup_Perk_Reset_Notice();
     virtual void OnLastWindowClosed();
     virtual void WaitAndTryNextNotification(float WaitDuration);
     virtual void Handle_Event_Popup(class UFSDEvent* InEvent);
@@ -78,6 +79,7 @@ private:
     struct UeMarkers
     {
         static constexpr const char* DefaultSceneRoot__UeScsNode = "a38e54ef460d2640a5a4acedf82d4cda";
+        static constexpr const char* Setup_Perk_Reset_Notice__UeName = "Setup Perk Reset Notice";
         static constexpr const char* Handle_Event_Popup__UeName = "Handle Event Popup";
         static constexpr const char* Handle_Event_Rewards__UeName = "Handle Event Rewards";
         static constexpr const char* Setup_Vanity_Mastery_Notification__UeName = "Setup Vanity Mastery Notification";

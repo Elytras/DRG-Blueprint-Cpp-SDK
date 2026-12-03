@@ -9,6 +9,7 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../FSD.h"
 
 class AItem;
+class AMicrowaveWeapon;
 class APlayerCharacter;
 class IHealth;
 class UImage;
@@ -16,6 +17,7 @@ class USizeBox;
 class USpacer;
 class UTextBlock;
 class UWidgetAnimation;
+namespace Game { namespace WeaponsNTools { namespace MicrowaveGun { class UHUD_Crosshair_SinusoidalCharge; }}}
 
 namespace Game { namespace WeaponsNTools { namespace _Crosshairs { namespace NewCrossHairs {
 
@@ -23,6 +25,7 @@ class UHUD_Crosshair_MicrowaveGun : public UCrosshairWidget
 {
 public:
     UE_CLASS("/Game/WeaponsNTools/_Crosshairs/NewCrossHairs/HUD_Crosshair_MicrowaveGun", "HUD_Crosshair_MicrowaveGun_C");
+    using UHUD_Crosshair_SinusoidalCharge = ::Game::WeaponsNTools::MicrowaveGun::UHUD_Crosshair_SinusoidalCharge;
     FPointerToUberGraphFrame UberGraphFrame;
     UE_READONLY class UWidgetAnimation* DotFade;
     class USizeBox* BorderLeftBottomInner;
@@ -42,6 +45,8 @@ public:
     class UImage* DmgIndicatorRight;
     class UImage* DmgindIcatorTop;
     class UImage* Dot;
+    UHUD_Crosshair_SinusoidalCharge* HUD_Crosshair_SinusoidalCharge;
+    UHUD_Crosshair_SinusoidalCharge* HUD_Crosshair_SinusoidalCharge_1;
     class UImage* IndicatorLeft1;
     class UImage* IndicatorLeft2;
     class UImage* IndicatorRight1;
@@ -70,6 +75,12 @@ public:
     virtual void OnDamagedEnemy_Event(const TScriptInterface<class IHealth>& EnemyHealth, float Damage, float DamageModifier, float HealthRemaining, bool IsWeakPoint, bool IsRadial);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     UE_COSMETIC virtual void Construct();
+    virtual void Try_Init_Sinus_Cooker(class AMicrowaveWeapon* MicrowaveGun);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Try_Init_Sinus_Cooker__UeName = "Try Init Sinus Cooker";
+    };
 };
 
 using HUD_Crosshair_MicrowaveGun_C = ::Game::WeaponsNTools::_Crosshairs::NewCrossHairs::UHUD_Crosshair_MicrowaveGun;

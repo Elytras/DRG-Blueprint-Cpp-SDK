@@ -18,6 +18,7 @@ class UFirstPersonStaticMeshComponent;
 class UFirstPersonWidgetComponent;
 class USceneComponent;
 class USkeletalMeshComponent;
+class USkinEffect;
 class UTimelineComponent;
 namespace Game { namespace WeaponsNTools { namespace _Crosshairs { namespace NewCrossHairs { class UHUD_CroNew_GrapplingGun; }}}}
 
@@ -44,6 +45,7 @@ public:
     UHUD_CroNew_GrapplingGun* Crosshair;
     float LastFailMessageTime;
     virtual void ExecuteUbergraph_WPN_GrapplingGun(int EntryPoint);
+    virtual void OnItemSkinChanged(class USkinEffect* Skin);
     UE_PROTECTED virtual void OnGrappleFailed(bool TooFar);
     UE_PROTECTED virtual void OnGrappleEnd();
     UE_PROTECTED virtual void OnGrappleStart();

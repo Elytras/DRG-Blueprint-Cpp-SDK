@@ -3,29 +3,6 @@
    AssetGen/tools/genueapi.py. Do not edit. */
 struct FRandomStream;
 
-#define UE_CONTAINER_TMap \
-    void Add(const K& Key, const V& Value); \
-    void Clear(); \
-    bool Contains(const K& Key) const; \
-    bool Find(const K& Key, V& Value) const; \
-    void Keys(TArray<K>& Keys) const; \
-    int Length() const; \
-    bool Remove(const K& Key); \
-    void Values(TArray<V>& Values) const;
-
-#define UE_CONTAINER_TSet \
-    void Add(const T& NewItem); \
-    void AddItems(const TArray<T>& NewItems); \
-    void Clear(); \
-    bool Contains(const T& ItemToFind) const; \
-    void Difference(const TSet<T>& B, TSet<T>& Result) const; \
-    void Intersection(const TSet<T>& B, TSet<T>& Result) const; \
-    int Length() const; \
-    bool Remove(const T& Item); \
-    void RemoveItems(const TArray<T>& Items); \
-    void ToArray(TArray<T>& Result) const; \
-    void Union(const TSet<T>& B, TSet<T>& Result) const;
-
 #define UE_CONTAINER_TArray \
     int Add(const T& NewItem); \
     int AddUnique(const T& NewItem); \
@@ -48,3 +25,26 @@ struct FRandomStream;
     void Set(int Index_0, const T& Item, bool bSizeToFit); \
     void Shuffle(); \
     void Swap(int FirstIndex, int SecondIndex);
+
+#define UE_CONTAINER_TMap \
+    void Add(const K& Key, const V& Value); \
+    void Clear(); \
+    bool Contains(const K& Key) const; \
+    bool Find(const K& Key, V& Value) const; \
+    void Keys(TArray<K>& Keys) const; \
+    int Length() const; \
+    bool Remove(const K& Key); \
+    void Values(TArray<V>& Values) const;
+
+#define UE_CONTAINER_TSet \
+    void Add(const T& NewItem); \
+    void AddItems(const TArray<T>& NewItems); \
+    void Clear(); \
+    bool Contains(const T& ItemToFind) const; \
+    void Difference(const TSet<T>& B, TSet<T>& Result) const; \
+    void Intersection(const TSet<T>& B, TSet<T>& Result) const; \
+    int Length() const; \
+    bool Remove(const T& Item); \
+    void RemoveItems(const TArray<T>& Items); \
+    void ToArray(TArray<T>& Result) const; \
+    void Union(const TSet<T>& B, TSet<T>& Result) const;

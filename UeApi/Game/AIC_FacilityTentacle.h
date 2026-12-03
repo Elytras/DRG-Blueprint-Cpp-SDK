@@ -20,7 +20,7 @@ public:
     UE_CLASS("/Game/GameElements/Objectives/Facility/DefensiveTentacles/AIC_FacilityTentacle", "AIC_FacilityTentacle_C");
     using AENE_FacilityTentacle = ::Game::GameElements::Objectives::Facility::DefensiveTentacles::AENE_FacilityTentacle;
     FPointerToUberGraphFrame UberGraphFrame;
-    AENE_FacilityTentacle* tentacle;
+    AENE_FacilityTentacle* Tentacle;
     class UBehaviorTree* Behavior;
     bool IsChildOfOtherTentacle;
     virtual void ExecuteUbergraph_AIC_FacilityTentacle(int EntryPoint);

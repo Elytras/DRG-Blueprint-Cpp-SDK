@@ -132,7 +132,7 @@ public:
     virtual void SetupArmor();
     virtual void SetupWeakpoints();
     virtual void SetupTentacles(TArray<UBP_TentacleGrab*>& TentacleAttacks);
-    UE_BLUEPRINT_PURE virtual void AnyArmBusy(bool& isBusy);
+    UE_BLUEPRINT_PURE virtual void AnyArmBusy(bool& IsBusy);
     virtual void UpdateEyeLight(float Power);
     virtual void CreateTalkMaterials();
 private:

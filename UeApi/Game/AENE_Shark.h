@@ -44,7 +44,7 @@ public:
     virtual void BndEvt__HealthComponent_K2Node_ComponentBoundEvent_0_DeathSig__DelegateSignature(class UHealthComponentBase* HealthComponent_0);
     virtual void TryDamage(class AActor* self2);
     virtual void OnRep_DiedbyCritical();
-    virtual void SoundHandling(bool IdleSound, bool CirclingSound_0, bool AttackSound_0, bool DiveSound_0, bool Vulnerable);
+    virtual void SoundHandling(bool IdleSound, bool CirclingSound_0, bool AttackSound_0, bool DiveSound_0, bool vulnerable);
     virtual void FadeOutIfPlaying(class UAudioComponent* Sound);
 private:
     struct UeMarkers

@@ -265,12 +265,12 @@ public:
     float TraceHitLocationZ;
     float LookAtDistance;
     bool VisibleOnTerrainScanner;
-    float LaserDPS;
     TMap<class UStaticMesh*, int> WeightedInclusionMeshes;
     class UStaticMesh* InclusionMesh;
     FRotator InclusionRotator;
     int EventInclusionWeight;
     virtual void ExecuteUbergraph_BP_AmberDepositBase(int EntryPoint);
+    virtual void BndEvt__BP_AmberDepositBase_AutoCarverWide1_K2Node_ComponentBoundEvent_2_CarveDoneDelegate__DelegateSignature();
     UE_MULTICAST virtual void All_PlayRoar();
     UE_PROTECTED virtual void BP_OnSubObjectiveActivated();
     virtual void DisablePathfinding();

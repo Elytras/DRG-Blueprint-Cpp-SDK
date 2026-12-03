@@ -77,7 +77,7 @@ public:
     class USphereComponent* KillSphere;
     class UStaticMeshComponent* SM_Drillevator_Railing_01;
     class UStaticMeshComponent* SM_BGStructure_23;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UAudioComponent* DrillingSoundInstance;
     class UParticleSystemComponent* DrillParticles01;
     class UParticleSystemComponent* DrillParticles02;
@@ -138,7 +138,7 @@ private:
         static constexpr const char* KillSphere__UeScsNode = "3689c3c4dd9fdc4a9a4f0e87f4c71689";
         static constexpr const char* SM_Drillevator_Railing_01__UeScsNode = "05b48b0a834bd747976cdbfcc51659a5";
         static constexpr const char* SM_BGStructure_23__UeScsNode = "0b7d3758daccce45b44fddfb328ae43e";
-        static constexpr const char* Drill__UeScsNode = "1ef642413c8d71498da30833d85ecd22";
+        static constexpr const char* drill__UeScsNode = "1ef642413c8d71498da30833d85ecd22";
     };
 };
 

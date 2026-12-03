@@ -59,6 +59,7 @@ public:
     bool ShowBossHealth;
     bool ishealthbarshown;
     virtual void ExecuteUbergraph_ENE_InfectedMule(int EntryPoint);
+    virtual void BP_OnRepairStarted();
     virtual void BP_OnStateChanged(TEnum<ERobotState> TeamState_0);
     virtual void BP_OnShieldChanged(bool isGrowing);
     virtual void BP_OnInstroduce();

@@ -1210,12 +1210,6 @@ public:
     class UMovieSceneEntitySystemLinker* Linker;
 };
 
-class UMovieSceneEntityInstantiatorSystem : public UMovieSceneEntitySystem
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneEntityInstantiatorSystem");
-};
-
 class UMovieSceneTrackInstance : public UObject
 {
 public:
@@ -1254,56 +1248,50 @@ public:
     TArray<class UMovieSceneSection*> Sections;
 };
 
+class UMovieSceneEntityInstantiatorSystem : public UMovieSceneEntitySystem
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneEntityInstantiatorSystem");
+};
+
 class UMovieSceneBlenderSystem : public UMovieSceneEntitySystem
 {
 public:
     UE_CLASS("/Script/MovieScene", "MovieSceneBlenderSystem");
 };
 
-class UMovieSceneFolder : public UObject
+class UMovieSceneBoolSection : public UMovieSceneSection
 {
 public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneFolder");
-    FName FolderName;
-    TArray<class UMovieSceneFolder*> ChildFolders;
-    TArray<class UMovieSceneTrack*> ChildMasterTracks;
-    TArray<FString> ChildObjectBindingStrings;
+    UE_CLASS("/Script/MovieScene", "MovieSceneBoolSection");
+    bool DefaultValue;
+    FMovieSceneBoolChannel BoolCurve;
 };
 
-class UMovieSceneCompiledDataManager : public UObject
+class IMovieSceneTrackTemplateProducer
 {
 public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneCompiledDataManager");
-    TMap<int, FMovieSceneSequenceHierarchy> Hierarchies;
-    TMap<int, FMovieSceneEvaluationTemplate> TrackTemplates;
-    TMap<int, FMovieSceneEvaluationField> TrackTemplateFields;
-    TMap<int, FMovieSceneEntityComponentField> EntityComponentFields;
+    UE_CLASS("/Script/MovieScene", "MovieSceneTrackTemplateProducer");
 };
 
-class UMovieSceneBindingOverrides : public UObject
+class UMovieSceneTrackInstanceInstantiator : public UMovieSceneEntityInstantiatorSystem
 {
 public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneBindingOverrides");
-    TArray<FMovieSceneBindingOverrideData> BindingData;
+    UE_CLASS("/Script/MovieScene", "MovieSceneTrackInstanceInstantiator");
 };
 
-class UMovieSceneRestorePreAnimatedStateSystem : public UMovieSceneEntityInstantiatorSystem
+class UTestMovieSceneTrack : public UMovieSceneTrack
 {
 public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneRestorePreAnimatedStateSystem");
+    UE_CLASS("/Script/MovieScene", "TestMovieSceneTrack");
+    bool bHighPassFilter;
+    TArray<class UMovieSceneSection*> SectionArray;
 };
 
-class UMovieSceneEvalTimeSystem : public UMovieSceneEntitySystem
+class IMovieSceneEntityProvider
 {
 public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneEvalTimeSystem");
-};
-
-class UMovieSceneBuiltInEasingFunction : public UObject
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneBuiltInEasingFunction");
-    TEnum<EMovieSceneBuiltInEasing> Type;
+    UE_CLASS("/Script/MovieScene", "MovieSceneEntityProvider");
 };
 
 class IMovieSceneCustomClockSource
@@ -1322,12 +1310,6 @@ public:
     UE_CLASS("/Script/MovieScene", "MovieSceneDeterminismSource");
 };
 
-class IMovieSceneEntityProvider
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneEntityProvider");
-};
-
 class IMovieSceneEvaluationHook
 {
 public:
@@ -1338,12 +1320,6 @@ class IMovieScenePlaybackClient
 {
 public:
     UE_CLASS("/Script/MovieScene", "MovieScenePlaybackClient");
-};
-
-class IMovieSceneTrackTemplateProducer
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneTrackTemplateProducer");
 };
 
 class INodeAndChannelMappings
@@ -1384,18 +1360,17 @@ public:
     TArray<FMovieSceneMarkedFrame> MarkedFrames;
 };
 
+class UMovieSceneBindingOverrides : public UObject
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneBindingOverrides");
+    TArray<FMovieSceneBindingOverrideData> BindingData;
+};
+
 class IMovieSceneBindingOwnerInterface
 {
 public:
     UE_CLASS("/Script/MovieScene", "MovieSceneBindingOwnerInterface");
-};
-
-class UMovieSceneBoolSection : public UMovieSceneSection
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneBoolSection");
-    bool DefaultValue;
-    FMovieSceneBoolChannel BoolCurve;
 };
 
 class UMovieSceneGenericBoundObjectInstantiator : public UMovieSceneEntityInstantiatorSystem
@@ -1432,10 +1407,27 @@ public:
     TEnum<EMovieSceneSequenceFlags> AccumulatedFlags;
 };
 
+class UMovieSceneCompiledDataManager : public UObject
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneCompiledDataManager");
+    TMap<int, FMovieSceneSequenceHierarchy> Hierarchies;
+    TMap<int, FMovieSceneEvaluationTemplate> TrackTemplates;
+    TMap<int, FMovieSceneEvaluationField> TrackTemplateFields;
+    TMap<int, FMovieSceneEntityComponentField> EntityComponentFields;
+};
+
 class IMovieSceneFloatDecomposer
 {
 public:
     UE_CLASS("/Script/MovieScene", "MovieSceneFloatDecomposer");
+};
+
+class UMovieSceneBuiltInEasingFunction : public UObject
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneBuiltInEasingFunction");
+    TEnum<EMovieSceneBuiltInEasing> Type;
 };
 
 class UMovieSceneEasingExternalCurve : public UObject
@@ -1459,11 +1451,27 @@ public:
     FMovieSceneEntitySystemGraph SystemGraph;
 };
 
+class UMovieSceneEvalTimeSystem : public UMovieSceneEntitySystem
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneEvalTimeSystem");
+};
+
 class UMovieSceneEvaluationHookSystem : public UMovieSceneEntitySystem
 {
 public:
     UE_CLASS("/Script/MovieScene", "MovieSceneEvaluationHookSystem");
     TMap<FMovieSceneEvaluationInstanceKey, FMovieSceneEvaluationHookEventContainer> PendingEventsByRootInstance;
+};
+
+class UMovieSceneFolder : public UObject
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneFolder");
+    FName FolderName;
+    TArray<class UMovieSceneFolder*> ChildFolders;
+    TArray<class UMovieSceneTrack*> ChildMasterTracks;
+    TArray<FString> ChildObjectBindingStrings;
 };
 
 class UMovieSceneHookSection : public UMovieSceneSection
@@ -1498,6 +1506,12 @@ public:
     UE_CLASS("/Script/MovieScene", "MovieSceneCachePreAnimatedStateSystem");
 };
 
+class UMovieSceneRestorePreAnimatedStateSystem : public UMovieSceneEntityInstantiatorSystem
+{
+public:
+    UE_CLASS("/Script/MovieScene", "MovieSceneRestorePreAnimatedStateSystem");
+};
+
 class IMovieSceneSequenceActor
 {
 public:
@@ -1530,14 +1544,6 @@ public:
     UE_CLASS("/Script/MovieScene", "MovieSceneSpawnTrack");
     TArray<class UMovieSceneSection*> Sections;
     FGuid ObjectGuid;
-};
-
-class UTestMovieSceneTrack : public UMovieSceneTrack
-{
-public:
-    UE_CLASS("/Script/MovieScene", "TestMovieSceneTrack");
-    bool bHighPassFilter;
-    TArray<class UMovieSceneSection*> SectionArray;
 };
 
 class UTestMovieSceneSection : public UMovieSceneSection
@@ -1577,12 +1583,6 @@ class UTestMovieSceneEvalHookSection : public UMovieSceneHookSection
 {
 public:
     UE_CLASS("/Script/MovieScene", "TestMovieSceneEvalHookSection");
-};
-
-class UMovieSceneTrackInstanceInstantiator : public UMovieSceneEntityInstantiatorSystem
-{
-public:
-    UE_CLASS("/Script/MovieScene", "MovieSceneTrackInstanceInstantiator");
 };
 
 class UMovieSceneTrackInstanceSystem : public UMovieSceneEntitySystem

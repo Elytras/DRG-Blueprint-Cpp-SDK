@@ -26,9 +26,10 @@ public:
     UI_AdvancedLabel* KeyLabel;
     class UTextBlock* Text_Cost;
     class UTextBlock* Text_Name;
+    class UTextBlock* Text_PerkUse;
     virtual void ExecuteUbergraph_OnScreenIndicator_SupplyDrop_Order(int EntryPoint);
+    virtual void SetDetails(FText Name_0, FText PerkName, int Cost, class UResourceData* ResourceRequired);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
-    virtual void SetDetails(FText Name_0, int Cost, class UResourceData* ResourceRequired);
 };
 
 using OnScreenIndicator_SupplyDrop_Order_C = ::Game::UI::OnScreenIndicators::UOnScreenIndicator_SupplyDrop_Order;

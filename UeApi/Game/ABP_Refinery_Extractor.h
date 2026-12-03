@@ -48,7 +48,7 @@ public:
     class USimpleObjectInfoComponent* SimpleObjectInfo;
     class USceneComponent* Doors;
     class UAudioComponent* AudioDropStarted;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UPathfinderCollisionComponent* PathfinderCollision;
     class UAudioComponent* MineheadDrilling_Cue;
     class UAutoCarverComponent* AutoCarver;
@@ -92,7 +92,7 @@ private:
         static constexpr const char* SimpleObjectInfo__UeScsNode = "27566d3df18b0c43b3208e8b3bad0c5b";
         static constexpr const char* Doors__UeScsNode = "1ee01bae259f74479d2e7bf2e4a0151d";
         static constexpr const char* AudioDropStarted__UeScsNode = "3fcb74ef5b5d6844938cffbdb87812d9";
-        static constexpr const char* Drill__UeScsNode = "4563ef83fa40aa4890c00ba7c2533800";
+        static constexpr const char* drill__UeScsNode = "4563ef83fa40aa4890c00ba7c2533800";
         static constexpr const char* PathfinderCollision__UeScsNode = "542b63ba51b1e1448db659377e2c21cb";
         static constexpr const char* MineheadDrilling_Cue__UeScsNode = "68ce49b27796dd4eab07b86873e860c3";
         static constexpr const char* AutoCarver__UeScsNode = "46b9f662b8075249b220891de5aca560";

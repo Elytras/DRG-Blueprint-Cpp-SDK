@@ -81,7 +81,7 @@ public:
     class USingleUsableComponent* SingleUsable;
     class USphereComponent* Sphere;
     class UTerrainPlacementComponent* terrainPlacement;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UClass* EscortMuleClass;
     bool HasBeenOpened;
     class UParticleSystemComponent* DrillParticles01;
@@ -144,7 +144,7 @@ private:
         static constexpr const char* SingleUsable__UeScsNode = "b9466c8920c4df40b1d9b40b5a52e621";
         static constexpr const char* Sphere__UeScsNode = "21550f069feb7a41ab584f4e7dae8956";
         static constexpr const char* terrainPlacement__UeScsNode = "f67e4ca24bf955459739b52c27e9e0e4";
-        static constexpr const char* Drill__UeScsNode = "b59f93660f9f5148bb3c33e4adf12a8a";
+        static constexpr const char* drill__UeScsNode = "b59f93660f9f5148bb3c33e4adf12a8a";
         static constexpr const char* HasBeenOpened__Replicated = "OnRep_HasBeenOpened:";
     };
 };

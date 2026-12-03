@@ -23,7 +23,7 @@ public:
     FPointerToUberGraphFrame UberGraphFrame;
     UE_READONLY class UWidgetAnimation* AnimDownArrow;
     UI_ImageTinted* IMG_DownArrow;
-    class UImage* IMG_Icon;
+    class UImage* Img_Icon;
     class AFSDRefinery* Refinery;
     virtual void ExecuteUbergraph_HUD_RefineryUseButton(int EntryPoint);
     virtual void OnCanStartRefineryChanged(bool CanUse);

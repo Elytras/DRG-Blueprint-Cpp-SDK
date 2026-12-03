@@ -53,7 +53,7 @@ public:
 private:
     struct UeMarkers
     {
-        static constexpr const char* UeDefaultSubobjects = "/Script/Engine.ProjectileMovementComponent ProjectileMovement";
+        static constexpr const char* UeDefaultSubobjects = "/Script/FSD.GravityZoneAwareProjectileMovementComponent ProjectileMovement";
         static constexpr const char* P_GrenadeTrail__UeScsNode = "a864b1aef9b22e45a8b3ec9460ae44f8";
         static constexpr const char* UpgradableGear__UeScsNode = "88568586fd829441abc8b3560764bf7b";
         static constexpr const char* Widget__UeScsNode = "5c1278cf1b18664facaf5239174e33af";

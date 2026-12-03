@@ -30,9 +30,26 @@ public:
     class UClass* MouseCursor_DO_NOT_DELETE;
     TMulticastInlineDelegate<void()> ToggleFPS;
     TMulticastInlineDelegate<void()> QuickCheatMenuRequested;
+    virtual void UpdateTutorialComplete();
+    UE_PURE virtual bool ShouldSkipEndscreen();
+    virtual void DestroyCharacter();
+    UE_BLUEPRINT_PURE virtual void IsHUDVisible(bool& Visible);
+    virtual void OnLoaded_0556572242FB261AF5947C9A16CF353A(class UObject* Loaded);
+    virtual void InpActEvt_O_K2Node_InputKeyEvent_17(FKey Key);
+    virtual void InpActEvt_PushToTalk_K2Node_InputActionEvent_3(FKey Key);
+    virtual void InpActEvt_PushToTalk_K2Node_InputActionEvent_2(FKey Key);
+    virtual void InpActEvt_MenuButton_K2Node_InputActionEvent_1(FKey Key);
+    virtual void InpActEvt_Eight_K2Node_InputKeyEvent_16(FKey Key);
+    virtual void InpActEvt_Eight_K2Node_InputKeyEvent_15(FKey Key);
+    virtual void InpActEvt_Nine_K2Node_InputKeyEvent_14(FKey Key);
+    virtual void InpActEvt_Nine_K2Node_InputKeyEvent_13(FKey Key);
+    virtual void InpActEvt_Zero_K2Node_InputKeyEvent_12(FKey Key);
+    virtual void InpActEvt_Zero_K2Node_InputKeyEvent_11(FKey Key);
+    virtual void InpActEvt_Chat_K2Node_InputActionEvent_0(FKey Key);
+    virtual void InpActEvt_Gamepad_LeftThumbstick_K2Node_InputKeyEvent_10(FKey Key);
+    virtual void InpActEvt_Gamepad_LeftThumbstick_K2Node_InputKeyEvent_9(FKey Key);
     virtual void InpActEvt_Gamepad_RightThumbstick_K2Node_InputKeyEvent_8(FKey Key);
     virtual void InpActEvt_Gamepad_RightThumbstick_K2Node_InputKeyEvent_7(FKey Key);
-    virtual void InpActEvt_Gamepad_LeftThumbstick_K2Node_InputKeyEvent_9(FKey Key);
     virtual void InpActEvt_H_K2Node_InputKeyEvent_6(FKey Key);
     virtual void InpActEvt_Subtract_K2Node_InputKeyEvent_5(FKey Key);
     virtual void InpActEvt_Add_K2Node_InputKeyEvent_4(FKey Key);
@@ -53,23 +70,6 @@ public:
     UE_PROTECTED virtual void Receive_EndLevel_WaitForData(bool areObjectivesCompleted_Receive_EndLevel_WaitForData, int numberOfPlayersInPod_Receive_EndLevel_WaitForData);
     UE_SERVER UE_RELIABLE virtual void Server_SetLag();
     virtual void ExecuteUbergraph_BP_PlayerController(int EntryPoint);
-    virtual void UpdateTutorialComplete();
-    UE_PURE virtual bool ShouldSkipEndscreen();
-    virtual void DestroyCharacter();
-    UE_BLUEPRINT_PURE virtual void IsHUDVisible(bool& Visible);
-    virtual void OnLoaded_0556572242FB261AF5947C9A16CF353A(class UObject* Loaded);
-    virtual void InpActEvt_O_K2Node_InputKeyEvent_17(FKey Key);
-    virtual void InpActEvt_PushToTalk_K2Node_InputActionEvent_3(FKey Key);
-    virtual void InpActEvt_PushToTalk_K2Node_InputActionEvent_2(FKey Key);
-    virtual void InpActEvt_MenuButton_K2Node_InputActionEvent_1(FKey Key);
-    virtual void InpActEvt_Eight_K2Node_InputKeyEvent_16(FKey Key);
-    virtual void InpActEvt_Eight_K2Node_InputKeyEvent_15(FKey Key);
-    virtual void InpActEvt_Nine_K2Node_InputKeyEvent_14(FKey Key);
-    virtual void InpActEvt_Nine_K2Node_InputKeyEvent_13(FKey Key);
-    virtual void InpActEvt_Zero_K2Node_InputKeyEvent_12(FKey Key);
-    virtual void InpActEvt_Zero_K2Node_InputKeyEvent_11(FKey Key);
-    virtual void InpActEvt_Chat_K2Node_InputActionEvent_0(FKey Key);
-    virtual void InpActEvt_Gamepad_LeftThumbstick_K2Node_InputKeyEvent_10(FKey Key);
 private:
     struct UeMarkers
     {

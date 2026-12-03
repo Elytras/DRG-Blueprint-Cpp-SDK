@@ -31,9 +31,9 @@ public:
     FLinearColor StartColor;
     FName ColorName;
     virtual void ExecuteUbergraph_BP_SupplyPod_Marker(int EntryPoint);
-    UE_PROTECTED virtual void OnMarkerVisibilityChanged(bool Visible);
     UE_PROTECTED virtual void OnMarkerValidChanged(bool Valid);
     UE_PROTECTED virtual void ReceiveBeginPlay();
+    UE_PROTECTED virtual void OnMarkerVisibilityChanged(bool Visible);
     UE_BLUEPRINT_CALLABLE virtual void UserConstructionScript();
     virtual void SetMaterials(class UMaterial* ParentMaterial, class UMeshComponent* Mesh, class UMaterialInstanceDynamic*& DynamicMaterial);
 private:

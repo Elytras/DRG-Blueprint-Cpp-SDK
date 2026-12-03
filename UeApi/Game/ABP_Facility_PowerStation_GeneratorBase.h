@@ -61,7 +61,7 @@ public:
     class UMaterialInstanceDynamic* LightMaterial;
     bool StartedHacking;
     class AFacilityHackingPod* ConnectedHackingPod;
-    TMulticastInlineDelegate<void(class AFacilityHackingPod* pod)> ConnectedPodChanged;
+    TMulticastInlineDelegate<void(class AFacilityHackingPod* Pod)> ConnectedPodChanged;
     virtual void ExecuteUbergraph_BP_Facility_PowerStation_GeneratorBase(int EntryPoint);
     virtual void BndEvt__Tether_K2Node_ComponentBoundEvent_4_TetherConnectionChanged_Deletage__DelegateSignature(class UTetherComponent* frontConnection, class UTetherComponent* backConnection);
     UE_PROTECTED virtual void OnHackingChanged(bool IsHacking_0);

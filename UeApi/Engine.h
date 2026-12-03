@@ -11476,10 +11476,10 @@ struct FSupportedSubTrackInfo
 {
     TSubclassOf<class UInterpTrack> SupportedClass;
     FString SubTrackName;
-    int GroupIndex;
+    int groupIndex;
 
     FSupportedSubTrackInfo() = default;
-    FSupportedSubTrackInfo(TSubclassOf<class UInterpTrack> SupportedClass, FString SubTrackName, int GroupIndex) {}
+    FSupportedSubTrackInfo(TSubclassOf<class UInterpTrack> SupportedClass, FString SubTrackName, int groupIndex) {}
 };
 
 struct FSwarmDebugOptions
@@ -12505,6 +12505,15 @@ private:
     };
 };
 
+class UAISystemBase : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AISystemBase");
+    FSoftClassPath AISystemClassName;
+    FName AISystemModuleName;
+    bool bInstantiateAISystemOnClient;
+};
+
 class UBlueprintFunctionLibrary : public UObject
 {
 public:
@@ -12517,15 +12526,6 @@ public:
     UE_CLASS("/Script/Engine", "UserDefinedStruct");
     TEnum<EUserDefinedStructureStatus> Status;
     FGuid Guid;
-};
-
-class UAISystemBase : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AISystemBase");
-    FSoftClassPath AISystemClassName;
-    FName AISystemModuleName;
-    bool bInstantiateAISystemOnClient;
 };
 
 class UDataAsset : public UObject
@@ -13403,7 +13403,7 @@ public:
     UE_CLIENT UE_RELIABLE void ClientIgnoreLookInput(bool bIgnore);
     UE_CLIENT UE_RELIABLE void ClientIgnoreMoveInput(bool bIgnore);
     UE_CLIENT UE_RELIABLE void ClientMessage(FString S, FName Type, float MsgLifeTime);
-    UE_CLIENT UE_RELIABLE void ClientMutePlayer(FUniqueNetIdRepl PlayerId);
+    UE_CLIENT UE_RELIABLE void ClientMutePlayer(FUniqueNetIdRepl playerID);
     UE_CLIENT void ClientPlayCameraAnim(class UCameraAnim* AnimToPlay, float Scale, float Rate, float BlendInTime, float BlendOutTime, bool bLoop, bool bRandomStartTime, TEnum<ECameraShakePlaySpace> Space, FRotator CustomPlaySpace);
     UE_CLIENT void ClientPlayForceFeedback_Internal(class UForceFeedbackEffect* ForceFeedbackEffect, FForceFeedbackParameters Params_0);
     UE_CLIENT void ClientPlaySound(class USoundBase* Sound, float VolumeMultiplier, float PitchMultiplier);
@@ -13436,7 +13436,7 @@ public:
     UE_CLIENT UE_RELIABLE void ClientTeamMessage(class APlayerState* SenderPlayerState, FString S, FName Type, float MsgLifeTime);
     void ClientTravel(FString URL, TEnum<ETravelType> TravelType, bool bSeamless, FGuid MapPackageGuid);
     UE_CLIENT UE_RELIABLE void ClientTravelInternal(FString URL, TEnum<ETravelType> TravelType, bool bSeamless, FGuid MapPackageGuid);
-    UE_CLIENT UE_RELIABLE void ClientUnmutePlayer(FUniqueNetIdRepl PlayerId);
+    UE_CLIENT UE_RELIABLE void ClientUnmutePlayer(FUniqueNetIdRepl playerID);
     UE_CLIENT UE_RELIABLE void ClientUpdateLevelStreamingStatus(FName PackageName, bool bNewShouldBeLoaded, bool bNewShouldBeVisible, bool bNewShouldBlockOnLoad, int LODIndex);
     UE_CLIENT UE_RELIABLE void ClientUpdateMultipleLevelsStreamingStatus(const TArray<FUpdateLevelStreamingLevelStatus>& LevelStatuses);
     UE_CLIENT UE_RELIABLE void ClientVoiceHandshakeComplete();
@@ -13461,7 +13461,7 @@ public:
     UE_SERVER UE_RELIABLE void ServerCheckClientPossessionReliable();
     void ServerExec(FString Msg);
     UE_SERVER UE_RELIABLE void ServerExecRPC(FString Msg);
-    UE_SERVER UE_RELIABLE void ServerMutePlayer(FUniqueNetIdRepl PlayerId);
+    UE_SERVER UE_RELIABLE void ServerMutePlayer(FUniqueNetIdRepl playerID);
     UE_SERVER UE_RELIABLE void ServerNotifyLoadedWorld(FName WorldPackageName);
     UE_SERVER UE_RELIABLE void ServerPause();
     UE_SERVER UE_RELIABLE void ServerRestartPlayer();
@@ -13469,7 +13469,7 @@ public:
     UE_SERVER UE_RELIABLE void ServerSetSpectatorWaiting(bool bWaiting);
     UE_SERVER UE_RELIABLE void ServerShortTimeout();
     UE_SERVER UE_RELIABLE void ServerToggleAILogging();
-    UE_SERVER UE_RELIABLE void ServerUnmutePlayer(FUniqueNetIdRepl PlayerId);
+    UE_SERVER UE_RELIABLE void ServerUnmutePlayer(FUniqueNetIdRepl playerID);
     UE_SERVER void ServerUpdateCamera(FVector_NetQuantize CamLoc, int CamPitchAndYaw);
     UE_SERVER UE_RELIABLE void ServerUpdateLevelVisibility(const FUpdateLevelVisibilityLevelInfo& LevelVisibility);
     UE_SERVER UE_RELIABLE void ServerUpdateMultipleLevelsVisibility(const TArray<FUpdateLevelVisibilityLevelInfo>& LevelVisibilities);
@@ -13979,7 +13979,7 @@ class APlayerState : public AInfo
 public:
     UE_CLASS("/Script/Engine", "PlayerState");
     UE_READONLY float Score;
-    UE_READONLY int PlayerId;
+    UE_READONLY int playerID;
     UE_READONLY uint8 Ping;
     bool bShouldUpdateReplicatedPing;
     UE_READONLY bool bIsSpectator;
@@ -14006,7 +14006,7 @@ private:
     struct UeMarkers
     {
         static constexpr const char* Score__Replicated = "OnRep_Score:";
-        static constexpr const char* PlayerId__Replicated = "OnRep_PlayerId:";
+        static constexpr const char* playerID__Replicated = "OnRep_PlayerId:";
         static constexpr const char* Ping__Replicated = ":";
         static constexpr const char* bIsSpectator__Replicated = ":";
         static constexpr const char* bOnlySpectator__Replicated = ":";
@@ -14169,10 +14169,10 @@ private:
     };
 };
 
-class UAnimNotify_ResetDynamics : public UAnimNotify
+class IRVOAvoidanceInterface
 {
 public:
-    UE_CLASS("/Script/Engine", "AnimNotify_ResetDynamics");
+    UE_CLASS("/Script/Engine", "RVOAvoidanceInterface");
 };
 
 class UBlueprintCore : public UObject
@@ -14202,12 +14202,38 @@ public:
     class UInheritableComponentHandler* InheritableComponentHandler;
 };
 
-class UPreviewMeshCollection : public UDataAsset
+class UParticleModule : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "PreviewMeshCollection");
-    class USkeleton* Skeleton;
-    TArray<FPreviewMeshCollectionEntry> SkeletalMeshes;
+    UE_CLASS("/Script/Engine", "ParticleModule");
+    bool bSpawnModule;
+    bool bUpdateModule;
+    bool bFinalUpdateModule;
+    bool bUpdateForGPUEmitter;
+    bool bCurvesAsColor;
+    bool b3DDrawMode;
+    bool bSupported3DDrawMode;
+    bool bEnabled;
+    bool bEditable;
+    bool LODDuplicate;
+    bool bSupportsRandomSeed;
+    bool bRequiresLoopingNotification;
+    uint8 LODValidity;
+};
+
+class UParticleModuleColorBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleColorBase");
+};
+
+class UParticleModuleColor : public UParticleModuleColorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleColor");
+    FRawDistributionVector StartColor;
+    FRawDistributionFloat StartAlpha;
+    bool bClampAlpha;
 };
 
 class UPlayer : public UObject
@@ -14234,59 +14260,9 @@ public:
     class AActor* owningActor;
     int MaxPacket;
     bool InternalAck;
-    FUniqueNetIdRepl PlayerId;
+    FUniqueNetIdRepl playerID;
     double LastReceiveTime;
     TArray<class UChannel*> ChannelsToTick;
-};
-
-class UThumbnailInfo : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ThumbnailInfo");
-};
-
-class UParticleModule : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModule");
-    bool bSpawnModule;
-    bool bUpdateModule;
-    bool bFinalUpdateModule;
-    bool bUpdateForGPUEmitter;
-    bool bCurvesAsColor;
-    bool b3DDrawMode;
-    bool bSupported3DDrawMode;
-    bool bEnabled;
-    bool bEditable;
-    bool LODDuplicate;
-    bool bSupportsRandomSeed;
-    bool bRequiresLoopingNotification;
-    uint8 LODValidity;
-};
-
-class UParticleModuleAccelerationBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationBase");
-    bool bAlwaysInWorldSpace;
-};
-
-class UParticleModuleAcceleration : public UParticleModuleAccelerationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleAcceleration");
-    FRawDistributionVector Acceleration;
-    bool bApplyOwnerScale;
-};
-
-class UStereoLayerFunctionLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "StereoLayerFunctionLibrary");
-    static void EnableAutoLoadingSplashScreen(bool InAutoShowEnabled);
-    static void HideSplashScreen();
-    static void SetSplashScreen(class UTexture* Texture, FVector2D Scale, FVector Offset, bool bShowLoadingMovie, bool bShowOnSet);
-    static void ShowSplashScreen();
 };
 
 class UMaterialExpression : public UObject
@@ -14298,10 +14274,53 @@ public:
     bool bIsParameterExpression;
 };
 
-class UMaterialExpressionSceneTexelSize : public UMaterialExpression
+class UMaterialExpressionAppendVector : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSceneTexelSize");
+    UE_CLASS("/Script/Engine", "MaterialExpressionAppendVector");
+    FExpressionInput A;
+    FExpressionInput B;
+};
+
+class ASceneCapture : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "SceneCapture");
+    class UStaticMeshComponent* MeshComp;
+    UE_READONLY class USceneComponent* SceneComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
+        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
+    };
+};
+
+class APlanarReflection : public ASceneCapture
+{
+public:
+    UE_CLASS("/Script/Engine", "PlanarReflection");
+    UE_READONLY class UPlanarReflectionComponent* PlanarReflectionComponent;
+    bool bShowPreviewPlane;
+    void OnInterpToggle(bool bEnable);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* PlanarReflectionComponent__UeSubobject = "NewPlanarReflectionComponent /Script/Engine.PlanarReflectionComponent";
+        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
+    };
+};
+
+class UMaterialExpressionPreSkinnedPosition : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPreSkinnedPosition");
+};
+
+class IPathFollowingAgentInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "PathFollowingAgentInterface");
 };
 
 class UOnlineEngineInterface : public UObject
@@ -14310,172 +14329,164 @@ public:
     UE_CLASS("/Script/Engine", "OnlineEngineInterface");
 };
 
-class AEmitter : public AActor
+class UAsyncActionLoadPrimaryAssetBase : public UBlueprintAsyncActionBase
 {
 public:
-    UE_CLASS("/Script/Engine", "Emitter");
-    UE_READONLY class UParticleSystemComponent* ParticleSystemComponent;
-    bool bDestroyOnSystemFinish;
-    bool bPostUpdateTickGroup;
-    bool bCurrentlyActive;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, FVector Location, FVector Velocity)> OnParticleSpawn;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleCount)> OnParticleBurst;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction)> OnParticleDeath;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction, FVector Normal, FName BoneName, class UPhysicalMaterial* PhysMat)> OnParticleCollide;
-    void Activate();
-    void Deactivate();
-    void OnParticleSystemFinished(class UParticleSystemComponent* FinishedComponent);
-    void OnRep_bCurrentlyActive();
-    void SetActorParameter(FName ParameterName, class AActor* Param);
-    void SetColorParameter(FName ParameterName, FLinearColor Param);
-    void SetFloatParameter(FName ParameterName, float Param);
-    void SetMaterialParameter(FName ParameterName, class UMaterialInterface* Param);
-    void SetTemplate(class UParticleSystem* NewTemplate);
-    void SetVectorParameter(FName ParameterName, FVector Param);
-    void ToggleActive();
-    UE_PURE bool IsActive() const;
+    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetBase");
+};
+
+class UAsyncActionLoadPrimaryAssetList : public UAsyncActionLoadPrimaryAssetBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetList");
+    TMulticastInlineDelegate<void(TArray<class UObject*> Loaded)> Completed;
+    static class UAsyncActionLoadPrimaryAssetList* AsyncLoadPrimaryAssetList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
+    static class UAsyncActionLoadPrimaryAssetList* AsyncLoadPrimaryAssetList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
 private:
     struct UeMarkers
     {
-        static constexpr const char* bCurrentlyActive__Replicated = "OnRep_bCurrentlyActive):";
-        static constexpr const char* OnParticleSpawn__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleBurst__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleDeath__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleCollide__UeDispatcher = "Assignable";
-        static constexpr const char* ParticleSystemComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
-        static constexpr const char* RootComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
     };
 };
 
-class AEmitterCameraLensEffectBase : public AEmitter
+class UMaterialExpressionAtmosphericLightVector : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "EmitterCameraLensEffectBase");
-    class UParticleSystem* PS_CameraEffect;
-    class UParticleSystem* PS_CameraEffectNonExtremeContent;
-    class APlayerCameraManager* BaseCamera;
-    FTransform RelativeTransform;
-    float BaseFOV;
-    bool bAllowMultipleInstances;
-    bool bResetWhenRetriggered;
-    TArray<TSubclassOf<class AEmitterCameraLensEffectBase>> EmittersToTreatAsSame;
-    float DistFromCamera;
+    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericLightVector");
+};
+
+class ANavigationObjectBase : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "NavigationObjectBase");
+    class UCapsuleComponent* CapsuleComponent;
+    class UBillboardComponent* GoodSprite;
+    class UBillboardComponent* BadSprite;
+    bool bIsPIEPlayerStart;
 private:
     struct UeMarkers
     {
-        static constexpr const char* ParticleSystemComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
-        static constexpr const char* RootComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
     };
 };
 
-class ATriggerBase : public AActor
+class APlayerStart : public ANavigationObjectBase
 {
 public:
-    UE_CLASS("/Script/Engine", "TriggerBase");
-    UE_READONLY class UShapeComponent* CollisionComponent;
-};
-
-class ATriggerCapsule : public ATriggerBase
-{
-public:
-    UE_CLASS("/Script/Engine", "TriggerCapsule");
+    UE_CLASS("/Script/Engine", "PlayerStart");
+    FName PlayerStartTag;
 private:
     struct UeMarkers
     {
-        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.CapsuleComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.CapsuleComponent";
+        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
     };
 };
 
-class UInputSettings : public UObject
+class APlayerStartPIE : public APlayerStart
 {
 public:
-    UE_CLASS("/Script/Engine", "InputSettings");
-    TArray<FInputAxisConfigEntry> AxisConfig;
-    bool bAltEnterTogglesFullscreen;
-    bool bF11TogglesFullscreen;
-    bool bUseMouseForTouch;
-    bool bEnableMouseSmoothing;
-    bool bEnableFOVScaling;
-    bool bCaptureMouseOnLaunch;
-    bool bDefaultViewportMouseLock;
-    bool bAlwaysShowTouchInterface;
-    bool bShowConsoleOnFourFingerTap;
-    bool bEnableGestureRecognizer;
-    bool bUseAutocorrect;
-    TArray<FString> ExcludedAutocorrectOS;
-    TArray<FString> ExcludedAutocorrectCultures;
-    TArray<FString> ExcludedAutocorrectDeviceModels;
-    TEnum<EMouseCaptureMode> DefaultViewportMouseCaptureMode;
-    TEnum<EMouseLockMode> DefaultViewportMouseLockMode;
-    float FOVScale;
-    float DoubleClickTime;
-    TArray<FInputActionKeyMapping> ActionMappings;
-    TArray<FInputAxisKeyMapping> AxisMappings;
-    TArray<FInputActionSpeechMapping> SpeechMappings;
-    TSoftClassPtr<class UClass> DefaultPlayerInputClass;
-    TSoftClassPtr<class UClass> DefaultInputComponentClass;
-    FSoftObjectPath DefaultTouchInterface;
-    FKey ConsoleKey;
-    TArray<FKey> ConsoleKeys;
-    UE_PURE static class UInputSettings* GetInputSettings();
-    void AddActionMapping(const FInputActionKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
-    void AddAxisMapping(const FInputAxisKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
-    void ForceRebuildKeymaps();
-    void RemoveActionMapping(const FInputActionKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
-    void RemoveAxisMapping(const FInputAxisKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
-    void SaveKeyMappings();
-    void GetActionMappingByName(FName InActionName, TArray<FInputActionKeyMapping>& OutMappings) const;
-    void GetActionNames(TArray<FName>& ActionNames) const;
-    void GetAxisMappingByName(FName InAxisName, TArray<FInputAxisKeyMapping>& OutMappings) const;
-    void GetAxisNames(TArray<FName>& AxisNames) const;
-};
-
-class UBlueprintMapLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "BlueprintMapLibrary");
-    static void SetMapPropertyByName(class UObject* Object, FName PropertyName, const TMap<int, int>& Value);
-};
-
-class UParticleModuleRotationBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotationBase");
-};
-
-class UParticleModuleMeshRotation : public UParticleModuleRotationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotation");
-    FRawDistributionVector StartRotation;
-    bool bInheritParent;
-};
-
-class UParticleModuleMeshRotation_Seeded : public UParticleModuleMeshRotation
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotation_Seeded");
-    FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class ARigidBodyBase : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "RigidBodyBase");
-};
-
-class APhysicsThruster : public ARigidBodyBase
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsThruster");
-    UE_READONLY class UPhysicsThrusterComponent* ThrusterComponent;
+    UE_CLASS("/Script/Engine", "PlayerStartPIE");
 private:
     struct UeMarkers
     {
-        static constexpr const char* RootComponent__UeSubobject = "Thruster0 /Script/Engine.PhysicsThrusterComponent";
-        static constexpr const char* ThrusterComponent__UeSubobject = "Thruster0 /Script/Engine.PhysicsThrusterComponent";
+        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
     };
+};
+
+class UCameraModifier : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraModifier");
+    bool bDebug;
+    UE_READONLY bool bExclusive;
+    UE_READONLY uint8 Priority;
+    UE_READONLY class APlayerCameraManager* CameraOwner;
+    UE_READONLY float AlphaInTime;
+    UE_READONLY float AlphaOutTime;
+    UE_READONLY float alpha;
+    UE_COSMETIC void BlueprintModifyCamera(float DeltaTime, FVector ViewLocation, FRotator ViewRotation, float FOV, FVector& NewViewLocation, FRotator& NewViewRotation, float& NewFOV);
+    UE_COSMETIC void BlueprintModifyPostProcess(float DeltaTime, float& PostProcessBlendWeight, FPostProcessSettings& PostProcessSettings);
+    void DisableModifier(bool bImmediate);
+    void EnableModifier();
+    UE_PURE class AActor* GetViewTarget() const;
+    UE_PURE bool IsDisabled() const;
+};
+
+class UCameraModifier_CameraShake : public UCameraModifier
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraModifier_CameraShake");
+    TArray<FActiveCameraShakeInfo> ActiveShakes;
+    TMap<TSubclassOf<class UCameraShakeBase>, FPooledCameraShakes> ExpiredPooledShakesMap;
+    float SplitScreenShakeScale;
+};
+
+class USoundNode : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNode");
+    TArray<class USoundNode*> ChildNodes;
+};
+
+class USoundNodeQualityLevel : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeQualityLevel");
+    int CookedQualityLevelIndex;
+};
+
+class UMaterialExpressionTextureBase : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureBase");
+    class UTexture* Texture;
+};
+
+class UMaterialExpressionTextureSample : public UMaterialExpressionTextureBase
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSample");
+    FExpressionInput Coordinates;
+};
+
+class UMaterialExpressionTextureSampleParameter : public UMaterialExpressionTextureSample
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameter");
+    FName ParameterName;
+    FGuid ExpressionGUID;
+    FName Group;
+};
+
+class UMaterialExpressionTextureSampleParameterCube : public UMaterialExpressionTextureSampleParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameterCube");
+};
+
+class UPoseWatch : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "PoseWatch");
+    class UEdGraphNode* Node;
+    FColor PoseWatchColour;
+};
+
+class UParticleModuleAccelerationBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationBase");
+    bool bAlwaysInWorldSpace;
+};
+
+class UParticleModuleAccelerationConstant : public UParticleModuleAccelerationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationConstant");
+    FVector Acceleration;
 };
 
 class UNetDriver : public UObject
@@ -14520,729 +14531,33 @@ public:
     UE_CLASS("/Script/Engine", "OnlineBlueprintCallProxyBase");
 };
 
-class UTextureLODSettings : public UObject
+class UAnimBoneCompressionCodec : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureLODSettings");
-    TArray<FTextureLODGroup> TextureLODGroups;
+    UE_CLASS("/Script/Engine", "AnimBoneCompressionCodec");
+    FString Description;
 };
 
-class UDeviceProfile : public UTextureLODSettings
+class UAnimCompress : public UAnimBoneCompressionCodec
 {
 public:
-    UE_CLASS("/Script/Engine", "DeviceProfile");
-    FString DeviceType;
-    FString BaseProfileName;
-    class UObject* Parent;
-    TArray<FString> CVars;
+    UE_CLASS("/Script/Engine", "AnimCompress");
+    bool bNeedsSkeleton;
+    TEnum<EAnimationCompressionFormat> TranslationCompressionFormat;
+    TEnum<EAnimationCompressionFormat> RotationCompressionFormat;
+    TEnum<EAnimationCompressionFormat> ScaleCompressionFormat;
 };
 
-class UParticleModuleEventSendToGame : public UObject
+class UAnimCompress_BitwiseCompressOnly : public UAnimCompress
 {
 public:
-    UE_CLASS("/Script/Engine", "ParticleModuleEventSendToGame");
+    UE_CLASS("/Script/Engine", "AnimCompress_BitwiseCompressOnly");
 };
 
-class UCommandlet : public UObject
+class UAnimCompress_LeastDestructive : public UAnimCompress_BitwiseCompressOnly
 {
 public:
-    UE_CLASS("/Script/Engine", "Commandlet");
-    FString HelpDescription;
-    FString HelpUsage;
-    FString HelpWebLink;
-    TArray<FString> HelpParamNames;
-    TArray<FString> HelpParamDescriptions;
-    bool IsServer;
-    bool IsClient;
-    bool IsEditor;
-    bool LogToConsole;
-    bool ShowErrorCount;
-    bool ShowProgress;
-};
-
-class UTimecodeProvider : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "TimecodeProvider");
-    float FrameDelay;
-    void FetchAndUpdate();
-    bool FetchTimecode(FQualifiedFrameTime& OutFrameTime);
-    UE_PURE FQualifiedFrameTime GetDelayedQualifiedFrameTime() const;
-    UE_PURE FTimecode GetDelayedTimecode() const;
-    UE_PURE FFrameRate GetFrameRate() const;
-    UE_PURE FQualifiedFrameTime GetQualifiedFrameTime() const;
-    UE_PURE TEnum<ETimecodeProviderSynchronizationState> GetSynchronizationState() const;
-    UE_PURE FTimecode GetTimecode() const;
-};
-
-class USystemTimeTimecodeProvider : public UTimecodeProvider
-{
-public:
-    UE_CLASS("/Script/Engine", "SystemTimeTimecodeProvider");
-    FFrameRate FrameRate;
-    bool bGenerateFullFrame;
-    bool bUseHighPerformanceClock;
-};
-
-class UParticleModuleSubUVBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSubUVBase");
-};
-
-class UParticleModuleSubUV : public UParticleModuleSubUVBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSubUV");
-    class USubUVAnimation* Animation;
-    FRawDistributionFloat SubImageIndex;
-    bool bUseRealTime;
-};
-
-class UOnlineSession : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "OnlineSession");
-};
-
-class UDialogueVoice : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DialogueVoice");
-    TEnum<EGrammaticalGender> Gender;
-    TEnum<EGrammaticalNumber> Plurality;
-    FGuid LocalizationGUID;
-};
-
-class AReflectionCapture : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "ReflectionCapture");
-    UE_READONLY class UReflectionCaptureComponent* CaptureComponent;
-};
-
-class ASphereReflectionCapture : public AReflectionCapture
-{
-public:
-    UE_CLASS("/Script/Engine", "SphereReflectionCapture");
-    class UDrawSphereComponent* DrawCaptureRadius;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CaptureComponent__UeSubobject = "NewReflectionComponent /Script/Engine.SphereReflectionCaptureComponent";
-    };
-};
-
-class UMaterialExpressionDistance : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDistance");
-    FExpressionInput A;
-    FExpressionInput B;
-};
-
-class UInterpTrackInst : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInst");
-};
-
-class UInterpTrackInstAnimControl : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstAnimControl");
-    float LastUpdatePosition;
-};
-
-class USkeletalMeshEditorData : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SkeletalMeshEditorData");
-};
-
-class UParticleModuleRotationRateBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotationRateBase");
-};
-
-class UParticleModuleRotationRateMultiplyLife : public UParticleModuleRotationRateBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotationRateMultiplyLife");
-    FRawDistributionFloat LifeMultiplier;
-};
-
-class UMaterialExpressionCustomOutput : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCustomOutput");
-};
-
-class UMaterialExpressionBentNormalCustomOutput : public UMaterialExpressionCustomOutput
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionBentNormalCustomOutput");
-    FExpressionInput Input;
-};
-
-class USkeletalMeshLODSettings : public UDataAsset
-{
-public:
-    UE_CLASS("/Script/Engine", "SkeletalMeshLODSettings");
-    FPerPlatformInt MinLOD;
-    FPerPlatformBool DisableBelowMinLodStripping;
-    bool bOverrideLODStreamingSettings;
-    FPerPlatformBool bSupportLODStreaming;
-    FPerPlatformInt MaxNumStreamedLODs;
-    FPerPlatformInt MaxNumOptionalLODs;
-    TArray<FSkeletalMeshLODGroupSettings> LODGroups;
-};
-
-class USoundEffectSourcePreset : public USoundEffectPreset
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundEffectSourcePreset");
-};
-
-class UDistribution : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Distribution");
-};
-
-class UDistributionVector : public UDistribution
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVector");
-    bool bCanBeBaked;
-    bool bIsDirty;
-    bool bBakedDataSuccesfully;
-};
-
-class UDistributionVectorConstant : public UDistributionVector
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorConstant");
-    FVector Constant;
-    bool bLockAxes;
-    TEnum<EDistributionVectorLockFlags> LockedAxes;
-};
-
-class UDistributionVectorParameterBase : public UDistributionVectorConstant
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorParameterBase");
-    FName ParameterName;
-    FVector MinInput;
-    FVector MaxInput;
-    FVector MinOutput;
-    FVector MaxOutput;
-    TEnum<EDistributionParamMode> ParamModes[3];
-};
-
-class UMaterialExpressionMaterialAttributeLayers : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialAttributeLayers");
-    FName ParameterName;
-    FGuid ExpressionGUID;
-    FMaterialAttributesInput Input;
-    FMaterialLayersFunctions DefaultLayers;
-    TArray<class UMaterialExpressionMaterialFunctionCall*> LayerCallers;
-    int NumActiveLayerCallers;
-    TArray<class UMaterialExpressionMaterialFunctionCall*> BlendCallers;
-    int NumActiveBlendCallers;
-    bool bIsLayerGraphBuilt;
-};
-
-class UMaterialExpressionSetMaterialAttributes : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSetMaterialAttributes");
-    TArray<FExpressionInput> Inputs;
-    TArray<FGuid> AttributeSetTypes;
-};
-
-class UAnimNotify_PlaySound : public UAnimNotify
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotify_PlaySound");
-    UE_READONLY class USoundBase* Sound;
-    UE_READONLY float VolumeMultiplier;
-    UE_READONLY float PitchMultiplier;
-    UE_READONLY bool bFollow;
-    UE_READONLY FName AttachName;
-};
-
-class UMaterialExpressionParameter : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionParameter");
-    FName ParameterName;
-    FGuid ExpressionGUID;
-};
-
-class UMaterialExpressionScalarParameter : public UMaterialExpressionParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionScalarParameter");
-    float DefaultValue;
-    bool bUseCustomPrimitiveData;
-    uint8 PrimitiveDataIndex;
-};
-
-class USkinnedMeshComponent : public UMeshComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SkinnedMeshComponent");
-    UE_READONLY class USkeletalMesh* SkeletalMesh;
-    UE_READONLY TWeakObjectPtr<class USkinnedMeshComponent> MasterPoseComponent;
-    UE_READONLY TArray<ESkinCacheUsage> SkinCacheUsage;
-    UE_READONLY TArray<FVertexOffsetUsage> VertexOffsetUsage;
-    UE_READONLY class UPhysicsAsset* PhysicsAssetOverride;
-    UE_READONLY int ForcedLodModel;
-    UE_READONLY int MinLodModel;
-    float StreamingDistanceMultiplier;
-    TArray<FSkelMeshComponentLODInfo> LODInfo;
-    TEnum<EVisibilityBasedAnimTickOption> VisibilityBasedAnimTickOption;
-    UE_READONLY bool bOverrideMinLod;
-    bool bUseBoundsFromMasterPoseComponent;
-    bool bForceWireframe;
-    bool bDisplayBones;
-    bool bDisableMorphTarget;
-    bool bHideSkin;
-    UE_READONLY bool bPerBoneMotionBlur;
-    bool bComponentUseFixedSkelBounds;
-    bool bConsiderAllBodiesForBounds;
-    bool bSyncAttachParentLOD;
-    bool bCanHighlightSelectedSections;
-    bool bRecentlyRendered;
-    UE_READONLY bool bCastCapsuleDirectShadow;
-    UE_READONLY bool bCastCapsuleIndirectShadow;
-    bool bCPUSkinning;
-    bool bEnableUpdateRateOptimizations;
-    bool bDisplayDebugUpdateRateOptimizations;
-    UE_READONLY bool bRenderStatic;
-    UE_READONLY bool bIgnoreMasterPoseComponentLOD;
-    bool bCachedLocalBoundsUpToDate;
-    bool bForceMeshObjectUpdate;
-    UE_READONLY float CapsuleIndirectShadowMinVisibility;
-    FBoxSphereBounds CachedWorldSpaceBounds;
-    FMatrix CachedWorldToLocalTransform;
-    void ClearSkinWeightOverride(int LODIndex);
-    void ClearSkinWeightProfile();
-    void ClearVertexColorOverride(int LODIndex);
-    FVector GetRefPosePosition(int BoneIndex);
-    void HideBoneByName(FName BoneName, TEnum<EPhysBodyOp> PhysBodyOption);
-    bool IsBoneHiddenByName(FName BoneName);
-    bool IsMaterialSectionShown(int MaterialID, int LODIndex);
-    void SetCapsuleIndirectShadowMinVisibility(float NewValue);
-    void SetCastCapsuleDirectShadow(bool bNewValue);
-    void SetCastCapsuleIndirectShadow(bool bNewValue);
-    void SetForcedLOD(int InNewForcedLOD);
-    void SetMasterPoseComponent(class USkinnedMeshComponent* NewMasterBoneComponent, bool bForceUpdate);
-    void SetMinLOD(int InNewMinLOD);
-    void SetPhysicsAsset(class UPhysicsAsset* NewPhysicsAsset, bool bForceReInit);
-    void SetPostSkinningOffsets(int LODIndex, TArray<FVector> Offsets);
-    void SetPreSkinningOffsets(int LODIndex, TArray<FVector> Offsets);
-    void SetRenderStatic(bool bNewValue);
-    void SetSkeletalMesh(class USkeletalMesh* NewMesh, bool bReinitPose);
-    void SetSkinWeightOverride(int LODIndex, const TArray<FSkelMeshSkinWeightInfo>& SkinWeights);
-    bool SetSkinWeightProfile(FName InProfileName);
-    void SetVertexColorOverride_LinearColor(int LODIndex, const TArray<FLinearColor>& VertexColors);
-    void SetVertexOffsetUsage(int LODIndex, int Usage);
-    void ShowAllMaterialSections(int LODIndex);
-    void ShowMaterialSection(int MaterialID, int SectionIndex, bool bShow, int LODIndex);
-    void TransformFromBoneSpace(FName BoneName, FVector InPosition, FRotator InRotation, FVector& OutPosition, FRotator& OutRotation);
-    void UnHideBoneByName(FName BoneName);
-    void UnloadSkinWeightProfile(FName InProfileName);
-    UE_PURE bool BoneIsChildOf(FName BoneName, FName ParentBoneName) const;
-    FName FindClosestBone_K2(FVector TestLocation, FVector& BoneLocation, float IgnoreScale, bool bRequirePhysicsAsset) const;
-    UE_PURE int GetBoneIndex(FName BoneName) const;
-    UE_PURE FName GetBoneName(int BoneIndex) const;
-    UE_PURE FName GetCurrentSkinWeightProfileName() const;
-    UE_PURE FTransform GetDeltaTransformFromRefPose(FName BoneName, FName BaseName) const;
-    UE_PURE int GetForcedLOD() const;
-    UE_PURE int GetNumBones() const;
-    UE_PURE int GetNumLODs() const;
-    UE_PURE FName GetParentBone(FName BoneName) const;
-    UE_PURE FName GetSocketBoneName(FName InSocketName) const;
-    bool GetTwistAndSwingAngleOfDeltaRotationFromRefPose(FName BoneName, float& OutTwistAngle, float& OutSwingAngle) const;
-    UE_PURE int GetVertexOffsetUsage(int LODIndex) const;
-    UE_PURE bool IsUsingSkinWeightProfile() const;
-    void TransformToBoneSpace(FName BoneName, FVector InPosition, FRotator InRotation, FVector& OutPosition, FRotator& OutRotation) const;
-};
-
-class UTexture2DDynamic : public UTexture
-{
-public:
-    UE_CLASS("/Script/Engine", "Texture2DDynamic");
-    TEnum<EPixelFormat> Format;
-};
-
-class UFXSystemComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "FXSystemComponent");
-    void ReleaseToPool();
-    void SetActorParameter(FName ParameterName, class AActor* Param);
-    void SetAutoAttachmentParameters(class USceneComponent* Parent, FName SocketName, TEnum<EAttachmentRule> LocationRule, TEnum<EAttachmentRule> RotationRule, TEnum<EAttachmentRule> ScaleRule);
-    void SetBoolParameter(FName ParameterName, bool Param);
-    void SetColorParameter(FName ParameterName, FLinearColor Param);
-    void SetEmitterEnable(FName EmitterName, bool bNewEnableState);
-    void SetFloatParameter(FName ParameterName, float Param);
-    void SetIntParameter(FName ParameterName, int Param);
-    void SetUseAutoManageAttachment(bool bAutoManage);
-    void SetVectorParameter(FName ParameterName, FVector Param);
-    UE_PURE class UFXSystemAsset* GetFXSystemAsset() const;
-};
-
-class UDynamicBlueprintBinding : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DynamicBlueprintBinding");
-};
-
-class UComponentDelegateBinding : public UDynamicBlueprintBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "ComponentDelegateBinding");
-    TArray<FBlueprintComponentDelegateBinding> ComponentDelegateBindings;
-};
-
-class USceneCaptureComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SceneCaptureComponent");
-    TEnum<ESceneCapturePrimitiveRenderMode> PrimitiveRenderMode;
-    TEnum<ESceneCaptureSource> CaptureSource;
-    bool bCaptureEveryFrame;
-    bool bCaptureOnMovement;
-    bool bAlwaysPersistRenderingState;
-    TArray<class AActor*> HiddenActors;
-    TArray<class AActor*> ShowOnlyActors;
-    float LODDistanceFactor;
-    float MaxViewDistanceOverride;
-    UE_READONLY int CaptureSortPriority;
-    bool bUseRayTracingIfEnabled;
-    TArray<FEngineShowFlagsSetting> ShowFlagSettings;
-    FString ProfilingEventName;
-    void ClearHiddenComponents();
-    void ClearShowOnlyComponents();
-    void HideActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
-    void HideComponent(class UPrimitiveComponent* InComponent);
-    void RemoveShowOnlyActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
-    void RemoveShowOnlyComponent(class UPrimitiveComponent* InComponent);
-    void SetCaptureSortPriority(int NewCaptureSortPriority);
-    void ShowOnlyActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
-    void ShowOnlyComponent(class UPrimitiveComponent* InComponent);
-};
-
-class UWorldComposition : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "WorldComposition");
-    TArray<class ULevelStreaming*> TilesStreaming;
-    double TilesStreamingTimeThreshold;
-    bool bLoadAllTilesDuringCinematic;
-    bool bRebaseOriginIn3DSpace;
-    float RebaseOriginDistance;
-};
-
-class UInstancedStaticMeshComponent : public UStaticMeshComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "InstancedStaticMeshComponent");
-    TArray<FInstancedStaticMeshInstanceData> PerInstanceSMData;
-    int NumCustomDataFloats;
-    TArray<float> PerInstanceSMCustomData;
-    int InstancingRandomSeed;
-    UE_READONLY int InstanceStartCullDistance;
-    UE_READONLY int InstanceEndCullDistance;
-    TArray<int> InstanceReorderTable;
-    int NumPendingLightmaps;
-    TArray<FInstancedStaticMeshMappingInfo> CachedMappings;
-    int AddInstance(const FTransform& InstanceTransform);
-    TArray<int> AddInstances(const TArray<FTransform>& InstanceTransforms, bool bShouldReturnIndices);
-    int AddInstanceWorldSpace(const FTransform& WorldTransform);
-    bool BatchUpdateInstancesTransform(int StartInstanceIndex, int NumInstances, const FTransform& NewInstancesTransform, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
-    bool BatchUpdateInstancesTransforms(int StartInstanceIndex, const TArray<FTransform>& NewInstancesTransforms, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
-    void ClearInstances();
-    bool RemoveInstance(int InstanceIndex);
-    void SetCullDistances(int StartCullDistance, int EndCullDistance);
-    bool SetCustomDataValue(int InstanceIndex, int CustomDataIndex, float CustomDataValue, bool bMarkRenderStateDirty);
-    bool UpdateInstanceTransform(int InstanceIndex, const FTransform& NewInstanceTransform, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
-    UE_PURE int GetInstanceCount() const;
-    UE_PURE TArray<int> GetInstancesOverlappingBox(const FBox& Box, bool bBoxInWorldSpace) const;
-    UE_PURE TArray<int> GetInstancesOverlappingSphere(const FVector& Center, float Radius, bool bSphereInWorldSpace) const;
-    bool GetInstanceTransform(int InstanceIndex, FTransform& OutInstanceTransform, bool bWorldSpace) const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00a00004 /Script/CoreUObject.Object Engine";
-    };
-};
-
-class UHierarchicalInstancedStaticMeshComponent : public UInstancedStaticMeshComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "HierarchicalInstancedStaticMeshComponent");
-    TArray<int> SortedInstances;
-    int NumBuiltInstances;
-    FBox BuiltInstanceBounds;
-    FBox UnbuiltInstanceBounds;
-    TArray<FBox> UnbuiltInstanceBoundsList;
-    bool bEnableDensityScaling;
-    int OcclusionLayerNumNodes;
-    FBoxSphereBounds CacheMeshExtendedBounds;
-    bool bDisableCollision;
-    int InstanceCountToRender;
-    bool RemoveInstances(const TArray<int>& InstancesToRemove);
-};
-
-class UBillboardComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "BillboardComponent");
-    class UTexture2D* Sprite;
-    bool bIsScreenSizeScaled;
-    float ScreenSize;
-    float U;
-    float UL;
-    float V;
-    float VL;
-    void SetSprite(class UTexture2D* NewSprite);
-    void SetSpriteAndUV(class UTexture2D* NewSprite, int NewU, int NewUL, int NewV, int NewVL);
-    void SetUV(int NewU, int NewUL, int NewV, int NewVL);
-};
-
-class UFXSystemAsset : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "FXSystemAsset");
-    uint32 MaxPoolSize;
-    uint32 PoolPrimeSize;
-};
-
-class UGameUserSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "GameUserSettings");
-    bool bUseVSync;
-    bool bUseDynamicResolution;
-    uint32 ResolutionSizeX;
-    uint32 ResolutionSizeY;
-    uint32 LastUserConfirmedResolutionSizeX;
-    uint32 LastUserConfirmedResolutionSizeY;
-    int WindowPosX;
-    int WindowPosY;
-    int FullscreenMode;
-    int LastConfirmedFullscreenMode;
-    int PreferredFullscreenMode;
-    uint32 Version;
-    int AudioQualityLevel;
-    int LastConfirmedAudioQualityLevel;
-    float FrameRateLimit;
-    int DesiredScreenWidth;
-    bool bUseDesiredScreenHeight;
-    int DesiredScreenHeight;
-    int LastUserConfirmedDesiredScreenWidth;
-    int LastUserConfirmedDesiredScreenHeight;
-    float LastRecommendedScreenWidth;
-    float LastRecommendedScreenHeight;
-    float LastCPUBenchmarkResult;
-    float LastGPUBenchmarkResult;
-    TArray<float> LastCPUBenchmarkSteps;
-    TArray<float> LastGPUBenchmarkSteps;
-    float LastGPUBenchmarkMultiplier;
-    bool bUseHDRDisplayOutput;
-    int HDRDisplayOutputNits;
-    TMulticastInlineDelegate<void()> OnGameUserSettingsUINeedsUpdate;
-    static FIntPoint GetDefaultResolution();
-    static TEnum<EWindowMode> GetDefaultWindowMode();
-    static FIntPoint GetDefaultWindowPosition();
-    UE_PURE static int GetFramePace();
-    static class UGameUserSettings* GetGameUserSettings();
-    UE_PURE static int GetSyncInterval();
-    void ApplyHardwareBenchmarkResults();
-    void ApplyNonResolutionSettings();
-    void ApplyResolutionSettings(bool bCheckForCommandLineOverrides);
-    void ApplySettings(bool bCheckForCommandLineOverrides);
-    void ConfirmVideoMode();
-    void EnableHDRDisplayOutput(bool bEnable, int DisplayNits);
-    float GetDefaultResolutionScale();
-    float GetRecommendedResolutionScale();
-    void LoadSettings(bool bForceReload);
-    void ResetToCurrentSettings();
-    void RevertVideoMode();
-    void RunHardwareBenchmark(int WorkScale, float CPUMultiplier, float GPUMultiplier);
-    void SaveSettings();
-    void SetAntiAliasingQuality(int Value);
-    void SetAudioQualityLevel(int QualityLevel);
-    void SetBenchmarkFallbackValues();
-    void SetDynamicResolutionEnabled(bool bEnable);
-    void SetFoliageQuality(int Value);
-    void SetFrameRateLimit(float NewLimit);
-    void SetFullscreenMode(TEnum<EWindowMode> InFullscreenMode);
-    void SetOverallScalabilityLevel(int Value);
-    void SetPostProcessingQuality(int Value);
-    void SetResolutionScaleNormalized(float NewScaleNormalized);
-    void SetResolutionScaleValue(int NewScaleValue);
-    void SetResolutionScaleValueEx(float NewScaleValue);
-    void SetScreenResolution(FIntPoint Resolution);
-    void SetShadingQuality(int Value);
-    void SetShadowQuality(int Value);
-    void SetTextureQuality(int Value);
-    void SetToDefaults();
-    void SetViewDistanceQuality(int Value);
-    void SetVisualEffectQuality(int Value);
-    void SetVSyncEnabled(bool bEnable);
-    void ValidateSettings();
-    UE_PURE int GetAntiAliasingQuality() const;
-    UE_PURE int GetAudioQualityLevel() const;
-    UE_PURE int GetCurrentHDRDisplayNits() const;
-    UE_PURE FIntPoint GetDesktopResolution() const;
-    UE_PURE int GetFoliageQuality() const;
-    UE_PURE float GetFrameRateLimit() const;
-    UE_PURE TEnum<EWindowMode> GetFullscreenMode() const;
-    UE_PURE TEnum<EWindowMode> GetLastConfirmedFullscreenMode() const;
-    UE_PURE FIntPoint GetLastConfirmedScreenResolution() const;
-    UE_PURE int GetOverallScalabilityLevel() const;
-    UE_PURE int GetPostProcessingQuality() const;
-    UE_PURE TEnum<EWindowMode> GetPreferredFullscreenMode() const;
-    void GetResolutionScaleInformation(float& CurrentScaleNormalized, int& CurrentScaleValue, int& MinScaleValue, int& MaxScaleValue) const;
-    void GetResolutionScaleInformationEx(float& CurrentScaleNormalized, float& CurrentScaleValue, float& MinScaleValue, float& MaxScaleValue) const;
-    UE_PURE float GetResolutionScaleNormalized() const;
-    UE_PURE FIntPoint GetScreenResolution() const;
-    UE_PURE int GetShadingQuality() const;
-    UE_PURE int GetShadowQuality() const;
-    UE_PURE int GetTextureQuality() const;
-    UE_PURE int GetViewDistanceQuality() const;
-    UE_PURE int GetVisualEffectQuality() const;
-    UE_PURE bool IsDirty() const;
-    UE_PURE bool IsDynamicResolutionDirty() const;
-    UE_PURE bool IsDynamicResolutionEnabled() const;
-    UE_PURE bool IsFullscreenModeDirty() const;
-    UE_PURE bool IsHDREnabled() const;
-    UE_PURE bool IsScreenResolutionDirty() const;
-    UE_PURE bool IsVSyncDirty() const;
-    UE_PURE bool IsVSyncEnabled() const;
-    UE_PURE bool SupportsHDRDisplayOutput() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x40000004 /Script/CoreUObject.Object GameUserSettings";
-        static constexpr const char* OnGameUserSettingsUINeedsUpdate__UeDispatcher = "Assignable";
-    };
-};
-
-class UMaterialExpressionCosine : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCosine");
-    FExpressionInput Input;
-    float Period;
-};
-
-class UTexture2D : public UTexture
-{
-public:
-    UE_CLASS("/Script/Engine", "Texture2D");
-    int LevelIndex;
-    int FirstResourceMemMip;
-    bool bTemporarilyDisableStreaming;
-    TEnum<ETextureAddress> AddressX;
-    TEnum<ETextureAddress> AddressY;
-    FIntPoint ImportedSize;
-    UE_PURE int Blueprint_GetSizeX() const;
-    UE_PURE int Blueprint_GetSizeY() const;
-};
-
-class UShadowMapTexture2D : public UTexture2D
-{
-public:
-    UE_CLASS("/Script/Engine", "ShadowMapTexture2D");
-    TEnum<EShadowMapFlags> ShadowmapFlags;
-};
-
-class UDataTable : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DataTable");
-    class UScriptStruct* RowStruct;
-    bool bStripFromClientBuilds;
-    bool bIgnoreExtraFields;
-    bool bIgnoreMissingFields;
-    FString ImportKeyField;
-};
-
-class UCompositeDataTable : public UDataTable
-{
-public:
-    UE_CLASS("/Script/Engine", "CompositeDataTable");
-    UE_READONLY TArray<class UDataTable*> ParentTables;
-    TArray<class UDataTable*> OldParentTables;
-};
-
-class UMaterialExpressionShadingPathSwitch : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionShadingPathSwitch");
-    FExpressionInput Default;
-    FExpressionInput Inputs[3];
-};
-
-class ALightmassPortal : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "LightmassPortal");
-    UE_READONLY class ULightmassPortalComponent* PortalComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* PortalComponent__UeSubobject = "PortalComponent /Script/Engine.LightmassPortalComponent";
-    };
-};
-
-class UParticleModuleLocationBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationBase");
-};
-
-class UParticleModuleLocation : public UParticleModuleLocationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocation");
-    FRawDistributionVector StartLocation;
-    float DistributeOverNPoints;
-    float DistributeThreshold;
-};
-
-class UParticleModuleLocationWorldOffset : public UParticleModuleLocation
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationWorldOffset");
-};
-
-class UParticleModuleLocationWorldOffset_Seeded : public UParticleModuleLocationWorldOffset
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationWorldOffset_Seeded");
-    FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class UCameraShakePattern : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "CameraShakePattern");
-};
-
-class UMaterialExpressionDeltaTime : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDeltaTime");
+    UE_CLASS("/Script/Engine", "AnimCompress_LeastDestructive");
 };
 
 class ULightComponentBase : public USceneComponent
@@ -15343,6 +14658,34 @@ public:
     void SetVolumetricScatteringIntensity(float NewIntensity);
 };
 
+class ULocalLightComponent : public ULightComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "LocalLightComponent");
+    UE_READONLY TEnum<ELightUnits> IntensityUnits;
+    float Radius;
+    UE_READONLY float AttenuationRadius;
+    FLightmassPointLightSettings LightmassSettings;
+    UE_PURE static float GetUnitsConversionFactor(TEnum<ELightUnits> SrcUnits, TEnum<ELightUnits> TargetUnits, float CosHalfConeAngle);
+    void SetAttenuationRadius(float NewRadius);
+    void SetIntensityUnits(TEnum<ELightUnits> NewIntensityUnits);
+};
+
+class UPointLightComponent : public ULocalLightComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PointLightComponent");
+    UE_READONLY bool bUseInverseSquaredFalloff;
+    UE_READONLY float LightFalloffExponent;
+    UE_READONLY float SourceRadius;
+    UE_READONLY float SoftSourceRadius;
+    UE_READONLY float SourceLength;
+    void SetLightFalloffExponent(float NewLightFalloffExponent);
+    void SetSoftSourceRadius(float bNewValue);
+    void SetSourceLength(float NewValue);
+    void SetSourceRadius(float bNewValue);
+};
+
 class UInterpTrack : public UObject
 {
 public:
@@ -15361,6 +14704,808 @@ public:
     bool bIsRecording;
 };
 
+class UInterpTrackFloatBase : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFloatBase");
+    FInterpCurveFloat FloatTrack;
+    float CurveTension;
+};
+
+class UInterpTrackFade : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFade");
+    bool bPersistFade;
+    bool bFadeAudio;
+    FLinearColor FadeColor;
+};
+
+class ABrush : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "Brush");
+    TEnum<EBrushType> BrushType;
+    FColor BrushColor;
+    int PolyFlags;
+    bool bColored;
+    bool bSolidWhenSelected;
+    bool bPlaceableFromClassBrowser;
+    bool bNotForClientOrServer;
+    class UModel* Brush;
+    UE_READONLY class UBrushComponent* BrushComponent;
+    bool bInManipulation;
+    TArray<FGeomSelection> SavedSelections;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class AVolume : public ABrush
+{
+public:
+    UE_CLASS("/Script/Engine", "Volume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class ACullDistanceVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "CullDistanceVolume");
+    UE_READONLY TArray<FCullDistanceSizePair> CullDistances;
+    UE_READONLY bool bEnabled;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class USceneCaptureComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SceneCaptureComponent");
+    TEnum<ESceneCapturePrimitiveRenderMode> PrimitiveRenderMode;
+    TEnum<ESceneCaptureSource> CaptureSource;
+    bool bCaptureEveryFrame;
+    bool bCaptureOnMovement;
+    bool bAlwaysPersistRenderingState;
+    TArray<class AActor*> HiddenActors;
+    TArray<class AActor*> ShowOnlyActors;
+    float LODDistanceFactor;
+    float MaxViewDistanceOverride;
+    UE_READONLY int CaptureSortPriority;
+    bool bUseRayTracingIfEnabled;
+    TArray<FEngineShowFlagsSetting> ShowFlagSettings;
+    FString ProfilingEventName;
+    void ClearHiddenComponents();
+    void ClearShowOnlyComponents();
+    void HideActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
+    void HideComponent(class UPrimitiveComponent* InComponent);
+    void RemoveShowOnlyActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
+    void RemoveShowOnlyComponent(class UPrimitiveComponent* InComponent);
+    void SetCaptureSortPriority(int NewCaptureSortPriority);
+    void ShowOnlyActorComponents(class AActor* InActor, bool bIncludeFromChildActors);
+    void ShowOnlyComponent(class UPrimitiveComponent* InComponent);
+};
+
+class USceneCaptureComponentCube : public USceneCaptureComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SceneCaptureComponentCube");
+    class UTextureRenderTargetCube* TextureTarget;
+    bool bCaptureRotation;
+    class UTextureRenderTargetCube* TextureTargetLeft;
+    class UTextureRenderTargetCube* TextureTargetRight;
+    class UTextureRenderTarget2D* TextureTargetODS;
+    float IPD;
+    void CaptureScene();
+};
+
+class UParticleModuleVelocityBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVelocityBase");
+    bool bInWorldSpace;
+    bool bApplyOwnerScale;
+};
+
+class UParticleModuleVelocityCone : public UParticleModuleVelocityBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVelocityCone");
+    FRawDistributionFloat Angle;
+    FRawDistributionFloat Velocity;
+    FVector Direction;
+};
+
+class UMaterialExpressionCustom : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionCustom");
+    FString code;
+    TEnum<ECustomMaterialOutputType> OutputType;
+    FString Description;
+    TArray<FCustomInput> Inputs;
+    TArray<FCustomOutput> AdditionalOutputs;
+    TArray<FCustomDefine> AdditionalDefines;
+    TArray<FString> IncludeFilePaths;
+};
+
+class UMaterialExpressionSine : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSine");
+    FExpressionInput Input;
+    float Period;
+};
+
+class UCommandlet : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Commandlet");
+    FString HelpDescription;
+    FString HelpUsage;
+    FString HelpWebLink;
+    TArray<FString> HelpParamNames;
+    TArray<FString> HelpParamDescriptions;
+    bool IsServer;
+    bool IsClient;
+    bool IsEditor;
+    bool LogToConsole;
+    bool ShowErrorCount;
+    bool ShowProgress;
+};
+
+class UBodySetup : public UBodySetupCore
+{
+public:
+    UE_CLASS("/Script/Engine", "BodySetup");
+    FKAggregateGeom AggGeom;
+    bool bAlwaysFullAnimWeight;
+    bool bConsiderForBounds;
+    bool bMeshCollideAll;
+    bool bDoubleSidedGeometry;
+    bool bGenerateNonMirroredCollision;
+    bool bSharedCookedData;
+    bool bGenerateMirroredCollision;
+    bool bSupportUVsAndFaceRemap;
+    class UPhysicalMaterial* PhysMaterial;
+    FWalkableSlopeOverride WalkableSlopeOverride;
+    FBodyInstance DefaultInstance;
+    FVector BuildScale3D;
+};
+
+class USkeletalBodySetup : public UBodySetup
+{
+public:
+    UE_CLASS("/Script/Engine", "SkeletalBodySetup");
+    bool bSkipScaleFromAnimation;
+    TArray<FPhysicalAnimationProfile> PhysicalAnimationData;
+};
+
+class AMatineeActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "MatineeActor");
+    class UInterpData* MatineeData;
+    FName MatineeControllerName;
+    float PlayRate;
+    bool bPlayOnLevelLoad;
+    bool bForceStartPos;
+    float ForceStartPosition;
+    bool bLooping;
+    bool bRewindOnPlay;
+    bool bNoResetOnRewind;
+    bool bRewindIfAlreadyPlaying;
+    bool bDisableRadioFilter;
+    bool bClientSideOnly;
+    bool bSkipUpdateIfNotVisible;
+    bool bIsSkippable;
+    int PreferredSplitScreenNum;
+    bool bDisableMovementInput;
+    bool bDisableLookAtInput;
+    bool bHidePlayer;
+    bool bHideHud;
+    TArray<FInterpGroupActorInfo> GroupActorInfos;
+    bool bShouldShowGore;
+    TArray<class UInterpGroupInst*> GroupInst;
+    TArray<FCameraCutInfo> CameraCuts;
+    UE_READONLY bool bIsPlaying;
+    bool bReversePlayback;
+    bool bPaused;
+    bool bPendingStop;
+    UE_READONLY float InterpPosition;
+    uint8 ReplicationForceIsPlaying;
+    TMulticastInlineDelegate<void()> OnPlay;
+    TMulticastInlineDelegate<void()> OnStop;
+    TMulticastInlineDelegate<void()> OnPause;
+    void ChangePlaybackDirection();
+    void EnableGroupByName(FString GroupName, bool bEnable);
+    void Pause();
+    void Play();
+    void Reverse();
+    void SetLoopingState(bool bNewLooping);
+    void SetPosition(float NewPosition, bool bJump);
+    void Stop();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* MatineeData__Replicated = ":";
+        static constexpr const char* PlayRate__Replicated = ":";
+        static constexpr const char* bLooping__Replicated = ":";
+        static constexpr const char* GroupActorInfos__Replicated = ":";
+        static constexpr const char* bIsPlaying__Replicated = ":";
+        static constexpr const char* bReversePlayback__Replicated = ":";
+        static constexpr const char* bPaused__Replicated = ":";
+        static constexpr const char* bPendingStop__Replicated = ":";
+        static constexpr const char* InterpPosition__Replicated = ":";
+        static constexpr const char* ReplicationForceIsPlaying__Replicated = ":";
+        static constexpr const char* OnPlay__UeDispatcher = "Assignable";
+        static constexpr const char* OnStop__UeDispatcher = "Assignable";
+        static constexpr const char* OnPause__UeDispatcher = "Assignable";
+        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
+    };
+};
+
+class AMatineeActorCameraAnim : public AMatineeActor
+{
+public:
+    UE_CLASS("/Script/Engine", "MatineeActorCameraAnim");
+    class UCameraAnim* CameraAnim;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
+    };
+};
+
+class UOnlineSession : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "OnlineSession");
+};
+
+class USoundGroups : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundGroups");
+    TArray<FSoundGroup> SoundGroupProfiles;
+};
+
+class UAnimCompress_RemoveTrivialKeys : public UAnimCompress
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCompress_RemoveTrivialKeys");
+    float MaxPosDiff;
+    float MaxAngleDiff;
+    float MaxScaleDiff;
+};
+
+class UInterpTrackInst : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInst");
+};
+
+class UInterpTrackInstProperty : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstProperty");
+    class UObject* PropertyOuterObjectInst;
+};
+
+class UCurveBase : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveBase");
+    void GetTimeRange(float& MinTime, float& MaxTime) const;
+    void GetValueRange(float& MinValue, float& MaxValue) const;
+};
+
+class UCurveVector : public UCurveBase
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveVector");
+    FRichCurve FloatCurves[3];
+    UE_PURE FVector GetVectorValue(float InTime) const;
+};
+
+class UParticleModuleVectorFieldBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldBase");
+};
+
+class UParticleModuleVectorFieldLocal : public UParticleModuleVectorFieldBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldLocal");
+    class UVectorField* VectorField;
+    FVector RelativeTranslation;
+    FRotator RelativeRotation;
+    FVector RelativeScale3D;
+    float Intensity;
+    float Tightness;
+    bool bIgnoreComponentTransform;
+    bool bTileX;
+    bool bTileY;
+    bool bTileZ;
+    bool bUseFixDT;
+};
+
+class UStereoLayerFunctionLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "StereoLayerFunctionLibrary");
+    static void EnableAutoLoadingSplashScreen(bool InAutoShowEnabled);
+    static void HideSplashScreen();
+    static void SetSplashScreen(class UTexture* Texture, FVector2D Scale, FVector Offset, bool bShowLoadingMovie, bool bShowOnSet);
+    static void ShowSplashScreen();
+};
+
+class UFXSystemComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "FXSystemComponent");
+    void ReleaseToPool();
+    void SetActorParameter(FName ParameterName, class AActor* Param);
+    void SetAutoAttachmentParameters(class USceneComponent* Parent, FName SocketName, TEnum<EAttachmentRule> LocationRule, TEnum<EAttachmentRule> RotationRule, TEnum<EAttachmentRule> ScaleRule);
+    void SetBoolParameter(FName ParameterName, bool Param);
+    void SetColorParameter(FName ParameterName, FLinearColor Param);
+    void SetEmitterEnable(FName EmitterName, bool bNewEnableState);
+    void SetFloatParameter(FName ParameterName, float Param);
+    void SetIntParameter(FName ParameterName, int Param);
+    void SetUseAutoManageAttachment(bool bAutoManage);
+    void SetVectorParameter(FName ParameterName, FVector Param);
+    UE_PURE class UFXSystemAsset* GetFXSystemAsset() const;
+};
+
+class UParticleSystemComponent : public UFXSystemComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleSystemComponent");
+    UE_READONLY class UParticleSystem* Template;
+    TArray<class UMaterialInterface*> EmitterMaterials;
+    TArray<class USkeletalMeshComponent*> SkelMeshComponents;
+    bool bResetOnDetach;
+    bool bUpdateOnDedicatedServer;
+    bool bAllowRecycling;
+    UE_READONLY bool bAutoManageAttachment;
+    bool bAutoAttachWeldSimulatedBodies;
+    bool bWarmingUp;
+    bool bOverrideLODMethod;
+    bool bSkipUpdateDynamicDataDuringTick;
+    TEnum<EParticleSystemLODMethod> LODMethod;
+    TEnum<EParticleSignificanceLevel> RequiredSignificance;
+    TArray<FParticleSysParam> InstanceParameters;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, FVector Location, FVector Velocity)> OnParticleSpawn;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleCount)> OnParticleBurst;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction)> OnParticleDeath;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction, FVector Normal, FName BoneName, class UPhysicalMaterial* PhysMat)> OnParticleCollide;
+    bool bOldPositionValid;
+    FVector OldPosition;
+    FVector PartSysVelocity;
+    float WarmupTime;
+    float WarmupTickRate;
+    float SecondsBeforeInactive;
+    float MaxTimeBeforeForceUpdateTransform;
+    TArray<class UParticleSystemReplay*> ReplayClips;
+    float CustomTimeDilation;
+    TWeakObjectPtr<class USceneComponent> AutoAttachParent;
+    FName AutoAttachSocketName;
+    TEnum<EAttachmentRule> AutoAttachLocationRule;
+    TEnum<EAttachmentRule> AutoAttachRotationRule;
+    TEnum<EAttachmentRule> AutoAttachScaleRule;
+    TMulticastInlineDelegate<void(class UParticleSystemComponent* PSystem)> OnSystemFinished;
+    void BeginTrails(FName InFirstSocketName, FName InSecondSocketName, TEnum<ETrailWidthMode> InWidthMode, float InWidth);
+    class UMaterialInstanceDynamic* CreateNamedDynamicMaterialInstance(FName InName, class UMaterialInterface* SourceMaterial);
+    void EndTrails();
+    void GenerateParticleEvent(FName InEventName, float InEmitterTime, FVector InLocation, FVector InDirection, FVector InVelocity);
+    void SetAutoAttachParams(class USceneComponent* Parent, FName SocketName, TEnum<EAttachLocation> LocationType);
+    void SetBeamEndPoint(int EmitterIndex, FVector NewEndPoint);
+    void SetBeamSourcePoint(int EmitterIndex, FVector NewSourcePoint, int SourceIndex);
+    void SetBeamSourceStrength(int EmitterIndex, float NewSourceStrength, int SourceIndex);
+    void SetBeamSourceTangent(int EmitterIndex, FVector NewTangentPoint, int SourceIndex);
+    void SetBeamTargetPoint(int EmitterIndex, FVector NewTargetPoint, int TargetIndex);
+    void SetBeamTargetStrength(int EmitterIndex, float NewTargetStrength, int TargetIndex);
+    void SetBeamTargetTangent(int EmitterIndex, FVector NewTangentPoint, int TargetIndex);
+    void SetMaterialParameter(FName ParameterName, class UMaterialInterface* Param);
+    void SetTemplate(class UParticleSystem* NewTemplate);
+    void SetTrailSourceData(FName InFirstSocketName, FName InSecondSocketName, TEnum<ETrailWidthMode> InWidthMode, float InWidth);
+    bool GetBeamEndPoint(int EmitterIndex, FVector& OutEndPoint) const;
+    bool GetBeamSourcePoint(int EmitterIndex, int SourceIndex, FVector& OutSourcePoint) const;
+    bool GetBeamSourceStrength(int EmitterIndex, int SourceIndex, float& OutSourceStrength) const;
+    bool GetBeamSourceTangent(int EmitterIndex, int SourceIndex, FVector& OutTangentPoint) const;
+    bool GetBeamTargetPoint(int EmitterIndex, int TargetIndex, FVector& OutTargetPoint) const;
+    bool GetBeamTargetStrength(int EmitterIndex, int TargetIndex, float& OutTargetStrength) const;
+    bool GetBeamTargetTangent(int EmitterIndex, int TargetIndex, FVector& OutTangentPoint) const;
+    UE_PURE class UMaterialInterface* GetNamedMaterial(FName InName) const;
+    UE_PURE int GetNumActiveParticles() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnParticleSpawn__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleBurst__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleDeath__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleCollide__UeDispatcher = "Assignable";
+        static constexpr const char* OnSystemFinished__UeDispatcher = "Assignable";
+    };
+};
+
+class UDistribution : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Distribution");
+};
+
+class UDistributionVector : public UDistribution
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVector");
+    bool bCanBeBaked;
+    bool bIsDirty;
+    bool bBakedDataSuccesfully;
+};
+
+class UDistributionVectorConstantCurve : public UDistributionVector
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVectorConstantCurve");
+    FInterpCurveVector ConstantCurve;
+    bool bLockAxes;
+    TEnum<EDistributionVectorLockFlags> LockedAxes;
+};
+
+class UParticleModuleLocationBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationBase");
+};
+
+class UParticleModuleLocation : public UParticleModuleLocationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLocation");
+    FRawDistributionVector StartLocation;
+    float DistributeOverNPoints;
+    float DistributeThreshold;
+};
+
+class UParticleModuleLocationWorldOffset : public UParticleModuleLocation
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationWorldOffset");
+};
+
+class UMaterialFunctionInterface : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialFunctionInterface");
+    FGuid StateId;
+    TEnum<EMaterialFunctionUsage> MaterialFunctionUsage;
+};
+
+class UDPICustomScalingRule : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DPICustomScalingRule");
+};
+
+class UDynamicBlueprintBinding : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DynamicBlueprintBinding");
+};
+
+class UInputDelegateBinding : public UDynamicBlueprintBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "InputDelegateBinding");
+};
+
+class UInputAxisKeyDelegateBinding : public UInputDelegateBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "InputAxisKeyDelegateBinding");
+    TArray<FBlueprintInputAxisKeyDelegateBinding> InputAxisKeyDelegateBindings;
+};
+
+class UInputVectorAxisDelegateBinding : public UInputAxisKeyDelegateBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "InputVectorAxisDelegateBinding");
+};
+
+class UParticleModuleLocationWorldOffset_Seeded : public UParticleModuleLocationWorldOffset
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationWorldOffset_Seeded");
+    FParticleRandomSeedInfo RandomSeedInfo;
+};
+
+class USoundEffectSourcePreset : public USoundEffectPreset
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundEffectSourcePreset");
+};
+
+class UAnimationAsset : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimationAsset");
+    class USkeleton* Skeleton;
+    TArray<class UAnimMetaData*> MetaData;
+    TArray<class UAssetUserData*> AssetUserData;
+};
+
+class UAnimSequenceBase : public UAnimationAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimSequenceBase");
+    TArray<FAnimNotifyEvent> Notifies;
+    UE_READONLY float SequenceLength;
+    float RateScale;
+    FRawCurveTracks RawCurveData;
+    float GetPlayLength();
+};
+
+class UAnimSequence : public UAnimSequenceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimSequence");
+    int NumFrames;
+    TArray<FTrackToSkeletonMap> TrackToSkeletonMapTable;
+    class UAnimBoneCompressionSettings* BoneCompressionSettings;
+    class UAnimCurveCompressionSettings* CurveCompressionSettings;
+    TEnum<EAdditiveAnimationType> AdditiveAnimType;
+    TEnum<EAdditiveBasePoseType> RefPoseType;
+    class UAnimSequence* RefPoseSeq;
+    int RefFrameIndex;
+    FName RetargetSource;
+    TArray<FTransform> RetargetSourceAssetReferencePose;
+    TEnum<EAnimInterpolationType> Interpolation;
+    bool bEnableRootMotion;
+    TEnum<ERootMotionRootLock> RootMotionRootLock;
+    bool bForceRootLock;
+    bool bUseNormalizedRootMotionScale;
+    bool bRootMotionSettingsCopiedFromMontage;
+    TArray<FAnimSyncMarker> AuthoredSyncMarkers;
+    TArray<FBakedCustomAttributePerBoneData> BakedPerBoneCustomAttributeData;
+};
+
+class UTimecodeProvider : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "TimecodeProvider");
+    float FrameDelay;
+    void FetchAndUpdate();
+    bool FetchTimecode(FQualifiedFrameTime& OutFrameTime);
+    UE_PURE FQualifiedFrameTime GetDelayedQualifiedFrameTime() const;
+    UE_PURE FTimecode GetDelayedTimecode() const;
+    UE_PURE FFrameRate GetFrameRate() const;
+    UE_PURE FQualifiedFrameTime GetQualifiedFrameTime() const;
+    UE_PURE TEnum<ETimecodeProviderSynchronizationState> GetSynchronizationState() const;
+    UE_PURE FTimecode GetTimecode() const;
+};
+
+class APhysicsVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsVolume");
+    float TerminalVelocity;
+    int Priority;
+    float FluidFriction;
+    bool bWaterVolume;
+    bool bPhysicsOnContact;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class AKillZVolume : public APhysicsVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "KillZVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UMaterialExpressionBlendMaterialAttributes : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionBlendMaterialAttributes");
+    FMaterialAttributesInput A;
+    FMaterialAttributesInput B;
+    FExpressionInput alpha;
+    TEnum<EMaterialAttributeBlend> PixelAttributeBlendType;
+    TEnum<EMaterialAttributeBlend> VertexAttributeBlendType;
+};
+
+class UKismetStringLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetStringLibrary");
+    UE_PURE static FString BuildString_Bool(FString AppendTo, FString Prefix, bool InBool, FString Suffix);
+    UE_PURE static FString BuildString_Color(FString AppendTo, FString Prefix, FLinearColor InColor, FString Suffix);
+    UE_PURE static FString BuildString_Float(FString AppendTo, FString Prefix, float InFloat, FString Suffix);
+    UE_PURE static FString BuildString_Int(FString AppendTo, FString Prefix, int inInt, FString Suffix);
+    UE_PURE static FString BuildString_IntVector(FString AppendTo, FString Prefix, FIntVector InIntVector, FString Suffix);
+    UE_PURE static FString BuildString_Name(FString AppendTo, FString Prefix, FName InName, FString Suffix);
+    UE_PURE static FString BuildString_Object(FString AppendTo, FString Prefix, class UObject* InObj, FString Suffix);
+    UE_PURE static FString BuildString_Rotator(FString AppendTo, FString Prefix, FRotator InRot, FString Suffix);
+    UE_PURE static FString BuildString_Vector(FString AppendTo, FString Prefix, FVector InVector, FString Suffix);
+    UE_PURE static FString BuildString_Vector2d(FString AppendTo, FString Prefix, FVector2D InVector2D, FString Suffix);
+    UE_PURE static FString Concat_StrStr(FString A, FString B);
+    UE_PURE static bool Contains(FString SearchIn, FString Substring, bool bUseCase, bool bSearchFromEnd);
+    UE_PURE static FString Conv_BoolToString(bool InBool);
+    UE_PURE static FString Conv_ByteToString(uint8 InByte);
+    UE_PURE static FString Conv_ColorToString(FLinearColor InColor);
+    UE_PURE static FString Conv_FloatToString(float InFloat);
+    UE_PURE static FString Conv_IntPointToString(FIntPoint InIntPoint);
+    UE_PURE static FString Conv_IntToString(int inInt);
+    UE_PURE static FString Conv_IntVectorToString(FIntVector InIntVec);
+    UE_PURE static FString Conv_MatrixToString(const FMatrix& InMatrix);
+    UE_PURE static FString Conv_NameToString(FName InName);
+    UE_PURE static FString Conv_ObjectToString(class UObject* InObj);
+    UE_PURE static FString Conv_RotatorToString(FRotator InRot);
+    static void Conv_StringToColor(FString inString, FLinearColor& OutConvertedColor, bool& OutIsValid);
+    UE_PURE static float Conv_StringToFloat(FString inString);
+    UE_PURE static int Conv_StringToInt(FString inString);
+    UE_PURE static FName Conv_StringToName(FString inString);
+    static void Conv_StringToRotator(FString inString, FRotator& OutConvertedRotator, bool& OutIsValid);
+    static void Conv_StringToVector(FString inString, FVector& OutConvertedVector, bool& OutIsValid);
+    static void Conv_StringToVector2D(FString inString, FVector2D& OutConvertedVector2D, bool& OutIsValid);
+    UE_PURE static FString Conv_TransformToString(const FTransform& InTrans);
+    UE_PURE static FString Conv_Vector2dToString(FVector2D InVec);
+    UE_PURE static FString Conv_VectorToString(FVector InVec);
+    static int CullArray(FString SourceString, TArray<FString>& inArray);
+    UE_PURE static bool EndsWith(FString SourceString, FString InSuffix, TEnum<ESearchCase> SearchCase);
+    UE_PURE static bool EqualEqual_StriStri(FString A, FString B);
+    UE_PURE static bool EqualEqual_StrStr(FString A, FString B);
+    UE_PURE static int FindSubstring(FString SearchIn, FString Substring, bool bUseCase, bool bSearchFromEnd, int StartPosition);
+    UE_PURE static TArray<FString> GetCharacterArrayFromString(FString SourceString);
+    UE_PURE static int GetCharacterAsNumber(FString SourceString, int Index_0);
+    UE_PURE static FString GetSubstring(FString SourceString, int StartIndex, int Length);
+    UE_PURE static bool isEmpty(FString inString);
+    UE_PURE static bool IsNumeric(FString SourceString);
+    UE_PURE static FString JoinStringArray(const TArray<FString>& SourceArray, FString Separator);
+    UE_PURE static FString Left(FString SourceString, int Count);
+    UE_PURE static FString LeftChop(FString SourceString, int Count);
+    UE_PURE static FString LeftPad(FString SourceString, int ChCount);
+    UE_PURE static int Len(FString S);
+    UE_PURE static bool MatchesWildcard(FString SourceString, FString Wildcard, TEnum<ESearchCase> SearchCase);
+    UE_PURE static FString Mid(FString SourceString, int Start, int Count);
+    UE_PURE static bool NotEqual_StriStri(FString A, FString B);
+    UE_PURE static bool NotEqual_StrStr(FString A, FString B);
+    UE_PURE static TArray<FString> ParseIntoArray(FString SourceString, FString Delimiter, bool CullEmptyStrings);
+    UE_PURE static FString Replace(FString SourceString, FString from, FString to, TEnum<ESearchCase> SearchCase);
+    static int ReplaceInline(FString& SourceString, FString SearchText, FString ReplacementText, TEnum<ESearchCase> SearchCase);
+    UE_PURE static FString Reverse(FString SourceString);
+    UE_PURE static FString Right(FString SourceString, int Count);
+    UE_PURE static FString RightChop(FString SourceString, int Count);
+    UE_PURE static FString RightPad(FString SourceString, int ChCount);
+    static bool Split(FString SourceString, FString InStr, FString& LeftS, FString& RightS, TEnum<ESearchCase> SearchCase, TEnum<ESearchDir> SearchDir);
+    UE_PURE static bool StartsWith(FString SourceString, FString InPrefix, TEnum<ESearchCase> SearchCase);
+    UE_PURE static FString TimeSecondsToString(float InSeconds);
+    UE_PURE static FString ToLower(FString SourceString);
+    UE_PURE static FString ToUpper(FString SourceString);
+    UE_PURE static FString Trim(FString SourceString);
+    UE_PURE static FString TrimTrailing(FString SourceString);
+};
+
+class USkinnedMeshComponent : public UMeshComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SkinnedMeshComponent");
+    UE_READONLY class USkeletalMesh* SkeletalMesh;
+    UE_READONLY TWeakObjectPtr<class USkinnedMeshComponent> MasterPoseComponent;
+    UE_READONLY TArray<ESkinCacheUsage> SkinCacheUsage;
+    UE_READONLY TArray<FVertexOffsetUsage> VertexOffsetUsage;
+    UE_READONLY class UPhysicsAsset* PhysicsAssetOverride;
+    UE_READONLY int ForcedLodModel;
+    UE_READONLY int MinLodModel;
+    float StreamingDistanceMultiplier;
+    TArray<FSkelMeshComponentLODInfo> LODInfo;
+    TEnum<EVisibilityBasedAnimTickOption> VisibilityBasedAnimTickOption;
+    UE_READONLY bool bOverrideMinLod;
+    bool bUseBoundsFromMasterPoseComponent;
+    bool bForceWireframe;
+    bool bDisplayBones;
+    bool bDisableMorphTarget;
+    bool bHideSkin;
+    UE_READONLY bool bPerBoneMotionBlur;
+    bool bComponentUseFixedSkelBounds;
+    bool bConsiderAllBodiesForBounds;
+    bool bSyncAttachParentLOD;
+    bool bCanHighlightSelectedSections;
+    bool bRecentlyRendered;
+    UE_READONLY bool bCastCapsuleDirectShadow;
+    UE_READONLY bool bCastCapsuleIndirectShadow;
+    bool bCPUSkinning;
+    bool bEnableUpdateRateOptimizations;
+    bool bDisplayDebugUpdateRateOptimizations;
+    UE_READONLY bool bRenderStatic;
+    UE_READONLY bool bIgnoreMasterPoseComponentLOD;
+    bool bCachedLocalBoundsUpToDate;
+    bool bForceMeshObjectUpdate;
+    UE_READONLY float CapsuleIndirectShadowMinVisibility;
+    FBoxSphereBounds CachedWorldSpaceBounds;
+    FMatrix CachedWorldToLocalTransform;
+    void ClearSkinWeightOverride(int LODIndex);
+    void ClearSkinWeightProfile();
+    void ClearVertexColorOverride(int LODIndex);
+    FVector GetRefPosePosition(int BoneIndex);
+    void HideBoneByName(FName BoneName, TEnum<EPhysBodyOp> PhysBodyOption);
+    bool IsBoneHiddenByName(FName BoneName);
+    bool IsMaterialSectionShown(int MaterialID, int LODIndex);
+    void SetCapsuleIndirectShadowMinVisibility(float NewValue);
+    void SetCastCapsuleDirectShadow(bool bNewValue);
+    void SetCastCapsuleIndirectShadow(bool bNewValue);
+    void SetForcedLOD(int InNewForcedLOD);
+    void SetMasterPoseComponent(class USkinnedMeshComponent* NewMasterBoneComponent, bool bForceUpdate);
+    void SetMinLOD(int InNewMinLOD);
+    void SetPhysicsAsset(class UPhysicsAsset* NewPhysicsAsset, bool bForceReInit);
+    void SetPostSkinningOffsets(int LODIndex, TArray<FVector> Offsets);
+    void SetPreSkinningOffsets(int LODIndex, TArray<FVector> Offsets);
+    void SetRenderStatic(bool bNewValue);
+    void SetSkeletalMesh(class USkeletalMesh* NewMesh, bool bReinitPose);
+    void SetSkinWeightOverride(int LODIndex, const TArray<FSkelMeshSkinWeightInfo>& SkinWeights);
+    bool SetSkinWeightProfile(FName InProfileName);
+    void SetVertexColorOverride_LinearColor(int LODIndex, const TArray<FLinearColor>& VertexColors);
+    void SetVertexOffsetUsage(int LODIndex, int Usage);
+    void ShowAllMaterialSections(int LODIndex);
+    void ShowMaterialSection(int MaterialID, int SectionIndex, bool bShow, int LODIndex);
+    void TransformFromBoneSpace(FName BoneName, FVector InPosition, FRotator InRotation, FVector& OutPosition, FRotator& OutRotation);
+    void UnHideBoneByName(FName BoneName);
+    void UnloadSkinWeightProfile(FName InProfileName);
+    UE_PURE bool BoneIsChildOf(FName BoneName, FName ParentBoneName) const;
+    FName FindClosestBone_K2(FVector TestLocation, FVector& BoneLocation, float IgnoreScale, bool bRequirePhysicsAsset) const;
+    UE_PURE int GetBoneIndex(FName BoneName) const;
+    UE_PURE FName GetBoneName(int BoneIndex) const;
+    UE_PURE FName GetCurrentSkinWeightProfileName() const;
+    UE_PURE FTransform GetDeltaTransformFromRefPose(FName BoneName, FName BaseName) const;
+    UE_PURE int GetForcedLOD() const;
+    UE_PURE int GetNumBones() const;
+    UE_PURE int GetNumLODs() const;
+    UE_PURE FName GetParentBone(FName BoneName) const;
+    UE_PURE FName GetSocketBoneName(FName InSocketName) const;
+    bool GetTwistAndSwingAngleOfDeltaRotationFromRefPose(FName BoneName, float& OutTwistAngle, float& OutSwingAngle) const;
+    UE_PURE int GetVertexOffsetUsage(int LODIndex) const;
+    UE_PURE bool IsUsingSkinWeightProfile() const;
+    void TransformToBoneSpace(FName BoneName, FVector InPosition, FRotator InRotation, FVector& OutPosition, FRotator& OutRotation) const;
+};
+
+class UPhysicsFieldComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsFieldComponent");
+};
+
+class UFXSystemAsset : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "FXSystemAsset");
+    uint32 MaxPoolSize;
+    uint32 PoolPrimeSize;
+};
+
 class UInterpTrackVectorBase : public UInterpTrack
 {
 public:
@@ -15369,135 +15514,27 @@ public:
     float CurveTension;
 };
 
-class UInterpTrackColorProp : public UInterpTrackVectorBase
+class UParticleModuleLocationPrimitiveBase : public UParticleModuleLocationBase
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackColorProp");
-    FName PropertyName;
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationPrimitiveBase");
+    bool Positive_X;
+    bool Positive_Y;
+    bool Positive_Z;
+    bool Negative_X;
+    bool Negative_Y;
+    bool Negative_Z;
+    bool SurfaceOnly;
+    bool Velocity;
+    FRawDistributionFloat VelocityScale;
+    FRawDistributionVector StartLocation;
 };
 
-class ULODSyncComponent : public UActorComponent
+class UParticleModuleLocationPrimitiveSphere : public UParticleModuleLocationPrimitiveBase
 {
 public:
-    UE_CLASS("/Script/Engine", "LODSyncComponent");
-    int NumLODs;
-    int ForcedLOD;
-    TArray<FComponentSync> ComponentsToSync;
-    TMap<FName, FLODMappingData> CustomLODMapping;
-    int CurrentLOD;
-    int CurrentNumLODs;
-    TArray<class UPrimitiveComponent*> DriveComponents;
-    TArray<class UPrimitiveComponent*> SubComponents;
-    UE_PURE FString GetLODSyncDebugText() const;
-};
-
-class ULocalLightComponent : public ULightComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "LocalLightComponent");
-    UE_READONLY TEnum<ELightUnits> IntensityUnits;
-    float Radius;
-    UE_READONLY float AttenuationRadius;
-    FLightmassPointLightSettings LightmassSettings;
-    UE_PURE static float GetUnitsConversionFactor(TEnum<ELightUnits> SrcUnits, TEnum<ELightUnits> TargetUnits, float CosHalfConeAngle);
-    void SetAttenuationRadius(float NewRadius);
-    void SetIntensityUnits(TEnum<ELightUnits> NewIntensityUnits);
-};
-
-class UInterpTrackColorScale : public UInterpTrackVectorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackColorScale");
-};
-
-class UMaterialExpressionCameraVectorWS : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCameraVectorWS");
-};
-
-class UReporterBase : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ReporterBase");
-};
-
-class UReflectionCaptureComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ReflectionCaptureComponent");
-    class UBillboardComponent* CaptureOffsetComponent;
-    UE_READONLY TEnum<EReflectionSourceType> ReflectionSourceType;
-    UE_READONLY TEnum<EMobileReflectionCompression> MobileReflectionCompression;
-    UE_READONLY class UTextureCube* Cubemap;
-    UE_READONLY float SourceCubemapAngle;
-    UE_READONLY float Brightness;
-    UE_READONLY bool bModifyMaxValueRGBM;
-    UE_READONLY float MaxValueRGBM;
-    FVector CaptureOffset;
-    FGuid MapBuildDataId;
-    class UTextureCube* CachedEncodedHDRCubemap;
-};
-
-class USphereReflectionCaptureComponent : public UReflectionCaptureComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SphereReflectionCaptureComponent");
-    float InfluenceRadius;
-    float CaptureDistanceScale;
-    class UDrawSphereComponent* PreviewInfluenceRadius;
-};
-
-class UMaterialExpressionSkyAtmosphereLightDirection : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSkyAtmosphereLightDirection");
-    int LightIndex;
-};
-
-class UDataDrivenCVarEngineSubsystem : public UEngineSubsystem
-{
-public:
-    UE_CLASS("/Script/Engine", "DataDrivenCVarEngineSubsystem");
-    TMulticastInlineDelegate<void(FString CVarName)> OnDataDrivenCVarDelegate;
-    static UDataDrivenCVarEngineSubsystem* Get();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnDataDrivenCVarDelegate__UeDispatcher = "Assignable";
-    };
-};
-
-class USoundNode : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNode");
-    TArray<class USoundNode*> ChildNodes;
-};
-
-class USoundNodeBranch : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeBranch");
-    FName BoolParameterName;
-};
-
-class UPlayerInput : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PlayerInput");
-    TArray<FKeyBind> DebugExecBindings;
-    TArray<FName> InvertedAxis;
-    void ClearSmoothing();
-    void InvertAxis(FName AxisName);
-    void InvertAxisKey(FKey AxisKey);
-    void SetBind(FName BindName, FString Command);
-    void SetMouseSensitivity(float Sensitivity);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x0000000c /Script/Engine.PlayerController Input";
-    };
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationPrimitiveSphere");
+    FRawDistributionFloat StartRadius;
 };
 
 class UMovementComponent : public UActorComponent
@@ -15542,96 +15579,230 @@ public:
     UE_PURE float K2_GetModifiedMaxSpeed() const;
 };
 
-class UBrushBuilder : public UObject
+class UProjectileMovementComponent : public UMovementComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "BrushBuilder");
-    FString BitmapFilename;
-    FString ToolTip;
-    bool NotifyBadParams;
-    TArray<FVector> Vertices;
-    TArray<FBuilderPoly> Polys;
-    FName Layer;
-    bool MergeCoplanars;
-};
-
-class ABrush : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "Brush");
-    TEnum<EBrushType> BrushType;
-    FColor BrushColor;
-    int PolyFlags;
-    bool bColored;
-    bool bSolidWhenSelected;
-    bool bPlaceableFromClassBrowser;
-    bool bNotForClientOrServer;
-    class UModel* Brush;
-    UE_READONLY class UBrushComponent* BrushComponent;
-    bool bInManipulation;
-    TArray<FGeomSelection> SavedSelections;
+    UE_CLASS("/Script/Engine", "ProjectileMovementComponent");
+    float InitialSpeed;
+    float MaxSpeed;
+    bool bRotationFollowsVelocity;
+    bool bRotationRemainsVertical;
+    bool bShouldBounce;
+    bool bInitialVelocityInLocalSpace;
+    bool bForceSubStepping;
+    bool bSimulationEnabled;
+    bool bSweepCollision;
+    bool bIsHomingProjectile;
+    bool bBounceAngleAffectsFriction;
+    UE_READONLY bool bIsSliding;
+    bool bInterpMovement;
+    bool bInterpRotation;
+    UE_READONLY float PreviousHitTime;
+    UE_READONLY FVector PreviousHitNormal;
+    float ProjectileGravityScale;
+    float Buoyancy;
+    float Bounciness;
+    float Friction;
+    float BounceVelocityStopSimulatingThreshold;
+    float MinFrictionFraction;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, FVector ImpactVelocity)> OnProjectileBounce;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult)> OnProjectileStop;
+    float HomingAccelerationMagnitude;
+    TWeakObjectPtr<class USceneComponent> HomingTargetComponent;
+    float MaxSimulationTimeStep;
+    int MaxSimulationIterations;
+    int BounceAdditionalIterations;
+    float InterpLocationTime;
+    float InterpRotationTime;
+    float InterpLocationMaxLagDistance;
+    float InterpLocationSnapToTargetDistance;
+    void MoveInterpolationTarget(const FVector& NewLocation, const FRotator& NewRotation);
+    void ResetInterpolation();
+    void SetInterpolatedComponent(class USceneComponent* Component);
+    void SetVelocityInLocalSpace(FVector NewVelocity);
+    void StopSimulating(const FHitResult& HitResult);
+    UE_PURE bool IsInterpolationComplete() const;
+    UE_PURE bool IsVelocityUnderSimulationThreshold() const;
+    UE_PURE FVector LimitVelocity(FVector NewVelocity) const;
 private:
     struct UeMarkers
     {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* OnProjectileBounce__UeDispatcher = "Assignable";
+        static constexpr const char* OnProjectileStop__UeDispatcher = "Assignable";
     };
 };
 
-class AVolume : public ABrush
+class UMaterialExpressionCameraPositionWS : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "Volume");
+    UE_CLASS("/Script/Engine", "MaterialExpressionCameraPositionWS");
+};
+
+class UInstancedStaticMeshComponent : public UStaticMeshComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "InstancedStaticMeshComponent");
+    TArray<FInstancedStaticMeshInstanceData> PerInstanceSMData;
+    int NumCustomDataFloats;
+    TArray<float> PerInstanceSMCustomData;
+    int InstancingRandomSeed;
+    UE_READONLY int InstanceStartCullDistance;
+    UE_READONLY int InstanceEndCullDistance;
+    TArray<int> InstanceReorderTable;
+    int NumPendingLightmaps;
+    TArray<FInstancedStaticMeshMappingInfo> CachedMappings;
+    int AddInstance(const FTransform& InstanceTransform);
+    TArray<int> AddInstances(const TArray<FTransform>& InstanceTransforms, bool bShouldReturnIndices);
+    int AddInstanceWorldSpace(const FTransform& WorldTransform);
+    bool BatchUpdateInstancesTransform(int StartInstanceIndex, int NumInstances, const FTransform& NewInstancesTransform, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
+    bool BatchUpdateInstancesTransforms(int StartInstanceIndex, const TArray<FTransform>& NewInstancesTransforms, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
+    void ClearInstances();
+    bool RemoveInstance(int InstanceIndex);
+    void SetCullDistances(int StartCullDistance, int EndCullDistance);
+    bool SetCustomDataValue(int InstanceIndex, int CustomDataIndex, float CustomDataValue, bool bMarkRenderStateDirty);
+    bool UpdateInstanceTransform(int InstanceIndex, const FTransform& NewInstanceTransform, bool bWorldSpace, bool bMarkRenderStateDirty, bool bTeleport);
+    UE_PURE int GetInstanceCount() const;
+    UE_PURE TArray<int> GetInstancesOverlappingBox(const FBox& Box, bool bBoxInWorldSpace) const;
+    UE_PURE TArray<int> GetInstancesOverlappingSphere(const FVector& Center, float Radius, bool bSphereInWorldSpace) const;
+    bool GetInstanceTransform(int InstanceIndex, FTransform& OutInstanceTransform, bool bWorldSpace) const;
 private:
     struct UeMarkers
     {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* UeClassTail = "0x00a00004 /Script/CoreUObject.Object Engine";
     };
 };
 
-class ALightmassCharacterIndirectDetailVolume : public AVolume
+class UHierarchicalInstancedStaticMeshComponent : public UInstancedStaticMeshComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "LightmassCharacterIndirectDetailVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
+    UE_CLASS("/Script/Engine", "HierarchicalInstancedStaticMeshComponent");
+    TArray<int> SortedInstances;
+    int NumBuiltInstances;
+    FBox BuiltInstanceBounds;
+    FBox UnbuiltInstanceBounds;
+    TArray<FBox> UnbuiltInstanceBoundsList;
+    bool bEnableDensityScaling;
+    int OcclusionLayerNumNodes;
+    FBoxSphereBounds CacheMeshExtendedBounds;
+    bool bDisableCollision;
+    int InstanceCountToRender;
+    bool RemoveInstances(const TArray<int>& InstancesToRemove);
 };
 
-class UStereoLayerShape : public UObject
+class UNavMovementComponent : public UMovementComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "StereoLayerShape");
+    UE_CLASS("/Script/Engine", "NavMovementComponent");
+    FNavAgentProperties NavAgentProps;
+    float FixedPathBrakingDistance;
+    bool bUpdateNavAgentWithOwnersCollision;
+    bool bUseAccelerationForPaths;
+    bool bUseFixedBrakingDistanceForPaths;
+    FMovementProperties MovementState;
+    class UObject* PathFollowingComp;
+    void StopActiveMovement();
+    void StopMovementKeepPathing();
+    UE_PURE bool IsCrouching() const;
+    UE_PURE bool IsFalling() const;
+    UE_PURE bool IsFlying() const;
+    UE_PURE bool IsMovingOnGround() const;
+    UE_PURE bool IsSwimming() const;
 };
 
-class UEdGraph : public UObject
+class UPawnMovementComponent : public UNavMovementComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "EdGraph");
-    TSubclassOf<class UEdGraphSchema> Schema;
-    TArray<class UEdGraphNode*> Nodes;
-    bool bEditable;
-    bool bAllowDeletion;
-    bool bAllowRenaming;
+    UE_CLASS("/Script/Engine", "PawnMovementComponent");
+    class APawn* PawnOwner;
+    void AddInputVector(FVector WorldVector, bool bForce);
+    FVector ConsumeInputVector();
+    UE_PURE FVector GetLastInputVector() const;
+    UE_PURE class APawn* GetPawnOwner() const;
+    UE_PURE FVector GetPendingInputVector() const;
+    UE_PURE bool IsMoveInputIgnored() const;
+    UE_PURE FVector K2_GetInputVector() const;
 };
 
-class UPrimaryDataAsset : public UDataAsset
+class UFloatingPawnMovement : public UPawnMovementComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "PrimaryDataAsset");
+    UE_CLASS("/Script/Engine", "FloatingPawnMovement");
+    float MaxSpeed;
+    float Acceleration;
+    float Deceleration;
+    float TurningBoost;
+    bool bPositionCorrected;
 };
 
-class UAnimationAsset : public UObject
+class UMaterialExpressionTextureCoordinate : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "AnimationAsset");
-    class USkeleton* Skeleton;
-    TArray<class UAnimMetaData*> MetaData;
-    TArray<class UAssetUserData*> AssetUserData;
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureCoordinate");
+    int CoordinateIndex;
+    float UTiling;
+    float VTiling;
+    bool UnMirrorU;
+    bool UnMirrorV;
+};
+
+class UCameraShakePattern : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraShakePattern");
+};
+
+class UInterpTrackFloatParticleParam : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFloatParticleParam");
+    FName ParamName;
+};
+
+class UVectorField : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "VectorField");
+    FBox Bounds;
+    float Intensity;
+};
+
+class UVectorFieldAnimated : public UVectorField
+{
+public:
+    UE_CLASS("/Script/Engine", "VectorFieldAnimated");
+    class UTexture2D* Texture;
+    TEnum<EVectorFieldConstructionOp> ConstructionOp;
+    int VolumeSizeX;
+    int VolumeSizeY;
+    int VolumeSizeZ;
+    int SubImagesX;
+    int SubImagesY;
+    int FrameCount;
+    float FramesPerSecond;
+    bool bLoop;
+    class UVectorFieldStatic* NoiseField;
+    float NoiseScale;
+    float NoiseMax;
+};
+
+class IInterface_PreviewMeshProvider
+{
+public:
+    UE_CLASS("/Script/Engine", "Interface_PreviewMeshProvider");
+};
+
+class UParticleModuleLifetimeBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLifetimeBase");
+};
+
+class UParticleModuleVectorFieldRotation : public UParticleModuleVectorFieldBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldRotation");
+    FVector MinInitialRotation;
+    FVector MaxInitialRotation;
 };
 
 class UBlendSpaceBase : public UAnimationAsset
@@ -15657,48 +15828,171 @@ public:
     TEnum<EBlendSpaceAxis> AxisToScaleAnimation;
 };
 
-class ALevelBounds : public AActor
+class UMaterialExpressionClamp : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "LevelBounds");
-    class UBoxComponent* BoxComponent;
-    bool bAutoUpdateBounds;
+    UE_CLASS("/Script/Engine", "MaterialExpressionClamp");
+    FExpressionInput Input;
+    FExpressionInput Min;
+    FExpressionInput Max;
+    TEnum<EClampMode> ClampMode;
+    float MinDefault;
+    float MaxDefault;
+};
+
+class UExponentialHeightFogComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "ExponentialHeightFogComponent");
+    UE_READONLY float FogDensity;
+    UE_READONLY float FogHeightFalloff;
+    UE_READONLY FExponentialHeightFogData SecondFogData;
+    UE_READONLY FLinearColor FogInscatteringColor;
+    UE_READONLY class UTextureCube* InscatteringColorCubemap;
+    UE_READONLY float InscatteringColorCubemapAngle;
+    UE_READONLY FLinearColor InscatteringTextureTint;
+    UE_READONLY float FullyDirectionalInscatteringColorDistance;
+    UE_READONLY float NonDirectionalInscatteringColorDistance;
+    UE_READONLY float DirectionalInscatteringExponent;
+    UE_READONLY float DirectionalInscatteringStartDistance;
+    UE_READONLY FLinearColor DirectionalInscatteringColor;
+    UE_READONLY float FogMaxOpacity;
+    UE_READONLY float StartDistance;
+    UE_READONLY float FogCutoffDistance;
+    UE_READONLY bool bEnableVolumetricFog;
+    UE_READONLY float VolumetricFogScatteringDistribution;
+    UE_READONLY FColor VolumetricFogAlbedo;
+    UE_READONLY FLinearColor VolumetricFogEmissive;
+    UE_READONLY float VolumetricFogExtinctionScale;
+    UE_READONLY float VolumetricFogDistance;
+    UE_READONLY float VolumetricFogStaticLightingScatteringIntensity;
+    UE_READONLY bool bOverrideLightColorsWithFogInscatteringColors;
+    void SetDirectionalInscatteringColor(FLinearColor Value);
+    void SetDirectionalInscatteringExponent(float Value);
+    void SetDirectionalInscatteringStartDistance(float Value);
+    void SetFogCutoffDistance(float Value);
+    void SetFogDensity(float Value);
+    void SetFogHeightFalloff(float Value);
+    void SetFogInscatteringColor(FLinearColor Value);
+    void SetFogMaxOpacity(float Value);
+    void SetFullyDirectionalInscatteringColorDistance(float Value);
+    void SetInscatteringColorCubemap(class UTextureCube* Value);
+    void SetInscatteringColorCubemapAngle(float Value);
+    void SetInscatteringTextureTint(FLinearColor Value);
+    void SetNonDirectionalInscatteringColorDistance(float Value);
+    void SetStartDistance(float Value);
+    void SetVolumetricFog(bool bNewValue);
+    void SetVolumetricFogAlbedo(FColor NewValue);
+    void SetVolumetricFogDistance(float NewValue);
+    void SetVolumetricFogEmissive(FLinearColor NewValue);
+    void SetVolumetricFogExtinctionScale(float NewValue);
+    void SetVolumetricFogScatteringDistribution(float NewValue);
+};
+
+class AVectorFieldVolume : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "VectorFieldVolume");
+    UE_READONLY class UVectorFieldComponent* VectorFieldComponent;
 private:
     struct UeMarkers
     {
-        static constexpr const char* BoxComponent__UeSubobject = "BoxComponent0 /Script/Engine.BoxComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BoxComponent0 /Script/Engine.BoxComponent";
+        static constexpr const char* RootComponent__UeSubobject = "VectorFieldComponent0 /Script/Engine.VectorFieldComponent";
+        static constexpr const char* VectorFieldComponent__UeSubobject = "VectorFieldComponent0 /Script/Engine.VectorFieldComponent";
     };
 };
 
-class UParticleModuleTypeDataBase : public UParticleModule
+class UMaterialExpressionTextureSampleParameter2D : public UMaterialExpressionTextureSampleParameter
 {
 public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataBase");
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameter2D");
 };
 
-class UParticleModuleTypeDataBeam2 : public UParticleModuleTypeDataBase
+class UMaterialExpressionTextureSampleParameterSubUV : public UMaterialExpressionTextureSampleParameter2D
 {
 public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataBeam2");
-    TEnum<EBeam2Method> BeamMethod;
-    int TextureTile;
-    float TextureTileDistance;
-    int Sheets;
-    int MaxBeamCount;
-    float Speed;
-    int InterpolationPoints;
-    bool bAlwaysOn;
-    int UpVectorStepSize;
-    FName BranchParentName;
-    FRawDistributionFloat Distance;
-    TEnum<EBeamTaperMethod> TaperMethod;
-    FRawDistributionFloat TaperFactor;
-    FRawDistributionFloat TaperScale;
-    bool RenderGeometry;
-    bool RenderDirectLine;
-    bool RenderLines;
-    bool RenderTessellation;
+    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameterSubUV");
+    bool bBlend;
+};
+
+class UStereoLayerShape : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "StereoLayerShape");
+};
+
+class UAssetExportTask : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AssetExportTask");
+    class UObject* Object;
+    class UExporter* Exporter;
+    FString Filename;
+    bool bSelected;
+    bool bReplaceIdentical;
+    bool bPrompt;
+    bool bAutomated;
+    bool bUseFileArchive;
+    bool bWriteEmptyFiles;
+    TArray<class UObject*> IgnoreObjectList;
+    class UObject* options;
+    TArray<FString> Errors;
+};
+
+class UPrimaryDataAsset : public UDataAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "PrimaryDataAsset");
+};
+
+class UEdGraphNode : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EdGraphNode");
+    TArray<class UEdGraphPin_Deprecated*> DeprecatedPins;
+    int NodePosX;
+    int NodePosY;
+    int NodeWidth;
+    int NodeHeight;
+    TEnum<ENodeAdvancedPins> AdvancedPinDisplay;
+    TEnum<ENodeEnabledState> EnabledState;
+    bool bDisplayAsDisabled;
+    bool bUserSetEnabledState;
+    bool bIsNodeEnabled;
+    bool bHasCompilerMessage;
+    FString NodeComment;
+    int ErrorType;
+    FString ErrorMsg;
+    FGuid NodeGuid;
+};
+
+class UEdGraphNode_Documentation : public UEdGraphNode
+{
+public:
+    UE_CLASS("/Script/Engine", "EdGraphNode_Documentation");
+    FString Link;
+    FString Excerpt;
+};
+
+class UVOIPTalker : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "VOIPTalker");
+    FVoiceSettings Settings;
+    static class UVOIPTalker* CreateTalkerForPlayer(class APlayerState* OwningState);
+    void BPOnTalkingBegin(class UAudioComponent* AudioComponent);
+    void BPOnTalkingEnd();
+    float GetVoiceLevel();
+    void RegisterWithPlayerState(class APlayerState* OwningState);
+};
+
+class UMeshVertexPainterKismetLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "MeshVertexPainterKismetLibrary");
+    static void PaintVerticesLerpAlongAxis(class UStaticMeshComponent* StaticMeshComponent, const FLinearColor& StartColor, const FLinearColor& EndColor, TEnum<EVertexPaintAxis> Axis, bool bConvertToSRGB);
+    static void PaintVerticesSingleColor(class UStaticMeshComponent* StaticMeshComponent, const FLinearColor& FillColor, bool bConvertToSRGB);
+    static void RemovePaintedVertices(class UStaticMeshComponent* StaticMeshComponent);
 };
 
 class UStereoLayerShapeQuad : public UStereoLayerShape
@@ -15707,53 +16001,115 @@ public:
     UE_CLASS("/Script/Engine", "StereoLayerShapeQuad");
 };
 
-class UMaterialExpressionCurveAtlasRowParameter : public UMaterialExpressionScalarParameter
+class UEngineHandlerComponentFactory : public UHandlerComponentFactory
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCurveAtlasRowParameter");
-    class UCurveLinearColor* Curve;
-    class UCurveLinearColorAtlas* Atlas;
-    FExpressionInput InputTime;
+    UE_CLASS("/Script/Engine", "EngineHandlerComponentFactory");
 };
 
-class UInterpTrackInstProperty : public UInterpTrackInst
+class USoundSubmixBase : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstProperty");
-    class UObject* PropertyOuterObjectInst;
+    UE_CLASS("/Script/Engine", "SoundSubmixBase");
+    UE_READONLY TArray<class USoundSubmixBase*> ChildSubmixes;
 };
 
-class UInterpTrackInstColorProp : public UInterpTrackInstProperty
+class USoundSubmixWithParentBase : public USoundSubmixBase
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstColorProp");
-    FColor ResetColor;
+    UE_CLASS("/Script/Engine", "SoundSubmixWithParentBase");
+    UE_READONLY class USoundSubmixBase* ParentSubmix;
 };
 
-class UAsyncActionLoadPrimaryAssetBase : public UBlueprintAsyncActionBase
+class USoundfieldSubmix : public USoundSubmixWithParentBase
 {
 public:
-    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetBase");
+    UE_CLASS("/Script/Engine", "SoundfieldSubmix");
+    FName SoundfieldEncodingFormat;
+    class USoundfieldEncodingSettingsBase* EncodingSettings;
+    TArray<class USoundfieldEffectBase*> SoundfieldEffectChain;
+    TSubclassOf<class USoundfieldEncodingSettingsBase> EncodingSettingsClass;
 };
 
-class UAsyncActionLoadPrimaryAssetClass : public UAsyncActionLoadPrimaryAssetBase
+class UBlueprintExtension : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetClass");
-    TMulticastInlineDelegate<void(TSubclassOf<class UObject> Loaded)> Completed;
-    static class UAsyncActionLoadPrimaryAssetClass* AsyncLoadPrimaryAssetClass(class UObject* WorldContextObject, FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
-    static class UAsyncActionLoadPrimaryAssetClass* AsyncLoadPrimaryAssetClass(FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
+    UE_CLASS("/Script/Engine", "BlueprintExtension");
 };
 
-class UMaterialExpressionAtmosphericLightColor : public UMaterialExpression
+class UInterpTrackColorProp : public UInterpTrackVectorBase
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericLightColor");
+    UE_CLASS("/Script/Engine", "InterpTrackColorProp");
+    FName PropertyName;
+};
+
+class UChannel : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Channel");
+    class UNetConnection* Connection;
+};
+
+class UVoiceChannel : public UChannel
+{
+public:
+    UE_CLASS("/Script/Engine", "VoiceChannel");
+};
+
+class UDataTableFunctionLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "DataTableFunctionLibrary");
+    static bool DoesDataTableRowExist(class UDataTable* Table, FName RowName);
+    static void EvaluateCurveTableRow(class UCurveTable* CurveTable, FName RowName, float InXY, EEvaluateCurveTableResult& OutResult, float& OutXY, FString ContextString);
+    static TArray<FString> GetDataTableColumnAsString(class UDataTable* DataTable, FName PropertyName);
+    static bool GetDataTableRowFromName(class UDataTable* Table, FName RowName, FTableRowBase& OutRow);
+    static void GetDataTableRowNames(class UDataTable* Table, TArray<FName>& OutRowNames);
+};
+
+class UInputSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InputSettings");
+    TArray<FInputAxisConfigEntry> AxisConfig;
+    bool bAltEnterTogglesFullscreen;
+    bool bF11TogglesFullscreen;
+    bool bUseMouseForTouch;
+    bool bEnableMouseSmoothing;
+    bool bEnableFOVScaling;
+    bool bCaptureMouseOnLaunch;
+    bool bDefaultViewportMouseLock;
+    bool bAlwaysShowTouchInterface;
+    bool bShowConsoleOnFourFingerTap;
+    bool bEnableGestureRecognizer;
+    bool bUseAutocorrect;
+    TArray<FString> ExcludedAutocorrectOS;
+    TArray<FString> ExcludedAutocorrectCultures;
+    TArray<FString> ExcludedAutocorrectDeviceModels;
+    TEnum<EMouseCaptureMode> DefaultViewportMouseCaptureMode;
+    TEnum<EMouseLockMode> DefaultViewportMouseLockMode;
+    float FOVScale;
+    float DoubleClickTime;
+    TArray<FInputActionKeyMapping> ActionMappings;
+    TArray<FInputAxisKeyMapping> AxisMappings;
+    TArray<FInputActionSpeechMapping> SpeechMappings;
+    TSoftClassPtr<class UClass> DefaultPlayerInputClass;
+    TSoftClassPtr<class UClass> DefaultInputComponentClass;
+    FSoftObjectPath DefaultTouchInterface;
+    FKey ConsoleKey;
+    TArray<FKey> ConsoleKeys;
+    UE_PURE static class UInputSettings* GetInputSettings();
+    void AddActionMapping(const FInputActionKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
+    void AddAxisMapping(const FInputAxisKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
+    void ForceRebuildKeymaps();
+    void RemoveActionMapping(const FInputActionKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
+    void RemoveAxisMapping(const FInputAxisKeyMapping& KeyMapping, bool bForceRebuildKeymaps);
+    void SaveKeyMappings();
+    void GetActionMappingByName(FName InActionName, TArray<FInputActionKeyMapping>& OutMappings) const;
+    void GetActionNames(TArray<FName>& ActionNames) const;
+    void GetAxisMappingByName(FName InAxisName, TArray<FInputAxisKeyMapping>& OutMappings) const;
+    void GetAxisNames(TArray<FName>& AxisNames) const;
 };
 
 class USkeletalMeshComponent : public USkinnedMeshComponent
@@ -15918,35 +16274,6 @@ private:
     };
 };
 
-class ANavigationObjectBase : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "NavigationObjectBase");
-    class UCapsuleComponent* CapsuleComponent;
-    class UBillboardComponent* GoodSprite;
-    class UBillboardComponent* BadSprite;
-    bool bIsPIEPlayerStart;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
-    };
-};
-
-class UHLODEngineSubsystem : public UEngineSubsystem
-{
-public:
-    UE_CLASS("/Script/Engine", "HLODEngineSubsystem");
-    static UHLODEngineSubsystem* Get();
-};
-
-class UMaterialExpressionAtmosphericLightVector : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericLightVector");
-};
-
 class UAnimNotifyState_TimedParticleEffect : public UAnimNotifyState
 {
 public:
@@ -15958,87 +16285,63 @@ public:
     UE_READONLY bool bDestroyAtEnd;
 };
 
-class UInterpTrackToggle : public UInterpTrack
+class UBookmarkBase : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackToggle");
-    TArray<FToggleTrackKey> ToggleTrack;
-    bool bActivateSystemEachUpdate;
-    bool bActivateWithJustAttachedFlag;
-    bool bFireEventsWhenForwards;
-    bool bFireEventsWhenBackwards;
-    bool bFireEventsWhenJumpingForwards;
+    UE_CLASS("/Script/Engine", "BookmarkBase");
 };
 
-class ALight : public AActor
+class UBookMark2D : public UBookmarkBase
 {
 public:
-    UE_CLASS("/Script/Engine", "Light");
-    UE_READONLY class ULightComponent* LightComponent;
-    bool bEnabled;
-    void OnRep_bEnabled();
-    void SetAffectTranslucentLighting(bool bNewValue);
-    void SetBrightness(float NewBrightness);
-    void SetCastShadows(bool bNewValue);
-    void SetEnabled(bool bSetEnabled);
-    void SetLightColor(FLinearColor NewLightColor);
-    void SetLightFunctionFadeDistance(float NewLightFunctionFadeDistance);
-    void SetLightFunctionMaterial(class UMaterialInterface* NewLightFunctionMaterial);
-    void SetLightFunctionScale(FVector NewLightFunctionScale);
-    void ToggleEnabled();
-    UE_PURE float GetBrightness() const;
-    UE_PURE FLinearColor GetLightColor() const;
-    UE_PURE bool IsEnabled() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
-    };
+    UE_CLASS("/Script/Engine", "BookMark2D");
+    float Zoom2D;
+    FIntPoint Location;
 };
 
-class ADirectionalLight : public ALight
+class UInputTouchDelegateBinding : public UInputDelegateBinding
 {
 public:
-    UE_CLASS("/Script/Engine", "DirectionalLight");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.DirectionalLightComponent";
-        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.DirectionalLightComponent";
-    };
+    UE_CLASS("/Script/Engine", "InputTouchDelegateBinding");
+    TArray<FBlueprintInputTouchDelegateBinding> InputTouchDelegateBindings;
 };
 
-class UMaterialExpressionAtmosphericFogColor : public UMaterialExpression
+class USoundNodeDoppler : public USoundNode
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericFogColor");
-    FExpressionInput WorldPosition;
+    UE_CLASS("/Script/Engine", "SoundNodeDoppler");
+    float DopplerIntensity;
+    bool bUseSmoothing;
+    float SmoothingInterpSpeed;
 };
 
-class UInputDelegateBinding : public UDynamicBlueprintBinding
+class UInputKeyDelegateBinding : public UInputDelegateBinding
 {
 public:
-    UE_CLASS("/Script/Engine", "InputDelegateBinding");
+    UE_CLASS("/Script/Engine", "InputKeyDelegateBinding");
+    TArray<FBlueprintInputKeyDelegateBinding> InputKeyDelegateBindings;
 };
 
-class UInputAxisKeyDelegateBinding : public UInputDelegateBinding
+class UButtonStyleAsset : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "InputAxisKeyDelegateBinding");
-    TArray<FBlueprintInputAxisKeyDelegateBinding> InputAxisKeyDelegateBindings;
+    UE_CLASS("/Script/Engine", "ButtonStyleAsset");
+    FButtonStyle ButtonStyle;
 };
 
-class UActorComponentInstanceDataTransientOuter : public UObject
+class UMaterialExpressionConstant : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "ActorComponentInstanceDataTransientOuter");
+    UE_CLASS("/Script/Engine", "MaterialExpressionConstant");
+    float R;
 };
 
-class UMaterialExpressionFloor : public UMaterialExpression
+class UMaterialExpressionDistance : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionFloor");
-    FExpressionInput Input;
+    UE_CLASS("/Script/Engine", "MaterialExpressionDistance");
+    FExpressionInput A;
+    FExpressionInput B;
 };
 
 class UPoseableMeshComponent : public USkinnedMeshComponent
@@ -16057,24 +16360,17 @@ public:
     void SetBoneTransformByName(FName BoneName, const FTransform& InTransform, TEnum<EBoneSpaces> BoneSpace);
 };
 
-class UMaterialExpressionPreSkinnedLocalBounds : public UMaterialExpression
+class UInterpTrackInstFloatProp : public UInterpTrackInstProperty
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPreSkinnedLocalBounds");
+    UE_CLASS("/Script/Engine", "InterpTrackInstFloatProp");
+    float ResetFloat;
 };
 
-class ASceneCapture : public AActor
+class ILODSyncInterface
 {
 public:
-    UE_CLASS("/Script/Engine", "SceneCapture");
-    class UStaticMeshComponent* MeshComp;
-    UE_READONLY class USceneComponent* SceneComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
-        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
-    };
+    UE_CLASS("/Script/Engine", "LODSyncInterface");
 };
 
 class ASceneCapture2D : public ASceneCapture
@@ -16091,220 +16387,72 @@ private:
     };
 };
 
-class UDistributionFloat : public UDistribution
+class USoundNodeDistanceCrossFade : public USoundNode
 {
 public:
-    UE_CLASS("/Script/Engine", "DistributionFloat");
-    bool bCanBeBaked;
-    bool bBakedDataSuccesfully;
+    UE_CLASS("/Script/Engine", "SoundNodeDistanceCrossFade");
+    TArray<FDistanceDatum> CrossFadeInput;
 };
 
-class UDistributionFloatUniformCurve : public UDistributionFloat
+class UDebugDrawService : public UBlueprintFunctionLibrary
 {
 public:
-    UE_CLASS("/Script/Engine", "DistributionFloatUniformCurve");
-    FInterpCurveVector2D ConstantCurve;
+    UE_CLASS("/Script/Engine", "DebugDrawService");
 };
 
-class UInterpTrackBoolProp : public UInterpTrack
+class UMaterialExpressionGIReplace : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackBoolProp");
-    TArray<FBoolTrackKey> BoolTrack;
-    FName PropertyName;
+    UE_CLASS("/Script/Engine", "MaterialExpressionGIReplace");
+    FExpressionInput Default;
+    FExpressionInput StaticIndirect;
+    FExpressionInput DynamicIndirect;
 };
 
-class UMaterialExpressionStaticBool : public UMaterialExpression
+class UParticleModuleRotationBase : public UParticleModule
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionStaticBool");
-    bool Value;
+    UE_CLASS("/Script/Engine", "ParticleModuleRotationBase");
 };
 
-class UBookmarkBase : public UObject
+class UParticleModuleRotation : public UParticleModuleRotationBase
 {
 public:
-    UE_CLASS("/Script/Engine", "BookmarkBase");
+    UE_CLASS("/Script/Engine", "ParticleModuleRotation");
+    FRawDistributionFloat StartRotation;
 };
 
-class UBookMark2D : public UBookmarkBase
+class UParticleModuleRotation_Seeded : public UParticleModuleRotation
 {
 public:
-    UE_CLASS("/Script/Engine", "BookMark2D");
-    float Zoom2D;
-    FIntPoint Location;
+    UE_CLASS("/Script/Engine", "ParticleModuleRotation_Seeded");
+    FParticleRandomSeedInfo RandomSeedInfo;
 };
 
-class UNavMovementComponent : public UMovementComponent
+class UMaterialExpressionCloudSampleAttribute : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "NavMovementComponent");
-    FNavAgentProperties NavAgentProps;
-    float FixedPathBrakingDistance;
-    bool bUpdateNavAgentWithOwnersCollision;
-    bool bUseAccelerationForPaths;
-    bool bUseFixedBrakingDistanceForPaths;
-    FMovementProperties MovementState;
-    class UObject* PathFollowingComp;
-    void StopActiveMovement();
-    void StopMovementKeepPathing();
-    UE_PURE bool IsCrouching() const;
-    UE_PURE bool IsFalling() const;
-    UE_PURE bool IsFlying() const;
-    UE_PURE bool IsMovingOnGround() const;
-    UE_PURE bool IsSwimming() const;
+    UE_CLASS("/Script/Engine", "MaterialExpressionCloudSampleAttribute");
 };
 
-class UMaterialExpressionDepthOfFieldFunction : public UMaterialExpression
+class UReverbEffect : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDepthOfFieldFunction");
-    TEnum<EDepthOfFieldFunctionValue> FunctionValue;
-    FExpressionInput Depth;
-};
-
-class USoundEffectSourcePresetChain : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundEffectSourcePresetChain");
-    TArray<FSourceEffectChainEntry> Chain;
-    bool bPlayEffectChainTails;
-};
-
-class UPawnMovementComponent : public UNavMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PawnMovementComponent");
-    class APawn* PawnOwner;
-    void AddInputVector(FVector WorldVector, bool bForce);
-    FVector ConsumeInputVector();
-    UE_PURE FVector GetLastInputVector() const;
-    UE_PURE class APawn* GetPawnOwner() const;
-    UE_PURE FVector GetPendingInputVector() const;
-    UE_PURE bool IsMoveInputIgnored() const;
-    UE_PURE FVector K2_GetInputVector() const;
-};
-
-class UAnimSingleNodeInstance : public UAnimInstance
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimSingleNodeInstance");
-    class UAnimationAsset* CurrentAsset;
-    TDelegate<void()> PostEvaluateAnimEvent;
-    float GetLength();
-    void PlayAnim(bool bIsLooping, float InPlayRate, float InStartPosition);
-    void SetAnimationAsset(class UAnimationAsset* NewAsset, bool bIsLooping, float InPlayRate);
-    void SetBlendSpaceInput(const FVector& InBlendInput);
-    void SetLooping(bool bIsLooping);
-    void SetPlaying(bool bIsPlaying);
-    void SetPlayRate(float InPlayRate);
-    void SetPosition(float InPosition, bool bFireNotifies);
-    void SetPositionWithPreviousTime(float InPosition, float InPreviousTime, bool bFireNotifies);
-    void SetPreviewCurveOverride(const FName& PoseName, float Value, bool bRemoveIfZero);
-    void SetReverse(bool bInReverse);
-    void StopAnim();
-    UE_PURE class UAnimationAsset* GetAnimationAsset() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00800000 /Script/Engine.SkeletalMeshComponent Engine";
-    };
-};
-
-class UParticleSystemComponent : public UFXSystemComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleSystemComponent");
-    UE_READONLY class UParticleSystem* Template;
-    TArray<class UMaterialInterface*> EmitterMaterials;
-    TArray<class USkeletalMeshComponent*> SkelMeshComponents;
-    bool bResetOnDetach;
-    bool bUpdateOnDedicatedServer;
-    bool bAllowRecycling;
-    UE_READONLY bool bAutoManageAttachment;
-    bool bAutoAttachWeldSimulatedBodies;
-    bool bWarmingUp;
-    bool bOverrideLODMethod;
-    bool bSkipUpdateDynamicDataDuringTick;
-    TEnum<EParticleSystemLODMethod> LODMethod;
-    TEnum<EParticleSignificanceLevel> RequiredSignificance;
-    TArray<FParticleSysParam> InstanceParameters;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, FVector Location, FVector Velocity)> OnParticleSpawn;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleCount)> OnParticleBurst;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction)> OnParticleDeath;
-    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction, FVector Normal, FName BoneName, class UPhysicalMaterial* PhysMat)> OnParticleCollide;
-    bool bOldPositionValid;
-    FVector OldPosition;
-    FVector PartSysVelocity;
-    float WarmupTime;
-    float WarmupTickRate;
-    float SecondsBeforeInactive;
-    float MaxTimeBeforeForceUpdateTransform;
-    TArray<class UParticleSystemReplay*> ReplayClips;
-    float CustomTimeDilation;
-    TWeakObjectPtr<class USceneComponent> AutoAttachParent;
-    FName AutoAttachSocketName;
-    TEnum<EAttachmentRule> AutoAttachLocationRule;
-    TEnum<EAttachmentRule> AutoAttachRotationRule;
-    TEnum<EAttachmentRule> AutoAttachScaleRule;
-    TMulticastInlineDelegate<void(class UParticleSystemComponent* PSystem)> OnSystemFinished;
-    void BeginTrails(FName InFirstSocketName, FName InSecondSocketName, TEnum<ETrailWidthMode> InWidthMode, float InWidth);
-    class UMaterialInstanceDynamic* CreateNamedDynamicMaterialInstance(FName InName, class UMaterialInterface* SourceMaterial);
-    void EndTrails();
-    void GenerateParticleEvent(FName InEventName, float InEmitterTime, FVector InLocation, FVector InDirection, FVector InVelocity);
-    void SetAutoAttachParams(class USceneComponent* Parent, FName SocketName, TEnum<EAttachLocation> LocationType);
-    void SetBeamEndPoint(int EmitterIndex, FVector NewEndPoint);
-    void SetBeamSourcePoint(int EmitterIndex, FVector NewSourcePoint, int SourceIndex);
-    void SetBeamSourceStrength(int EmitterIndex, float NewSourceStrength, int SourceIndex);
-    void SetBeamSourceTangent(int EmitterIndex, FVector NewTangentPoint, int SourceIndex);
-    void SetBeamTargetPoint(int EmitterIndex, FVector NewTargetPoint, int TargetIndex);
-    void SetBeamTargetStrength(int EmitterIndex, float NewTargetStrength, int TargetIndex);
-    void SetBeamTargetTangent(int EmitterIndex, FVector NewTangentPoint, int TargetIndex);
-    void SetMaterialParameter(FName ParameterName, class UMaterialInterface* Param);
-    void SetTemplate(class UParticleSystem* NewTemplate);
-    void SetTrailSourceData(FName InFirstSocketName, FName InSecondSocketName, TEnum<ETrailWidthMode> InWidthMode, float InWidth);
-    bool GetBeamEndPoint(int EmitterIndex, FVector& OutEndPoint) const;
-    bool GetBeamSourcePoint(int EmitterIndex, int SourceIndex, FVector& OutSourcePoint) const;
-    bool GetBeamSourceStrength(int EmitterIndex, int SourceIndex, float& OutSourceStrength) const;
-    bool GetBeamSourceTangent(int EmitterIndex, int SourceIndex, FVector& OutTangentPoint) const;
-    bool GetBeamTargetPoint(int EmitterIndex, int TargetIndex, FVector& OutTargetPoint) const;
-    bool GetBeamTargetStrength(int EmitterIndex, int TargetIndex, float& OutTargetStrength) const;
-    bool GetBeamTargetTangent(int EmitterIndex, int TargetIndex, FVector& OutTangentPoint) const;
-    UE_PURE class UMaterialInterface* GetNamedMaterial(FName InName) const;
-    UE_PURE int GetNumActiveParticles() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnParticleSpawn__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleBurst__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleDeath__UeDispatcher = "Assignable";
-        static constexpr const char* OnParticleCollide__UeDispatcher = "Assignable";
-        static constexpr const char* OnSystemFinished__UeDispatcher = "Assignable";
-    };
-};
-
-class UInterpTrackFloatBase : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFloatBase");
-    FInterpCurveFloat FloatTrack;
-    float CurveTension;
-};
-
-class UInterpTrackAnimControl : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackAnimControl");
-    FName slotName;
-    TArray<FAnimControlTrackKey> AnimSeqs;
-    bool bSkipAnimNotifiers;
-};
-
-class UMaterialExpressionDeriveNormalZ : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDeriveNormalZ");
-    FExpressionInput InXY;
+    UE_CLASS("/Script/Engine", "ReverbEffect");
+    bool bBypassEarlyReflections;
+    float ReflectionsDelay;
+    float GainHF;
+    float ReflectionsGain;
+    bool bBypassLateReflections;
+    float LateDelay;
+    float DecayTime;
+    float Density;
+    float Diffusion;
+    float AirAbsorptionGainHF;
+    float DecayHFRatio;
+    float LateGain;
+    float Gain;
+    float RoomRolloffFactor;
 };
 
 class UCapsuleComponent : public UShapeComponent
@@ -16329,38 +16477,128 @@ public:
     void GetUnscaledCapsuleSize_WithoutHemisphere(float& OutRadius, float& OutHalfHeightWithoutHemisphere) const;
 };
 
-class UChannel : public UObject
+class UArrowComponent : public UPrimitiveComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "Channel");
-    class UNetConnection* Connection;
+    UE_CLASS("/Script/Engine", "ArrowComponent");
+    FColor ArrowColor;
+    float ArrowSize;
+    float ArrowLength;
+    float ScreenSize;
+    bool bIsScreenSizeScaled;
+    bool bTreatAsASprite;
+    void SetArrowColor(FLinearColor NewColor);
 };
 
-class UControlChannel : public UChannel
+class UMaterialExpressionArcsine : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "ControlChannel");
+    UE_CLASS("/Script/Engine", "MaterialExpressionArcsine");
+    FExpressionInput Input;
 };
 
-class USimulatedClientNetConnection : public UNetConnection
+class UAnimNotify_PlaySound : public UAnimNotify
 {
 public:
-    UE_CLASS("/Script/Engine", "SimulatedClientNetConnection");
+    UE_CLASS("/Script/Engine", "AnimNotify_PlaySound");
+    UE_READONLY class USoundBase* Sound;
+    UE_READONLY float VolumeMultiplier;
+    UE_READONLY float PitchMultiplier;
+    UE_READONLY bool bFollow;
+    UE_READONLY FName AttachName;
 };
 
-class UPointLightComponent : public ULocalLightComponent
+class ULevelStreaming : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "PointLightComponent");
-    UE_READONLY bool bUseInverseSquaredFalloff;
-    UE_READONLY float LightFalloffExponent;
-    UE_READONLY float SourceRadius;
-    UE_READONLY float SoftSourceRadius;
-    UE_READONLY float SourceLength;
-    void SetLightFalloffExponent(float NewLightFalloffExponent);
-    void SetSoftSourceRadius(float bNewValue);
-    void SetSourceLength(float NewValue);
-    void SetSourceRadius(float bNewValue);
+    UE_CLASS("/Script/Engine", "LevelStreaming");
+    UE_READONLY TSoftObjectPtr<class UWorld> WorldAsset;
+    FName PackageNameToLoad;
+    TArray<FName> LODPackageNames;
+    FTransform LevelTransform;
+    int LevelLODIndex;
+    int StreamingPriority;
+    bool bShouldBeVisible;
+    bool bShouldBeLoaded;
+    bool bLocked;
+    bool bIsStatic;
+    bool bShouldBlockOnLoad;
+    bool bShouldBlockOnUnload;
+    bool bDisableDistanceStreaming;
+    bool bDrawOnLevelStatusMap;
+    FLinearColor LevelColor;
+    TArray<class ALevelStreamingVolume*> EditorStreamingVolumes;
+    float MinTimeBetweenVolumeUnloadRequests;
+    TMulticastInlineDelegate<void()> OnLevelLoaded;
+    TMulticastInlineDelegate<void()> OnLevelUnloaded;
+    TMulticastInlineDelegate<void()> OnLevelShown;
+    TMulticastInlineDelegate<void()> OnLevelHidden;
+    class ULevel* LoadedLevel;
+    class ULevel* PendingUnloadLevel;
+    class ULevelStreaming* CreateInstance(FString UniqueInstanceName);
+    UE_PURE class ALevelScriptActor* GetLevelScriptActor();
+    void SetIsRequestingUnloadAndRemoval(bool bInIsRequestingUnloadAndRemoval);
+    void SetLevelLODIndex(int LODIndex);
+    void SetPriority(int NewPriority);
+    void SetShouldBeLoaded(bool bInShouldBeLoaded);
+    void SetShouldBeVisible(bool bInShouldBeVisible);
+    UE_PURE bool GetIsRequestingUnloadAndRemoval() const;
+    UE_PURE class ULevel* GetLoadedLevel() const;
+    UE_PURE FName GetWorldAssetPackageFName() const;
+    UE_PURE bool IsLevelLoaded() const;
+    UE_PURE bool IsLevelVisible() const;
+    UE_PURE bool IsStreamingStatePending() const;
+    UE_PURE bool ShouldBeLoaded() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnLevelLoaded__UeDispatcher = "Assignable";
+        static constexpr const char* OnLevelUnloaded__UeDispatcher = "Assignable";
+        static constexpr const char* OnLevelShown__UeDispatcher = "Assignable";
+        static constexpr const char* OnLevelHidden__UeDispatcher = "Assignable";
+    };
+};
+
+class ULevelStreamingAlwaysLoaded : public ULevelStreaming
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelStreamingAlwaysLoaded");
+};
+
+class UInterpTrackColorScale : public UInterpTrackVectorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackColorScale");
+};
+
+class UCollisionProfile : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "CollisionProfile");
+    TArray<FCollisionResponseTemplate> Profiles;
+    TArray<FCustomChannelSetup> DefaultChannelResponses;
+    TArray<FCustomProfile> EditProfiles;
+    TArray<FRedirector> ProfileRedirects;
+    TArray<FRedirector> CollisionChannelRedirects;
+};
+
+class UInterpTrackDirector : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackDirector");
+    TArray<FDirectorTrackCut> CutTrack;
+    bool bSimulateCameraCutsOnClients;
+};
+
+class ADocumentationActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "DocumentationActor");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
+    };
 };
 
 class UAssetManager : public UObject
@@ -16381,6 +16619,28 @@ public:
     bool bIncludeOnlyOnDiskAssets;
     bool bHasCompletedInitialScan;
     int NumberOfSpawnedNotifications;
+};
+
+class IDestructibleInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "DestructibleInterface");
+};
+
+class UKismetMaterialLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetMaterialLibrary");
+    static class UMaterialInstanceDynamic* CreateDynamicMaterialInstance(class UObject* WorldContextObject, class UMaterialInterface* Parent, FName OptionalName, TEnum<EMIDCreationFlags> CreationFlags);
+    static class UMaterialInstanceDynamic* CreateDynamicMaterialInstance(class UMaterialInterface* Parent, FName OptionalName, TEnum<EMIDCreationFlags> CreationFlags);
+    static float GetScalarParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName);
+    static float GetScalarParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName);
+    static FLinearColor GetVectorParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName);
+    static FLinearColor GetVectorParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName);
+    static void SetScalarParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName, float ParameterValue);
+    static void SetScalarParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName, float ParameterValue);
+    static void SetVectorParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName, const FLinearColor& ParameterValue);
+    static void SetVectorParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName, const FLinearColor& ParameterValue);
 };
 
 class UCheatManager : public UObject
@@ -16449,2822 +16709,6 @@ private:
     struct UeMarkers
     {
         static constexpr const char* UeClassTail = "0x00000000 /Script/Engine.PlayerController Engine";
-    };
-};
-
-class UBlueprintSetLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "BlueprintSetLibrary");
-    static void SetSetPropertyByName(class UObject* Object, FName PropertyName, const TSet<int>& Value);
-};
-
-class UDPICustomScalingRule : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DPICustomScalingRule");
-};
-
-class UMaterialExpressionCloudSampleAttribute : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCloudSampleAttribute");
-};
-
-class UInterpFilter : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpFilter");
-    FString Caption;
-};
-
-class UInterpFilter_Custom : public UInterpFilter
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpFilter_Custom");
-};
-
-class UMaterialExpressionParticleMacroUV : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionParticleMacroUV");
-};
-
-class UAnimSequenceBase : public UAnimationAsset
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimSequenceBase");
-    TArray<FAnimNotifyEvent> Notifies;
-    UE_READONLY float SequenceLength;
-    float RateScale;
-    FRawCurveTracks RawCurveData;
-    float GetPlayLength();
-};
-
-class UAnimCompositeBase : public UAnimSequenceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompositeBase");
-};
-
-class UAnimComposite : public UAnimCompositeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimComposite");
-    FAnimTrack AnimationTrack;
-};
-
-class UMaterialExpressionParticleMotionBlurFade : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionParticleMotionBlurFade");
-};
-
-class UMaterialExpressionClearCoatNormalCustomOutput : public UMaterialExpressionCustomOutput
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionClearCoatNormalCustomOutput");
-    FExpressionInput Input;
-};
-
-class AGameSession : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "GameSession");
-    int MaxSpectators;
-    int MaxPlayers;
-    int MaxPartySize;
-    uint8 MaxSplitscreensPerConnection;
-    bool bRequiresPushToTalk;
-    FName SessionName;
-};
-
-class UMaterialExpressionConstant : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionConstant");
-    float R;
-};
-
-class UInterpTrackFloatMaterialParam : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFloatMaterialParam");
-    TArray<class UMaterialInterface*> TargetMaterials;
-    FName ParamName;
-};
-
-class UMaterialExpressionConstant3Vector : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionConstant3Vector");
-    FLinearColor Constant;
-};
-
-class UAutomationTestSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AutomationTestSettings");
-    TArray<FString> EngineTestModules;
-    TArray<FString> EditorTestModules;
-    FSoftObjectPath AutomationTestmap;
-    TArray<FEditorMapPerformanceTestDefinition> EditorPerformanceTestMaps;
-    TArray<FSoftObjectPath> AssetsToOpen;
-    TArray<FString> MapsToPIETest;
-    FBuildPromotionTestSettings BuildPromotionTest;
-    FMaterialEditorPromotionSettings MaterialEditorPromotionTest;
-    FParticleEditorPromotionSettings ParticleEditorPromotionTest;
-    FBlueprintEditorPromotionSettings BlueprintEditorPromotionTest;
-    TArray<FString> TestLevelFolders;
-    TArray<FExternalToolDefinition> ExternalTools;
-    TArray<FEditorImportExportTestDefinition> ImportExportTestDefinitions;
-    TArray<FLaunchOnTestSettings> LaunchOnSettings;
-    FIntPoint DefaultScreenshotResolution;
-    float PIETestDuration;
-};
-
-class UMaterialExpressionPerInstanceCustomData : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPerInstanceCustomData");
-    FExpressionInput DefaultValue;
-    float ConstDefaultValue;
-    uint32 DataIndex;
-};
-
-class UMaterialExpressionDistanceToNearestSurface : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceToNearestSurface");
-    FExpressionInput Position;
-};
-
-class UKismetArrayLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "KismetArrayLibrary");
-    static void FilterArray(const TArray<class AActor*>& TargetArray, TSubclassOf<class AActor> FilterClass, TArray<class AActor*>& FilteredArray);
-    static void SetArrayPropertyByName(class UObject* Object, FName PropertyName, const TArray<int>& Value);
-};
-
-class UInterpTrackFloatProp : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFloatProp");
-    FName PropertyName;
-};
-
-class UMaterialExpressionTextureBase : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureBase");
-    class UTexture* Texture;
-};
-
-class UAssetMappingTable : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AssetMappingTable");
-    TArray<FAssetMapping> MappedAssets;
-};
-
-class UMaterialExpressionArctangent2 : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent2");
-    FExpressionInput Y;
-    FExpressionInput X;
-};
-
-class APlayerStart : public ANavigationObjectBase
-{
-public:
-    UE_CLASS("/Script/Engine", "PlayerStart");
-    FName PlayerStartTag;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
-    };
-};
-
-class UInterpTrackInstSlomo : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstSlomo");
-    float OldTimeDilation;
-};
-
-class UInterpTrackInstToggle : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstToggle");
-    TEnum<ETrackToggleAction> Action;
-    float LastUpdatePosition;
-    bool bSavedActiveState;
-};
-
-class UProjectileMovementComponent : public UMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ProjectileMovementComponent");
-    float InitialSpeed;
-    float MaxSpeed;
-    bool bRotationFollowsVelocity;
-    bool bRotationRemainsVertical;
-    bool bShouldBounce;
-    bool bInitialVelocityInLocalSpace;
-    bool bForceSubStepping;
-    bool bSimulationEnabled;
-    bool bSweepCollision;
-    bool bIsHomingProjectile;
-    bool bBounceAngleAffectsFriction;
-    UE_READONLY bool bIsSliding;
-    bool bInterpMovement;
-    bool bInterpRotation;
-    UE_READONLY float PreviousHitTime;
-    UE_READONLY FVector PreviousHitNormal;
-    float ProjectileGravityScale;
-    float Buoyancy;
-    float Bounciness;
-    float Friction;
-    float BounceVelocityStopSimulatingThreshold;
-    float MinFrictionFraction;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, FVector ImpactVelocity)> OnProjectileBounce;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult)> OnProjectileStop;
-    float HomingAccelerationMagnitude;
-    TWeakObjectPtr<class USceneComponent> HomingTargetComponent;
-    float MaxSimulationTimeStep;
-    int MaxSimulationIterations;
-    int BounceAdditionalIterations;
-    float InterpLocationTime;
-    float InterpRotationTime;
-    float InterpLocationMaxLagDistance;
-    float InterpLocationSnapToTargetDistance;
-    void MoveInterpolationTarget(const FVector& NewLocation, const FRotator& NewRotation);
-    void ResetInterpolation();
-    void SetInterpolatedComponent(class USceneComponent* Component);
-    void SetVelocityInLocalSpace(FVector NewVelocity);
-    void StopSimulating(const FHitResult& HitResult);
-    UE_PURE bool IsInterpolationComplete() const;
-    UE_PURE bool IsVelocityUnderSimulationThreshold() const;
-    UE_PURE FVector LimitVelocity(FVector NewVelocity) const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnProjectileBounce__UeDispatcher = "Assignable";
-        static constexpr const char* OnProjectileStop__UeDispatcher = "Assignable";
-    };
-};
-
-class UInterpTrackInstVisibility : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstVisibility");
-    TEnum<EVisibilityTrackAction> Action;
-    float LastUpdatePosition;
-};
-
-class UMaterialExpressionMultiply : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionMultiply");
-    FExpressionInput A;
-    FExpressionInput B;
-    float ConstA;
-    float ConstB;
-};
-
-class USaveGame : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SaveGame");
-};
-
-class UInputKeyDelegateBinding : public UInputDelegateBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "InputKeyDelegateBinding");
-    TArray<FBlueprintInputKeyDelegateBinding> InputKeyDelegateBindings;
-};
-
-class UMaterialExpressionRerouteBase : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionRerouteBase");
-};
-
-class AWorldSettings : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "WorldSettings");
-    int VisibilityCellSize;
-    TEnum<EVisibilityAggressiveness> VisibilityAggressiveness;
-    bool bPrecomputeVisibility;
-    bool bPlaceCellsOnlyAlongCameraTracks;
-    UE_READONLY bool bEnableWorldBoundsChecks;
-    UE_READONLY bool bEnableNavigationSystem;
-    UE_READONLY bool bEnableAISystem;
-    UE_READONLY bool bEnableWorldComposition;
-    UE_READONLY bool bUseClientSideLevelStreamingVolumes;
-    UE_READONLY bool bEnableWorldOriginRebasing;
-    bool bWorldGravitySet;
-    UE_READONLY bool bGlobalGravitySet;
-    bool bMinimizeBSPSections;
-    bool bForceNoPrecomputedLighting;
-    bool bHighPriorityLoading;
-    bool bHighPriorityLoadingLocal;
-    bool bOverrideDefaultBroadphaseSettings;
-    UE_READONLY class UNavigationSystemConfig* NavigationSystemConfig;
-    class UNavigationSystemConfig* NavigationSystemConfigOverride;
-    UE_READONLY float WorldToMeters;
-    UE_READONLY float KillZ;
-    UE_READONLY TSubclassOf<class UDamageType> KillZDamageType;
-    float WorldGravityZ;
-    UE_READONLY float GlobalGravityZ;
-    UE_READONLY TSubclassOf<class ADefaultPhysicsVolume> DefaultPhysicsVolumeClass;
-    UE_READONLY TSubclassOf<class UPhysicsCollisionHandler> PhysicsCollisionHandlerClass;
-    UE_READONLY TSubclassOf<class AGameModeBase> DefaultGameMode;
-    TSubclassOf<class AGameNetworkManager> GameNetworkManagerClass;
-    int PackedLightAndShadowMapTextureSize;
-    UE_READONLY FVector DefaultColorScale;
-    float DefaultMaxDistanceFieldOcclusionDistance;
-    float GlobalDistanceFieldViewDistance;
-    float DynamicIndirectShadowsSelfShadowingIntensity;
-    FReverbSettings DefaultReverbSettings;
-    FInteriorSettings DefaultAmbientZoneSettings;
-    class USoundMix* DefaultBaseSoundMix;
-    float TimeDilation;
-    float MatineeTimeDilation;
-    float DemoPlayTimeDilation;
-    float MinGlobalTimeDilation;
-    float MaxGlobalTimeDilation;
-    float MinUndilatedFrameTime;
-    float MaxUndilatedFrameTime;
-    FBroadphaseSettings BroadphaseSettings;
-    class APlayerState* Pauser;
-    TArray<FNetViewer> ReplicationViewers;
-    TArray<class UAssetUserData*> AssetUserData;
-    class APlayerState* PauserPlayerState;
-    int MaxNumberOfBookmarks;
-    TSubclassOf<class UBookmarkBase> DefaultBookmarkClass;
-    TArray<class UBookmarkBase*> BookmarkArray;
-    TSubclassOf<class UBookmarkBase> LastBookmarkClass;
-    void OnRep_WorldGravityZ();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* bHighPriorityLoading__Replicated = ":";
-        static constexpr const char* WorldGravityZ__Replicated = "OnRep_WorldGravityZ:";
-        static constexpr const char* TimeDilation__Replicated = ":";
-        static constexpr const char* MatineeTimeDilation__Replicated = ":";
-        static constexpr const char* PauserPlayerState__Replicated = ":";
-    };
-};
-
-class USoundNodeWaveParam : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeWaveParam");
-    FName WaveParameterName;
-};
-
-class UNavigationSystemConfig : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "NavigationSystemConfig");
-    FSoftClassPath NavigationSystemClass;
-    FNavAgentSelector SupportedAgentsMask;
-    FName DefaultAgentName;
-    bool bIsOverriden;
-};
-
-class UMaterialExpressionVolumetricAdvancedMaterialOutput : public UMaterialExpressionCustomOutput
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionVolumetricAdvancedMaterialOutput");
-    FExpressionInput PhaseG;
-    FExpressionInput PhaseG2;
-    FExpressionInput PhaseBlend;
-    FExpressionInput MultiScatteringContribution;
-    FExpressionInput MultiScatteringOcclusion;
-    FExpressionInput MultiScatteringEccentricity;
-    FExpressionInput ConservativeDensity;
-    float ConstPhaseG;
-    float ConstPhaseG2;
-    float ConstPhaseBlend;
-    bool PerSamplePhaseEvaluation;
-    uint32 MultiScatteringApproximationOctaveCount;
-    float ConstMultiScatteringContribution;
-    float ConstMultiScatteringOcclusion;
-    float ConstMultiScatteringEccentricity;
-    bool bGroundContribution;
-    bool bGrayScaleMaterial;
-    bool bRayMarchVolumeShadow;
-};
-
-class UCharacterMovementComponent : public UPawnMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "CharacterMovementComponent");
-    class ACharacter* CharacterOwner;
-    float GravityScale;
-    float MaxStepHeight;
-    float JumpZVelocity;
-    float JumpOffJumpZFactor;
-    float WalkableFloorAngle;
-    float WalkableFloorZ;
-    UE_READONLY TEnum<EMovementMode> MovementMode;
-    UE_READONLY uint8 CustomMovementMode;
-    UE_READONLY TEnum<ENetworkSmoothingMode> NetworkSmoothingMode;
-    float GroundFriction;
-    float MaxWalkSpeed;
-    float MaxWalkSpeedCrouched;
-    float MaxSwimSpeed;
-    float MaxFlySpeed;
-    float MaxCustomMovementSpeed;
-    float MaxAcceleration;
-    float MinAnalogWalkSpeed;
-    float BrakingFrictionFactor;
-    float BrakingFriction;
-    float BrakingSubStepTime;
-    float BrakingDecelerationWalking;
-    float BrakingDecelerationFalling;
-    float BrakingDecelerationSwimming;
-    float BrakingDecelerationFlying;
-    float AirControl;
-    float AirControlBoostMultiplier;
-    float AirControlBoostVelocityThreshold;
-    float FallingLateralFriction;
-    UE_READONLY float CrouchedHalfHeight;
-    float Buoyancy;
-    float PerchRadiusThreshold;
-    float PerchAdditionalHeight;
-    FRotator RotationRate;
-    bool bUseSeparateBrakingFriction;
-    bool bApplyGravityWhileJumping;
-    bool bUseControllerDesiredRotation;
-    bool bOrientRotationToMovement;
-    bool bSweepWhileNavWalking;
-    bool bMovementInProgress;
-    bool bEnableScopedMovementUpdates;
-    bool bEnableServerDualMoveScopedMovementUpdates;
-    bool bForceMaxAccel;
-    bool bRunPhysicsWithNoController;
-    bool bForceNextFloorCheck;
-    bool bShrinkProxyCapsule;
-    bool bCanWalkOffLedges;
-    bool bCanWalkOffLedgesWhenCrouching;
-    bool bNetworkSkipProxyPredictionOnNetUpdate;
-    bool bNetworkAlwaysReplicateTransformUpdateTimestamp;
-    bool bDeferUpdateMoveComponent;
-    bool bEnablePhysicsInteraction;
-    bool bTouchForceScaledToMass;
-    bool bPushForceScaledToMass;
-    bool bPushForceUsingZOffset;
-    bool bScalePushForceToVelocity;
-    class USceneComponent* DeferredUpdatedMoveComponent;
-    float MaxOutOfWaterStepHeight;
-    float OutofWaterZ;
-    float Mass;
-    float StandingDownwardForceScale;
-    float InitialPushForceFactor;
-    float PushForceFactor;
-    float PushForcePointZOffsetFactor;
-    float TouchForceFactor;
-    float MinTouchForce;
-    float MaxTouchForce;
-    float RepulsionForce;
-    FVector Acceleration;
-    FQuat LastUpdateRotation;
-    FVector LastUpdateLocation;
-    FVector LastUpdateVelocity;
-    float ServerLastTransformUpdateTimeStamp;
-    float ServerLastClientGoodMoveAckTime;
-    float ServerLastClientAdjustmentTime;
-    FVector PendingImpulseToApply;
-    FVector PendingForceToApply;
-    float AnalogInputModifier;
-    float MaxSimulationTimeStep;
-    int MaxSimulationIterations;
-    int MaxJumpApexAttemptsPerSimulation;
-    float MaxDepenetrationWithGeometry;
-    float MaxDepenetrationWithGeometryAsProxy;
-    float MaxDepenetrationWithPawn;
-    float MaxDepenetrationWithPawnAsProxy;
-    float NetworkSimulatedSmoothLocationTime;
-    float NetworkSimulatedSmoothRotationTime;
-    float ListenServerNetworkSimulatedSmoothLocationTime;
-    float ListenServerNetworkSimulatedSmoothRotationTime;
-    float NetProxyShrinkRadius;
-    float NetProxyShrinkHalfHeight;
-    float NetworkMaxSmoothUpdateDistance;
-    float NetworkNoSmoothUpdateDistance;
-    float NetworkMinTimeBetweenClientAckGoodMoves;
-    float NetworkMinTimeBetweenClientAdjustments;
-    float NetworkMinTimeBetweenClientAdjustmentsLargeCorrection;
-    float NetworkLargeClientCorrectionDistance;
-    float LedgeCheckThreshold;
-    float JumpOutOfWaterPitch;
-    UE_READONLY FFindFloorResult CurrentFloor;
-    TEnum<EMovementMode> DefaultLandMovementMode;
-    TEnum<EMovementMode> DefaultWaterMovementMode;
-    TEnum<EMovementMode> GroundMovementMode;
-    bool bMaintainHorizontalGroundVelocity;
-    bool bImpartBaseVelocityX;
-    bool bImpartBaseVelocityY;
-    bool bImpartBaseVelocityZ;
-    bool bImpartBaseAngularVelocity;
-    bool bJustTeleported;
-    bool bNetworkUpdateReceived;
-    bool bNetworkMovementModeChanged;
-    bool bIgnoreClientMovementErrorChecksAndCorrection;
-    bool bServerAcceptClientAuthoritativePosition;
-    bool bNotifyApex;
-    bool bCheatFlying;
-    UE_READONLY bool bWantsToCrouch;
-    bool bCrouchMaintainsBaseLocation;
-    bool bIgnoreBaseRotation;
-    bool bFastAttachedMove;
-    bool bAlwaysCheckFloor;
-    bool bUseFlatBaseForFloorChecks;
-    bool bPerformingJumpOff;
-    bool bWantsToLeaveNavWalking;
-    UE_READONLY bool bUseRVOAvoidance;
-    bool bRequestedMoveUseAcceleration;
-    bool bWasSimulatingRootMotion;
-    bool bAllowPhysicsRotationDuringAnimRootMotion;
-    bool bHasRequestedVelocity;
-    bool bRequestedMoveWithMaxSpeed;
-    bool bWasAvoidanceUpdated;
-    UE_READONLY bool bProjectNavMeshWalking;
-    UE_READONLY bool bProjectNavMeshOnBothWorldChannels;
-    UE_READONLY float AvoidanceConsiderationRadius;
-    FVector RequestedVelocity;
-    UE_READONLY int AvoidanceUID;
-    UE_READONLY FNavAvoidanceMask AvoidanceGroup;
-    UE_READONLY FNavAvoidanceMask GroupsToAvoid;
-    UE_READONLY FNavAvoidanceMask GroupsToIgnore;
-    UE_READONLY float AvoidanceWeight;
-    FVector PendingLaunchVelocity;
-    float NavMeshProjectionInterval;
-    float NavMeshProjectionTimer;
-    float NavMeshProjectionInterpSpeed;
-    float NavMeshProjectionHeightScaleUp;
-    float NavMeshProjectionHeightScaleDown;
-    float NavWalkingFloorDistTolerance;
-    FCharacterMovementComponentPostPhysicsTickFunction PostPhysicsTickFunction;
-    float MinTimeBetweenTimeStampResets;
-    FRootMotionSourceGroup CurrentRootMotion;
-    FRootMotionSourceGroup ServerCorrectionRootMotion;
-    FRootMotionMovementParams RootMotionParams;
-    FVector AnimRootMotionVelocity;
-    void AddForce(FVector force);
-    void AddImpulse(FVector Impulse, bool bVelocityChange);
-    void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration);
-    void CapsuleTouched(class UPrimitiveComponent* OverlappedComp, class AActor* Other, class UPrimitiveComponent* OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
-    void ClearAccumulatedForces();
-    void DisableMovement();
-    void SetAvoidanceEnabled(bool bEnable);
-    void SetAvoidanceGroup(int GroupFlags);
-    void SetAvoidanceGroupMask(const FNavAvoidanceMask& GroupMask);
-    void SetGroupsToAvoid(int GroupFlags);
-    void SetGroupsToAvoidMask(const FNavAvoidanceMask& GroupMask);
-    void SetGroupsToIgnore(int GroupFlags);
-    void SetGroupsToIgnoreMask(const FNavAvoidanceMask& GroupMask);
-    void SetMovementMode(TEnum<EMovementMode> NewMovementMode, uint8 NewCustomMode);
-    void SetWalkableFloorAngle(float InWalkableFloorAngle);
-    void SetWalkableFloorZ(float InWalkableFloorZ);
-    UE_PURE float GetAnalogInputModifier() const;
-    UE_PURE class ACharacter* GetCharacterOwner() const;
-    UE_PURE FVector GetCurrentAcceleration() const;
-    UE_PURE FVector GetImpartedMovementBaseVelocity() const;
-    UE_PURE FVector GetLastUpdateLocation() const;
-    UE_PURE FRotator GetLastUpdateRotation() const;
-    UE_PURE FVector GetLastUpdateVelocity() const;
-    UE_PURE float GetMaxAcceleration() const;
-    UE_PURE float GetMaxBrakingDeceleration() const;
-    UE_PURE float GetMaxJumpHeight() const;
-    UE_PURE float GetMaxJumpHeightWithJumpTime() const;
-    UE_PURE float GetMinAnalogSpeed() const;
-    UE_PURE class UPrimitiveComponent* GetMovementBase() const;
-    UE_PURE float GetPerchRadiusThreshold() const;
-    UE_PURE float GetValidPerchRadius() const;
-    UE_PURE bool IsWalkable(const FHitResult& Hit) const;
-    UE_PURE bool IsWalking() const;
-    void K2_ComputeFloorDist(FVector CapsuleLocation, float LineDistance, float SweepDistance, float SweepRadius, FFindFloorResult& FloorResult) const;
-    void K2_FindFloor(FVector CapsuleLocation, FFindFloorResult& FloorResult) const;
-    UE_PURE float K2_GetModifiedMaxAcceleration() const;
-    UE_PURE float K2_GetWalkableFloorAngle() const;
-    UE_PURE float K2_GetWalkableFloorZ() const;
-};
-
-class UBreakpoint : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Breakpoint");
-    bool bEnabled;
-    class UEdGraphNode* Node;
-    bool bStepOnce;
-    bool bStepOnce_WasPreviouslyDisabled;
-    bool bStepOnce_RemoveAfterHit;
-};
-
-class UMaterialExpressionSamplePhysicsScalarField : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSamplePhysicsScalarField");
-    FExpressionInput WorldPosition;
-    TEnum<EFieldScalarType> FieldTarget;
-};
-
-class USceneCaptureComponent2D : public USceneCaptureComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SceneCaptureComponent2D");
-    TEnum<ECameraProjectionMode> ProjectionType;
-    float FOVAngle;
-    float OrthoWidth;
-    class UTextureRenderTarget2D* TextureTarget;
-    TEnum<ESceneCaptureCompositeMode> CompositeMode;
-    FPostProcessSettings PostProcessSettings;
-    float PostProcessBlendWeight;
-    bool bOverride_CustomNearClippingPlane;
-    float CustomNearClippingPlane;
-    bool bUseCustomProjectionMatrix;
-    FMatrix CustomProjectionMatrix;
-    bool bEnableClipPlane;
-    FVector ClipPlaneBase;
-    FVector ClipPlaneNormal;
-    bool bCameraCutThisFrame;
-    bool bConsiderUnrenderedOpaquePixelAsFullyTranslucent;
-    bool bDisableFlipCopyGLES;
-    void AddOrUpdateBlendable(TScriptInterface<class IBlendableInterface> InBlendableObject, float InWeight);
-    void CaptureScene();
-    void RemoveBlendable(TScriptInterface<class IBlendableInterface> InBlendableObject);
-};
-
-class UBoxComponent : public UShapeComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "BoxComponent");
-    UE_READONLY FVector BoxExtent;
-    UE_READONLY float LineThickness;
-    void SetBoxExtent(FVector InBoxExtent, bool bUpdateOverlaps);
-    UE_PURE FVector GetScaledBoxExtent() const;
-    UE_PURE FVector GetUnscaledBoxExtent() const;
-};
-
-class UMapBuildDataRegistry : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "MapBuildDataRegistry");
-    TEnum<ELightingBuildQuality> LevelLightingQuality;
-};
-
-class UInheritableComponentHandler : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InheritableComponentHandler");
-    TArray<FComponentOverrideRecord> Records;
-    TArray<class UActorComponent*> UnnecessaryComponents;
-};
-
-class ULevel : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Level");
-    class UWorld* OwningWorld;
-    class UModel* Model;
-    TArray<class UModelComponent*> ModelComponents;
-    class ULevelActorContainer* ActorCluster;
-    int NumTextureStreamingUnbuiltComponents;
-    int NumTextureStreamingDirtyResources;
-    class ALevelScriptActor* LevelScriptActor;
-    class ANavigationObjectBase* NavListStart;
-    class ANavigationObjectBase* NavListEnd;
-    TArray<class UNavigationDataChunk*> NavDataChunks;
-    float LightmapTotalSize;
-    float ShadowmapTotalSize;
-    TArray<FVector> StaticNavigableGeometry;
-    TArray<FGuid> StreamingTextureGuids;
-    FGuid LevelBuildDataId;
-    class UMapBuildDataRegistry* MapBuildData;
-    FIntVector LightBuildLevelOffset;
-    bool bIsLightingScenario;
-    bool bTextureStreamingRotationChanged;
-    bool bStaticComponentsRegisteredInStreamingManager;
-    bool bIsVisible;
-    class AWorldSettings* WorldSettings;
-    TArray<class UAssetUserData*> AssetUserData;
-    TArray<FReplicatedStaticActorDestructionInfo> DestroyedReplicatedStaticActors;
-};
-
-class UParticleModuleVectorFieldBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldBase");
-};
-
-class UParticleModuleVectorFieldGlobal : public UParticleModuleVectorFieldBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldGlobal");
-    bool bOverrideGlobalVectorFieldTightness;
-    float GlobalVectorFieldScale;
-    float GlobalVectorFieldTightness;
-};
-
-class USplineMeshComponent : public UStaticMeshComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SplineMeshComponent");
-    FSplineMeshParams SplineParams;
-    FVector SplineUpDir;
-    float SplineBoundaryMin;
-    FGuid CachedMeshBodySetupGuid;
-    class UBodySetup* BodySetup;
-    float SplineBoundaryMax;
-    bool bAllowSplineEditingPerInstance;
-    bool bSmoothInterpRollScale;
-    bool bMeshDirty;
-    TEnum<ESplineMeshAxis> ForwardAxis;
-    float VirtualTextureMainPassMaxDrawDistance;
-    void SetBoundaryMax(float InBoundaryMax, bool bUpdateMesh);
-    void SetBoundaryMin(float InBoundaryMin, bool bUpdateMesh);
-    void SetEndOffset(FVector2D EndOffset, bool bUpdateMesh);
-    void SetEndPosition(FVector EndPos, bool bUpdateMesh);
-    void SetEndRoll(float EndRoll, bool bUpdateMesh);
-    void SetEndScale(FVector2D EndScale, bool bUpdateMesh);
-    void SetEndTangent(FVector EndTangent, bool bUpdateMesh);
-    void SetForwardAxis(TEnum<ESplineMeshAxis> InForwardAxis, bool bUpdateMesh);
-    void SetSplineUpDir(const FVector& InSplineUpDir, bool bUpdateMesh);
-    void SetStartAndEnd(FVector StartPos, FVector StartTangent, FVector EndPos, FVector EndTangent, bool bUpdateMesh);
-    void SetStartOffset(FVector2D StartOffset, bool bUpdateMesh);
-    void SetStartPosition(FVector StartPos, bool bUpdateMesh);
-    void SetStartRoll(float StartRoll, bool bUpdateMesh);
-    void SetStartScale(FVector2D StartScale, bool bUpdateMesh);
-    void SetStartTangent(FVector StartTangent, bool bUpdateMesh);
-    void UpdateMesh();
-    UE_PURE float GetBoundaryMax() const;
-    UE_PURE float GetBoundaryMin() const;
-    UE_PURE FVector2D GetEndOffset() const;
-    UE_PURE FVector GetEndPosition() const;
-    UE_PURE float GetEndRoll() const;
-    UE_PURE FVector2D GetEndScale() const;
-    UE_PURE FVector GetEndTangent() const;
-    UE_PURE TEnum<ESplineMeshAxis> GetForwardAxis() const;
-    UE_PURE FVector GetSplineUpDir() const;
-    UE_PURE FVector2D GetStartOffset() const;
-    UE_PURE FVector GetStartPosition() const;
-    UE_PURE float GetStartRoll() const;
-    UE_PURE FVector2D GetStartScale() const;
-    UE_PURE FVector GetStartTangent() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00a00004 /Script/CoreUObject.Object Engine";
-    };
-};
-
-class UMaterialExpressionIf : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionIf");
-    FExpressionInput A;
-    FExpressionInput B;
-    FExpressionInput AGreaterThanB;
-    FExpressionInput AEqualsB;
-    FExpressionInput ALessThanB;
-    float EqualsThreshold;
-    float ConstB;
-    float ConstAEqualsB;
-};
-
-class UMaterialExpressionPixelDepth : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPixelDepth");
-};
-
-class ULevelScriptBlueprint : public UBlueprint
-{
-public:
-    UE_CLASS("/Script/Engine", "LevelScriptBlueprint");
-};
-
-class UMaterialExpressionReflectionCapturePassSwitch : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionReflectionCapturePassSwitch");
-    FExpressionInput Default;
-    FExpressionInput Reflection;
-};
-
-class UMaterialInterface : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialInterface");
-    UE_READONLY class USubsurfaceProfile* SubsurfaceProfile;
-    FLightmassMaterialInterfaceSettings LightmassSettings;
-    TArray<FMaterialTextureInfo> TextureStreamingData;
-    TArray<class UAssetUserData*> AssetUserData;
-    class UMaterial* GetBaseMaterial();
-    void SetForceMipLevelsToBeResident(bool OverrideForceMiplevelsToBeResident, bool bForceMiplevelsToBeResidentValue, float ForceDuration, int CinematicTextureGroups, bool bFastResponse);
-    UE_PURE FMaterialParameterInfo GetParameterInfo(TEnum<EMaterialParameterAssociation> Association, FName ParameterName, class UMaterialFunctionInterface* LayerFunction) const;
-    UE_PURE class UPhysicalMaterial* GetPhysicalMaterial() const;
-    UE_PURE class UPhysicalMaterial* GetPhysicalMaterialFromMap(int Index_0) const;
-    UE_PURE class UPhysicalMaterialMask* GetPhysicalMaterialMask() const;
-};
-
-class UParticleModuleAccelerationDragScaleOverLife : public UParticleModuleAccelerationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationDragScaleOverLife");
-    class UDistributionFloat* DragScale;
-    FRawDistributionFloat DragScaleRaw;
-};
-
-class UAnimationSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimationSettings");
-    int CompressCommandletVersion;
-    TArray<FString> KeyEndEffectorsMatchNameArray;
-    bool ForceRecompression;
-    bool bForceBelowThreshold;
-    bool bFirstRecompressUsingCurrentOrDefault;
-    bool bRaiseMaxErrorToExisting;
-    bool bEnablePerformanceLog;
-    bool bStripAnimationDataOnDedicatedServer;
-    bool bTickAnimationOnSkeletalMeshInit;
-    TArray<FCustomAttributeSetting> BoneCustomAttributesNames;
-    TArray<FString> BoneNamesWithCustomAttributes;
-    TMap<FName, ECustomAttributeBlendType> AttributeBlendModes;
-    TEnum<ECustomAttributeBlendType> DefaultAttributeBlendMode;
-};
-
-class UMaterialInstance : public UMaterialInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialInstance");
-    class UPhysicalMaterial* PhysMaterial;
-    class UPhysicalMaterial* PhysicalMaterialMap[8];
-    UE_READONLY class UMaterialInterface* Parent;
-    bool bHasStaticPermutationResource;
-    UE_READONLY bool bOverrideSubsurfaceProfile;
-    UE_READONLY TArray<FScalarParameterValue> ScalarParameterValues;
-    UE_READONLY TArray<FVectorParameterValue> VectorParameterValues;
-    UE_READONLY TArray<FTextureParameterValue> TextureParameterValues;
-    UE_READONLY TArray<FRuntimeVirtualTextureParameterValue> RuntimeVirtualTextureParameterValues;
-    UE_READONLY TArray<FFontParameterValue> FontParameterValues;
-    FMaterialInstanceBasePropertyOverrides BasePropertyOverrides;
-    FStaticParameterSet StaticParameters;
-    FMaterialCachedParameters CachedLayerParameters;
-    TArray<class UObject*> CachedReferencedTextures;
-};
-
-class UMaterialExpressionSamplePhysicsVectorField : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSamplePhysicsVectorField");
-    FExpressionInput WorldPosition;
-    TEnum<EFieldVectorType> FieldTarget;
-};
-
-class UMaterialInstanceConstant : public UMaterialInstance
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialInstanceConstant");
-    class UPhysicalMaterialMask* PhysMaterialMask;
-    float K2_GetScalarParameterValue(FName ParameterName);
-    class UTexture* K2_GetTextureParameterValue(FName ParameterName);
-    FLinearColor K2_GetVectorParameterValue(FName ParameterName);
-};
-
-class USubsystemBlueprintLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "SubsystemBlueprintLibrary");
-    UE_PURE static class UEngineSubsystem* GetEngineSubsystem(TSubclassOf<class UEngineSubsystem> Class_0);
-    UE_PURE static class UGameInstanceSubsystem* GetGameInstanceSubsystem(class UObject* contextObject, TSubclassOf<class UGameInstanceSubsystem> Class_0);
-    UE_PURE static class ULocalPlayerSubsystem* GetLocalPlayerSubsystem(class UObject* contextObject, TSubclassOf<class ULocalPlayerSubsystem> Class_0);
-    UE_PURE static class ULocalPlayerSubsystem* GetLocalPlayerSubSystemFromPlayerController(class APlayerController* PlayerController, TSubclassOf<class ULocalPlayerSubsystem> Class_0);
-    UE_PURE static class UWorldSubsystem* GetWorldSubsystem(class UObject* contextObject, TSubclassOf<class UWorldSubsystem> Class_0);
-};
-
-class UMaterialExpressionSobol : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSobol");
-    FExpressionInput Cell;
-    FExpressionInput Index_0;
-    FExpressionInput Seed;
-    uint32 ConstIndex;
-    FVector2D ConstSeed;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Index_0__UeName = "Index";
-    };
-};
-
-class UStereoLayerComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "StereoLayerComponent");
-    bool bLiveTexture;
-    bool bSupportsDepth;
-    bool bNoAlphaChannel;
-    UE_READONLY class UTexture* Texture;
-    UE_READONLY class UTexture* LeftTexture;
-    bool bQuadPreserveTextureRatio;
-    UE_READONLY FVector2D QuadSize;
-    UE_READONLY FBox2D UVRect;
-    float CylinderRadius;
-    float CylinderOverlayArc;
-    int CylinderHeight;
-    FEquirectProps EquirectProps;
-    UE_READONLY TEnum<EStereoLayerType> StereoLayerType;
-    TEnum<EStereoLayerShape> StereoLayerShape;
-    UE_READONLY class UStereoLayerShape* Shape;
-    UE_READONLY int Priority;
-    void MarkTextureForUpdate();
-    void SetEquirectProps(FEquirectProps InScaleBiases);
-    void SetLeftTexture(class UTexture* InTexture);
-    void SetPriority(int InPriority);
-    void SetQuadSize(FVector2D InQuadSize);
-    void SetTexture(class UTexture* InTexture);
-    void SetUVRect(FBox2D InUVRect);
-    UE_PURE class UTexture* GetLeftTexture() const;
-    UE_PURE int GetPriority() const;
-    UE_PURE FVector2D GetQuadSize() const;
-    UE_PURE class UTexture* GetTexture() const;
-    UE_PURE FBox2D GetUVRect() const;
-};
-
-class UEngineCustomTimeStep : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EngineCustomTimeStep");
-};
-
-class UAnimCurveCompressionCodec : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec");
-};
-
-class UAnimCurveCompressionCodec_CompressedRichCurve : public UAnimCurveCompressionCodec
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_CompressedRichCurve");
-};
-
-class UAnimBoneCompressionCodec : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimBoneCompressionCodec");
-    FString Description;
-};
-
-class UAnimCompress : public UAnimBoneCompressionCodec
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress");
-    bool bNeedsSkeleton;
-    TEnum<EAnimationCompressionFormat> TranslationCompressionFormat;
-    TEnum<EAnimationCompressionFormat> RotationCompressionFormat;
-    TEnum<EAnimationCompressionFormat> ScaleCompressionFormat;
-};
-
-class UAnimCompress_BitwiseCompressOnly : public UAnimCompress
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_BitwiseCompressOnly");
-};
-
-class UAnimCompress_LeastDestructive : public UAnimCompress_BitwiseCompressOnly
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_LeastDestructive");
-};
-
-class UScriptViewportClient : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ScriptViewportClient");
-};
-
-class UGameViewportClient : public UScriptViewportClient
-{
-public:
-    UE_CLASS("/Script/Engine", "GameViewportClient");
-    class UConsole* ViewportConsole;
-    TArray<FDebugDisplayProperty> DebugProperties;
-    int MaxSplitscreenPlayers;
-    class UWorld* World;
-    class UGameInstance* GameInstance;
-    void SetConsoleTarget(int PlayerIndex);
-    void ShowTitleSafeArea();
-    void SSSwapControllers();
-};
-
-class UModel : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Model");
-};
-
-class UVisualLoggerKismetLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "VisualLoggerKismetLibrary");
-    static void EnableRecording(bool bEnabled);
-    static void LogBox(class UObject* WorldContextObject, FBox BoxShape, FString Text, FLinearColor ObjectColor, FName LogCategory, bool bAddToMessageLog);
-    static void LogBox(FBox BoxShape, FString Text, FLinearColor ObjectColor, FName LogCategory, bool bAddToMessageLog);
-    static void LogLocation(class UObject* WorldContextObject, FVector Location, FString Text, FLinearColor ObjectColor, float Radius, FName LogCategory, bool bAddToMessageLog);
-    static void LogLocation(FVector Location, FString Text, FLinearColor ObjectColor, float Radius, FName LogCategory, bool bAddToMessageLog);
-    static void LogSegment(class UObject* WorldContextObject, FVector SegmentStart, FVector SegmentEnd, FString Text, FLinearColor ObjectColor, float Thickness, FName CategoryName, bool bAddToMessageLog);
-    static void LogSegment(FVector SegmentStart, FVector SegmentEnd, FString Text, FLinearColor ObjectColor, float Thickness, FName CategoryName, bool bAddToMessageLog);
-    static void LogText(class UObject* WorldContextObject, FString Text, FName LogCategory, bool bAddToMessageLog);
-    static void LogText(FString Text, FName LogCategory, bool bAddToMessageLog);
-    static void RedirectVislog(class UObject* SourceOwner, class UObject* DestinationOwner);
-};
-
-class UActorChannel : public UChannel
-{
-public:
-    UE_CLASS("/Script/Engine", "ActorChannel");
-    class AActor* Actor;
-    TArray<class UObject*> CreateSubObjects;
-};
-
-class AParticleEventManager : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleEventManager");
-};
-
-class UGarbageCollectionSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "GarbageCollectionSettings");
-    float TimeBetweenPurgingPendingKillObjects;
-    bool FlushStreamingOnGC;
-    bool AllowParallelGC;
-    bool IncrementalBeginDestroyEnabled;
-    bool MultithreadedDestructionEnabled;
-    bool CreateGCClusters;
-    bool AssetClusteringEnabled;
-    bool ActorClusteringEnabled;
-    bool BlueprintClusteringEnabled;
-    bool UseDisregardForGCOnDedicatedServers;
-    int MinGCClusterSize;
-    int NumRetriesBeforeForcingGC;
-    int MaxObjectsNotConsideredByGC;
-    int SizeOfPermanentObjectPool;
-    int MaxObjectsInGame;
-    int MaxObjectsInEditor;
-};
-
-class UEngine : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Engine");
-    class UFont* TinyFont;
-    FSoftObjectPath TinyFontName;
-    class UFont* SmallFont;
-    FSoftObjectPath SmallFontName;
-    class UFont* MediumFont;
-    FSoftObjectPath MediumFontName;
-    class UFont* LargeFont;
-    FSoftObjectPath LargeFontName;
-    class UFont* SubtitleFont;
-    FSoftObjectPath SubtitleFontName;
-    TArray<class UFont*> AdditionalFonts;
-    TArray<FString> AdditionalFontNames;
-    TSubclassOf<class UConsole> ConsoleClass;
-    FSoftClassPath ConsoleClassName;
-    TSubclassOf<class UGameViewportClient> GameViewportClientClass;
-    FSoftClassPath GameViewportClientClassName;
-    TSubclassOf<class ULocalPlayer> LocalPlayerClass;
-    FSoftClassPath LocalPlayerClassName;
-    TSubclassOf<class AWorldSettings> WorldSettingsClass;
-    FSoftClassPath WorldSettingsClassName;
-    FSoftClassPath NavigationSystemClassName;
-    TSubclassOf<class UNavigationSystemBase> NavigationSystemClass;
-    FSoftClassPath NavigationSystemConfigClassName;
-    TSubclassOf<class UNavigationSystemConfig> NavigationSystemConfigClass;
-    FSoftClassPath AvoidanceManagerClassName;
-    TSubclassOf<class UAvoidanceManager> AvoidanceManagerClass;
-    FSoftClassPath AIControllerClassName;
-    TSubclassOf<class UPhysicsCollisionHandler> PhysicsCollisionHandlerClass;
-    FSoftClassPath PhysicsCollisionHandlerClassName;
-    FSoftClassPath GameUserSettingsClassName;
-    TSubclassOf<class UGameUserSettings> GameUserSettingsClass;
-    class UGameUserSettings* GameUserSettings;
-    TSubclassOf<class ALevelScriptActor> LevelScriptActorClass;
-    FSoftClassPath LevelScriptActorClassName;
-    FSoftClassPath DefaultBlueprintBaseClassName;
-    FSoftClassPath GameSingletonClassName;
-    class UObject* GameSingleton;
-    FSoftClassPath AssetManagerClassName;
-    class UAssetManager* AssetManager;
-    class UTexture2D* DefaultTexture;
-    FSoftObjectPath DefaultTextureName;
-    class UTexture* DefaultDiffuseTexture;
-    FSoftObjectPath DefaultDiffuseTextureName;
-    class UTexture2D* DefaultBSPVertexTexture;
-    FSoftObjectPath DefaultBSPVertexTextureName;
-    class UTexture2D* HighFrequencyNoiseTexture;
-    FSoftObjectPath HighFrequencyNoiseTextureName;
-    class UTexture2D* DefaultBokehTexture;
-    FSoftObjectPath DefaultBokehTextureName;
-    class UTexture2D* DefaultBloomKernelTexture;
-    FSoftObjectPath DefaultBloomKernelTextureName;
-    class UMaterial* WireframeMaterial;
-    FString WireframeMaterialName;
-    class UMaterial* DebugMeshMaterial;
-    FSoftObjectPath DebugMeshMaterialName;
-    class UMaterial* EmissiveMeshMaterial;
-    FSoftObjectPath EmissiveMeshMaterialName;
-    class UMaterial* LevelColorationLitMaterial;
-    FString LevelColorationLitMaterialName;
-    class UMaterial* LevelColorationUnlitMaterial;
-    FString LevelColorationUnlitMaterialName;
-    class UMaterial* LightingTexelDensityMaterial;
-    FString LightingTexelDensityName;
-    class UMaterial* ShadedLevelColorationLitMaterial;
-    FString ShadedLevelColorationLitMaterialName;
-    class UMaterial* ShadedLevelColorationUnlitMaterial;
-    FString ShadedLevelColorationUnlitMaterialName;
-    class UMaterial* RemoveSurfaceMaterial;
-    FSoftObjectPath RemoveSurfaceMaterialName;
-    class UMaterial* VertexColorMaterial;
-    FString VertexColorMaterialName;
-    class UMaterial* VertexColorViewModeMaterial_ColorOnly;
-    FString VertexColorViewModeMaterialName_ColorOnly;
-    class UMaterial* VertexColorViewModeMaterial_AlphaAsColor;
-    FString VertexColorViewModeMaterialName_AlphaAsColor;
-    class UMaterial* VertexColorViewModeMaterial_RedOnly;
-    FString VertexColorViewModeMaterialName_RedOnly;
-    class UMaterial* VertexColorViewModeMaterial_GreenOnly;
-    FString VertexColorViewModeMaterialName_GreenOnly;
-    class UMaterial* VertexColorViewModeMaterial_BlueOnly;
-    FString VertexColorViewModeMaterialName_BlueOnly;
-    FSoftObjectPath DebugEditorMaterialName;
-    class UMaterial* ConstraintLimitMaterial;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialX;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialXAxis;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialY;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialYAxis;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialZ;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialZAxis;
-    class UMaterialInstanceDynamic* ConstraintLimitMaterialPrismatic;
-    class UMaterial* InvalidLightmapSettingsMaterial;
-    FSoftObjectPath InvalidLightmapSettingsMaterialName;
-    class UMaterial* PreviewShadowsIndicatorMaterial;
-    FSoftObjectPath PreviewShadowsIndicatorMaterialName;
-    class UMaterial* ArrowMaterial;
-    class UMaterialInstanceDynamic* ArrowMaterialYellow;
-    FSoftObjectPath ArrowMaterialName;
-    FLinearColor LightingOnlyBrightness;
-    TArray<FLinearColor> ShaderComplexityColors;
-    TArray<FLinearColor> QuadComplexityColors;
-    TArray<FLinearColor> LightComplexityColors;
-    TArray<FLinearColor> StationaryLightOverlapColors;
-    TArray<FLinearColor> LODColorationColors;
-    TArray<FLinearColor> HLODColorationColors;
-    TArray<FLinearColor> StreamingAccuracyColors;
-    float MaxPixelShaderAdditiveComplexityCount;
-    float MaxES3PixelShaderAdditiveComplexityCount;
-    float MinLightMapDensity;
-    float IdealLightMapDensity;
-    float MaxLightMapDensity;
-    bool bRenderLightMapDensityGrayscale;
-    float RenderLightMapDensityGrayscaleScale;
-    float RenderLightMapDensityColorScale;
-    FLinearColor LightMapDensityVertexMappedColor;
-    FLinearColor LightMapDensitySelectedColor;
-    TArray<FStatColorMapping> StatColorMappings;
-    class UPhysicalMaterial* DefaultPhysMaterial;
-    FSoftObjectPath DefaultPhysMaterialName;
-    TArray<FGameNameRedirect> ActiveGameNameRedirects;
-    TArray<FClassRedirect> ActiveClassRedirects;
-    TArray<FPluginRedirect> ActivePluginRedirects;
-    TArray<FStructRedirect> ActiveStructRedirects;
-    class UTexture2D* PreIntegratedSkinBRDFTexture;
-    FSoftObjectPath PreIntegratedSkinBRDFTextureName;
-    class UTexture2D* BlueNoiseTexture;
-    FSoftObjectPath BlueNoiseTextureName;
-    class UTexture2D* MiniFontTexture;
-    FSoftObjectPath MiniFontTextureName;
-    class UTexture* WeightMapPlaceholderTexture;
-    FSoftObjectPath WeightMapPlaceholderTextureName;
-    class UTexture2D* LightMapDensityTexture;
-    FSoftObjectPath LightMapDensityTextureName;
-    class UGameViewportClient* GameViewport;
-    TArray<FString> DeferredCommands;
-    float NearClipPlane;
-    bool bSubtitlesEnabled;
-    bool bSubtitlesForcedOff;
-    int MaximumLoopIterationCount;
-    bool bCanBlueprintsTickByDefault;
-    bool bOptimizeAnimBlueprintMemberVariableAccess;
-    bool bAllowMultiThreadedAnimationUpdate;
-    bool bEnableEditorPSysRealtimeLOD;
-    bool bSmoothFrameRate;
-    bool bUseFixedFrameRate;
-    float FixedFrameRate;
-    FFloatRange SmoothedFrameRateRange;
-    class UEngineCustomTimeStep* CustomTimeStep;
-    FSoftClassPath CustomTimeStepClassName;
-    class UTimecodeProvider* TimecodeProvider;
-    FSoftClassPath TimecodeProviderClassName;
-    bool bGenerateDefaultTimecode;
-    FFrameRate GenerateDefaultTimecodeFrameRate;
-    float GenerateDefaultTimecodeFrameDelay;
-    bool bCheckForMultiplePawnsSpawnedInAFrame;
-    int NumPawnsAllowedToBeSpawnedInAFrame;
-    bool bShouldGenerateLowQualityLightmaps;
-    FColor C_WorldBox;
-    FColor C_BrushWire;
-    FColor C_AddWire;
-    FColor C_SubtractWire;
-    FColor C_SemiSolidWire;
-    FColor C_NonSolidWire;
-    FColor C_WireBackground;
-    FColor C_ScaleBoxHi;
-    FColor C_VolumeCollision;
-    FColor C_BSPCollision;
-    FColor C_OrthoBackground;
-    FColor C_Volume;
-    FColor C_BrushShape;
-    float StreamingDistanceFactor;
-    FDirectoryPath GameScreenshotSaveDirectory;
-    TEnum<ETransitionType> TransitionType;
-    FString TransitionDescription;
-    FString TransitionGameMode;
-    bool bAllowMatureLanguage;
-    float CameraRotationThreshold;
-    float CameraTranslationThreshold;
-    float PrimitiveProbablyVisibleTime;
-    float MaxOcclusionPixelsFraction;
-    bool bPauseOnLossOfFocus;
-    int MaxParticleResize;
-    int MaxParticleResizeWarn;
-    TArray<FDropNoteInfo> PendingDroppedNotes;
-    float NetClientTicksPerSecond;
-    float DisplayGamma;
-    float MinDesiredFrameRate;
-    FLinearColor DefaultSelectedMaterialColor;
-    FLinearColor SelectedMaterialColor;
-    FLinearColor SelectionOutlineColor;
-    FLinearColor SubduedSelectionOutlineColor;
-    FLinearColor SelectedMaterialColorOverride;
-    bool bIsOverridingSelectedColor;
-    bool bEnableOnScreenDebugMessages;
-    bool bEnableOnScreenDebugMessagesDisplay;
-    bool bSuppressMapWarnings;
-    bool bDisableAILogging;
-    uint32 bEnableVisualLogRecordingOnStart;
-    int ScreenSaverInhibitorSemaphore;
-    bool bLockReadOnlyLevels;
-    FString ParticleEventManagerClassPath;
-    float SelectionHighlightIntensity;
-    float BSPSelectionHighlightIntensity;
-    float SelectionHighlightIntensityBillboards;
-    TArray<FNetDriverDefinition> NetDriverDefinitions;
-    TArray<FString> ServerActors;
-    TArray<FString> RuntimeServerActors;
-    float NetErrorLogInterval;
-    bool bStartedLoadMapMovie;
-    int NextWorldContextHandle;
-};
-
-class UAimOffsetBlendSpace : public UBlendSpace
-{
-public:
-    UE_CLASS("/Script/Engine", "AimOffsetBlendSpace");
-};
-
-class UBlendSpace1D : public UBlendSpaceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "BlendSpace1D");
-    bool bScaleAnimation;
-};
-
-class UCurveBase : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "CurveBase");
-    void GetTimeRange(float& MinTime, float& MaxTime) const;
-    void GetValueRange(float& MinValue, float& MaxValue) const;
-};
-
-class UCurveFloat : public UCurveBase
-{
-public:
-    UE_CLASS("/Script/Engine", "CurveFloat");
-    FRichCurve FloatCurve;
-    bool bIsEventCurve;
-    UE_PURE float GetFloatValue(float InTime) const;
-};
-
-class UAimOffsetBlendSpace1D : public UBlendSpace1D
-{
-public:
-    UE_CLASS("/Script/Engine", "AimOffsetBlendSpace1D");
-};
-
-class ADebugCameraController : public APlayerController
-{
-public:
-    UE_CLASS("/Script/Engine", "DebugCameraController");
-    bool bShowSelectedInfo;
-    bool bIsFrozenRendering;
-    bool bIsOrbitingSelectedActor;
-    bool bOrbitPivotUseCenter;
-    bool bEnableBufferVisualization;
-    bool bEnableBufferVisualizationFullMode;
-    bool bIsBufferVisualizationInputSetup;
-    bool bLastDisplayEnabled;
-    class UDrawFrustumComponent* DrawFrustum;
-    class AActor* SelectedActor;
-    class UPrimitiveComponent* SelectedComponent;
-    FHitResult SelectedHitPoint;
-    class APlayerController* OriginalControllerRef;
-    class UPlayer* OriginalPlayer;
-    UE_READONLY float SpeedScale;
-    UE_READONLY float InitialMaxSpeed;
-    UE_READONLY float InitialAccel;
-    UE_READONLY float InitialDecel;
-    void ReceiveOnActivate(class APlayerController* OriginalPC);
-    void ReceiveOnActorSelected(class AActor* NewSelectedActor, const FVector& SelectHitLocation, const FVector& SelectHitNormal, const FHitResult& Hit);
-    void ReceiveOnDeactivate(class APlayerController* RestoredPC);
-    void SetPawnMovementSpeedScale(float NewSpeedScale);
-    void ShowDebugSelectedInfo();
-    void ToggleDisplay();
-    UE_PURE class AActor* GetSelectedActor() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00800004 /Script/CoreUObject.Object Game";
-        static constexpr const char* RootComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
-        static constexpr const char* TransformComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
-    };
-};
-
-class AAmbientSound : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "AmbientSound");
-    UE_READONLY class UAudioComponent* AudioComponent;
-    void AdjustVolume(float AdjustVolumeDuration, float AdjustVolumeLevel);
-    void FadeIn(float FadeInDuration, float FadeVolumeLevel);
-    void FadeOut(float FadeoutDuration, float FadeVolumeLevel);
-    void Play(float StartTime);
-    void Stop();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* AudioComponent__UeSubobject = "AudioComponent0 /Script/Engine.AudioComponent";
-        static constexpr const char* RootComponent__UeSubobject = "AudioComponent0 /Script/Engine.AudioComponent";
-    };
-};
-
-class ICurveSourceInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "CurveSourceInterface");
-    FName GetBindingName() const;
-    void GetCurves(TArray<FNamedCurveValue>& OutValues) const;
-    float GetCurveValue(FName CurveName) const;
-};
-
-class UAnimBlueprint : public UBlueprint
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimBlueprint");
-    class USkeleton* TargetSkeleton;
-    TArray<FAnimGroupInfo> Groups;
-    bool bUseMultiThreadedAnimationUpdate;
-    bool bWarnAboutBlueprintUsage;
-};
-
-class UAnimBlueprintGeneratedClass : public UBlueprintGeneratedClass
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimBlueprintGeneratedClass");
-    TArray<FBakedAnimationStateMachine> BakedStateMachines;
-    class USkeleton* TargetSkeleton;
-    TArray<FAnimNotifyEvent> AnimNotifies;
-    TMap<FName, FCachedPoseIndices> OrderedSavedPoseIndicesMap;
-    TArray<FName> SyncGroupNames;
-    TArray<FExposedValueHandler> EvaluateGraphExposedInputs;
-    TMap<FName, FGraphAssetPlayerInformation> GraphAssetPlayerInformation;
-    TMap<FName, FAnimGraphBlendOptions> GraphBlendOptions;
-    FPropertyAccessLibrary PropertyAccessLibrary;
-};
-
-class UAnimBoneCompressionSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimBoneCompressionSettings");
-    TArray<class UAnimBoneCompressionCodec*> Codecs;
-};
-
-class UMaterialExpressionOneMinus : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionOneMinus");
-    FExpressionInput Input;
-};
-
-class UAnimClassData : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimClassData");
-    TArray<FBakedAnimationStateMachine> BakedStateMachines;
-    class USkeleton* TargetSkeleton;
-    TArray<FAnimNotifyEvent> AnimNotifies;
-    TMap<FName, FCachedPoseIndices> OrderedSavedPoseIndicesMap;
-    TArray<FAnimBlueprintFunction> AnimBlueprintFunctions;
-    TArray<FAnimBlueprintFunctionData> AnimBlueprintFunctionData;
-    TMap<FName, FGraphAssetPlayerInformation> GraphNameAssetPlayers;
-    TArray<FName> SyncGroupNames;
-    TArray<FExposedValueHandler> EvaluateGraphExposedInputs;
-    TMap<FName, FAnimGraphBlendOptions> GraphBlendOptions;
-    FPropertyAccessLibrary PropertyAccessLibrary;
-};
-
-class UVisualLoggerAutomationTests : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "VisualLoggerAutomationTests");
-};
-
-class IAnimClassInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimClassInterface");
-};
-
-class UMaterialExpressionDistanceFieldsRenderingSwitch : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceFieldsRenderingSwitch");
-    FExpressionInput No;
-    FExpressionInput Yes;
-};
-
-class UMaterialExpressionParticleRandom : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionParticleRandom");
-};
-
-class UAnimCompress_RemoveLinearKeys : public UAnimCompress
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_RemoveLinearKeys");
-    float MaxPosDiff;
-    float MaxAngleDiff;
-    float MaxScaleDiff;
-    float MaxEffectorDiff;
-    float MinEffectorDiff;
-    float EffectorDiffSocket;
-    float ParentKeyScale;
-    bool bRetarget;
-    bool bActuallyFilterLinearKeys;
-};
-
-class UAnimCompress_PerTrackCompression : public UAnimCompress_RemoveLinearKeys
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_PerTrackCompression");
-    float MaxZeroingThreshold;
-    float MaxPosDiffBitwise;
-    float MaxAngleDiffBitwise;
-    float MaxScaleDiffBitwise;
-    TArray<EAnimationCompressionFormat> AllowedRotationFormats;
-    TArray<EAnimationCompressionFormat> AllowedTranslationFormats;
-    TArray<EAnimationCompressionFormat> AllowedScaleFormats;
-    bool bResampleAnimation;
-    float ResampledFramerate;
-    int MinKeysForResampling;
-    bool bUseAdaptiveError;
-    bool bUseOverrideForEndEffectors;
-    int TrackHeightBias;
-    float ParentingDivisor;
-    float ParentingDivisorExponent;
-    bool bUseAdaptiveError2;
-    float RotationErrorSourceRatio;
-    float TranslationErrorSourceRatio;
-    float ScaleErrorSourceRatio;
-    float MaxErrorPerTrackRatio;
-    float PerturbationProbeSize;
-};
-
-class UAnimCompress_RemoveEverySecondKey : public UAnimCompress
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_RemoveEverySecondKey");
-    int MinKeys;
-    bool bStartAtSecondKey;
-};
-
-class UTouchInterface : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "TouchInterface");
-    TArray<FTouchInputControl> Controls;
-    float ActiveOpacity;
-    float InactiveOpacity;
-    float TimeUntilDeactive;
-    float TimeUntilReset;
-    float ActivationDelay;
-    bool bPreventRecenter;
-    float StartupDelay;
-};
-
-class UAnimCompress_RemoveTrivialKeys : public UAnimCompress
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCompress_RemoveTrivialKeys");
-    float MaxPosDiff;
-    float MaxAngleDiff;
-    float MaxScaleDiff;
-};
-
-class USoundNodeModulator : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeModulator");
-    float PitchMin;
-    float PitchMax;
-    float VolumeMin;
-    float VolumeMax;
-};
-
-class UMaterialExpressionTextureSample : public UMaterialExpressionTextureBase
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSample");
-    FExpressionInput Coordinates;
-};
-
-class UMaterialExpressionParticleSubUV : public UMaterialExpressionTextureSample
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionParticleSubUV");
-    bool bBlend;
-};
-
-class UAnimCurveCompressionCodec_UniformIndexable : public UAnimCurveCompressionCodec
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_UniformIndexable");
-};
-
-class UAnimCurveCompressionCodec_UniformlySampled : public UAnimCurveCompressionCodec
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_UniformlySampled");
-};
-
-class USoundNodeGroupControl : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeGroupControl");
-    TArray<int> GroupSizes;
-};
-
-class UAnimCurveCompressionSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimCurveCompressionSettings");
-    class UAnimCurveCompressionCodec* Codec;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Codec__UeSubobject = "CurveCompressionCodec /Script/Engine.AnimCurveCompressionCodec_CompressedRichCurve";
-    };
-};
-
-class UMaterialExpressionDistanceCullFade : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceCullFade");
-};
-
-class IAnimLayerInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimLayerInterface");
-};
-
-class UAnimMetaData : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimMetaData");
-};
-
-class USoundConcurrency : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundConcurrency");
-    UE_READONLY FSoundConcurrencySettings Concurrency;
-};
-
-class UAnimMontage : public UAnimCompositeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimMontage");
-    FAlphaBlend BlendIn;
-    float BlendInTime;
-    FAlphaBlend BlendOut;
-    float BlendOutTime;
-    float BlendOutTriggerTime;
-    FName SyncGroup;
-    int SyncSlotIndex;
-    FMarkerSyncData MarkerData;
-    TArray<FCompositeSection> CompositeSections;
-    TArray<FSlotAnimationTrack> SlotAnimTracks;
-    TArray<FBranchingPoint> BranchingPoints;
-    bool bEnableRootMotionTranslation;
-    bool bEnableRootMotionRotation;
-    bool bEnableAutoBlendOut;
-    TEnum<ERootMotionRootLock> RootMotionRootLock;
-    TArray<FBranchingPointMarker> BranchingPointMarkers;
-    TArray<int> BranchingPointStateNotifyIndices;
-    FTimeStretchCurve TimeStretchCurve;
-    FName TimeStretchCurveName;
-    UE_PURE float GetDefaultBlendOutTime() const;
-};
-
-class UMaterialExpressionDivide : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDivide");
-    FExpressionInput A;
-    FExpressionInput B;
-    float ConstA;
-    float ConstB;
-};
-
-class UAnimNotify_PauseClothingSimulation : public UAnimNotify
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotify_PauseClothingSimulation");
-};
-
-class ATriggerBox : public ATriggerBase
-{
-public:
-    UE_CLASS("/Script/Engine", "TriggerBox");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.BoxComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.BoxComponent";
-    };
-};
-
-class UAnimNotify_PlayParticleEffect : public UAnimNotify
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotify_PlayParticleEffect");
-    UE_READONLY class UParticleSystem* PSTemplate;
-    UE_READONLY FVector LocationOffset;
-    UE_READONLY FRotator RotationOffset;
-    UE_READONLY FVector Scale;
-    UE_READONLY bool Attached;
-    UE_READONLY FName SocketName;
-};
-
-class UAnimNotify_ResetClothingSimulation : public UAnimNotify
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotify_ResetClothingSimulation");
-};
-
-class UMaterialExpressionFeatureLevelSwitch : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionFeatureLevelSwitch");
-    FExpressionInput Default;
-};
-
-class UAnimNotify_ResumeClothingSimulation : public UAnimNotify
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotify_ResumeClothingSimulation");
-};
-
-class UAnimNotifyState_DisableRootMotion : public UAnimNotifyState
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotifyState_DisableRootMotion");
-};
-
-class USplineComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SplineComponent");
-    FSplineCurves SplineCurves;
-    FInterpCurveVector SplineInfo;
-    FInterpCurveQuat SplineRotInfo;
-    FInterpCurveVector SplineScaleInfo;
-    FInterpCurveFloat SplineReparamTable;
-    bool bAllowSplineEditingPerInstance;
-    int ReparamStepsPerSegment;
-    float Duration;
-    bool bStationaryEndpoints;
-    bool bSplineHasBeenEdited;
-    bool bModifiedByConstructionScript;
-    bool bInputSplinePointsToConstructionScript;
-    bool bDrawDebug;
-    bool bClosedLoop;
-    bool bLoopPositionOverride;
-    float LoopPosition;
-    FVector DefaultUpVector;
-    void AddPoint(const FSplinePoint& Point, bool bUpdateSpline);
-    void AddPoints(const TArray<FSplinePoint>& Points, bool bUpdateSpline);
-    void AddSplineLocalPoint(const FVector& Position);
-    void AddSplinePoint(const FVector& Position, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void AddSplinePointAtIndex(const FVector& Position, int Index_0, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void AddSplineWorldPoint(const FVector& Position);
-    void ClearSplinePoints(bool bUpdateSpline);
-    void RemoveSplinePoint(int Index_0, bool bUpdateSpline);
-    void SetClosedLoop(bool bInClosedLoop, bool bUpdateSpline);
-    void SetClosedLoopAtPosition(bool bInClosedLoop, float Key, bool bUpdateSpline);
-    void SetDefaultUpVector(const FVector& UpVector, TEnum<ESplineCoordinateSpace> CoordinateSpace);
-    void SetDrawDebug(bool bShow);
-    void SetLocationAtSplinePoint(int PointIndex, const FVector& InLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetRotationAtSplinePoint(int PointIndex, const FRotator& InRotation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetScaleAtSplinePoint(int PointIndex, const FVector& InScaleVector, bool bUpdateSpline);
-    void SetSelectedSplineSegmentColor(const FLinearColor& SegmentColor);
-    void SetSplineLocalPoints(const TArray<FVector>& Points);
-    void SetSplinePoints(const TArray<FVector>& Points, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetSplinePointType(int PointIndex, TEnum<ESplinePointType> Type, bool bUpdateSpline);
-    void SetSplineWorldPoints(const TArray<FVector>& Points);
-    void SetTangentAtSplinePoint(int PointIndex, const FVector& InTangent, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetTangentColor(const FLinearColor& TangentColor);
-    void SetTangentsAtSplinePoint(int PointIndex, const FVector& InArriveTangent, const FVector& InLeaveTangent, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetUnselectedSplineSegmentColor(const FLinearColor& SegmentColor);
-    void SetUpVectorAtSplinePoint(int PointIndex, const FVector& InUpVector, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
-    void SetWorldLocationAtSplinePoint(int PointIndex, const FVector& InLocation);
-    void UpdateSpline();
-    UE_PURE FVector FindDirectionClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE float FindInputKeyClosestToWorldLocation(const FVector& WorldLocation) const;
-    UE_PURE FVector FindLocationClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector FindRightVectorClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE float FindRollClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FRotator FindRotationClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector FindScaleClosestToWorldLocation(const FVector& WorldLocation) const;
-    UE_PURE FVector FindTangentClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FTransform FindTransformClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
-    UE_PURE FVector FindUpVectorClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetArriveTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetDefaultUpVector(TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetDirectionAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetDirectionAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetDirectionAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetDirectionAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE float GetDistanceAlongSplineAtSplineInputKey(float InKey) const;
-    UE_PURE float GetDistanceAlongSplineAtSplinePoint(int PointIndex) const;
-    UE_PURE float GetFloatPropertyAtSplineInputKey(float InKey, FName PropertyName) const;
-    UE_PURE float GetFloatPropertyAtSplinePoint(int Index_0, FName PropertyName) const;
-    UE_PURE float GetInputKeyAtDistanceAlongSpline(float Distance) const;
-    UE_PURE FVector GetLeaveTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    void GetLocalLocationAndTangentAtSplinePoint(int PointIndex, FVector& LocalLocation, FVector& LocalTangent) const;
-    void GetLocationAndTangentAtSplinePoint(int PointIndex, FVector& Location, FVector& Tangent, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetLocationAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetLocationAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetLocationAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetLocationAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE int GetNumberOfSplinePoints() const;
-    UE_PURE int GetNumberOfSplineSegments() const;
-    UE_PURE FVector GetRightVectorAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetRightVectorAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetRightVectorAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetRightVectorAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE float GetRollAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE float GetRollAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE float GetRollAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE float GetRollAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE FRotator GetRotationAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FRotator GetRotationAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FRotator GetRotationAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FRotator GetRotationAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE FVector GetScaleAtDistanceAlongSpline(float Distance) const;
-    UE_PURE FVector GetScaleAtSplineInputKey(float InKey) const;
-    UE_PURE FVector GetScaleAtSplinePoint(int PointIndex) const;
-    UE_PURE FVector GetScaleAtTime(float Time, bool bUseConstantVelocity) const;
-    UE_PURE float GetSplineLength() const;
-    UE_PURE TEnum<ESplinePointType> GetSplinePointType(int PointIndex) const;
-    UE_PURE FVector GetTangentAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetTangentAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetTangentAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE FTransform GetTransformAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
-    UE_PURE FTransform GetTransformAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
-    UE_PURE FTransform GetTransformAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
-    UE_PURE FTransform GetTransformAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity, bool bUseScale) const;
-    UE_PURE FVector GetUpVectorAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetUpVectorAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetUpVectorAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
-    UE_PURE FVector GetUpVectorAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
-    UE_PURE FVector GetVectorPropertyAtSplineInputKey(float InKey, FName PropertyName) const;
-    UE_PURE FVector GetVectorPropertyAtSplinePoint(int Index_0, FName PropertyName) const;
-    UE_PURE FVector GetWorldDirectionAtDistanceAlongSpline(float Distance) const;
-    UE_PURE FVector GetWorldDirectionAtTime(float Time, bool bUseConstantVelocity) const;
-    UE_PURE FVector GetWorldLocationAtDistanceAlongSpline(float Distance) const;
-    UE_PURE FVector GetWorldLocationAtSplinePoint(int PointIndex) const;
-    UE_PURE FVector GetWorldLocationAtTime(float Time, bool bUseConstantVelocity) const;
-    UE_PURE FRotator GetWorldRotationAtDistanceAlongSpline(float Distance) const;
-    UE_PURE FRotator GetWorldRotationAtTime(float Time, bool bUseConstantVelocity) const;
-    UE_PURE FVector GetWorldTangentAtDistanceAlongSpline(float Distance) const;
-    UE_PURE bool IsClosedLoop() const;
-};
-
-class UAnimNotifyState_Trail : public UAnimNotifyState
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimNotifyState_Trail");
-    UE_READONLY class UParticleSystem* PSTemplate;
-    UE_READONLY FName FirstSocketName;
-    UE_READONLY FName SecondSocketName;
-    UE_READONLY TEnum<ETrailWidthMode> WidthScaleMode;
-    UE_READONLY FName WidthScaleCurve;
-    UE_READONLY bool bRecycleSpawnedSystems;
-    class UParticleSystem* OverridePSTemplate(class USkeletalMeshComponent* MeshComp, class UAnimSequenceBase* Animation) const;
-};
-
-class UAnimSequence : public UAnimSequenceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimSequence");
-    int NumFrames;
-    TArray<FTrackToSkeletonMap> TrackToSkeletonMapTable;
-    class UAnimBoneCompressionSettings* BoneCompressionSettings;
-    class UAnimCurveCompressionSettings* CurveCompressionSettings;
-    TEnum<EAdditiveAnimationType> AdditiveAnimType;
-    TEnum<EAdditiveBasePoseType> RefPoseType;
-    class UAnimSequence* RefPoseSeq;
-    int RefFrameIndex;
-    FName RetargetSource;
-    TArray<FTransform> RetargetSourceAssetReferencePose;
-    TEnum<EAnimInterpolationType> Interpolation;
-    bool bEnableRootMotion;
-    TEnum<ERootMotionRootLock> RootMotionRootLock;
-    bool bForceRootLock;
-    bool bUseNormalizedRootMotionScale;
-    bool bRootMotionSettingsCopiedFromMontage;
-    TArray<FAnimSyncMarker> AuthoredSyncMarkers;
-    TArray<FBakedCustomAttributePerBoneData> BakedPerBoneCustomAttributeData;
-};
-
-class UMaterialExpressionFontSample : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionFontSample");
-    class UFont* Font;
-    int FontTexturePage;
-};
-
-class UMaterialExpressionFontSampleParameter : public UMaterialExpressionFontSample
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionFontSampleParameter");
-    FName ParameterName;
-    FGuid ExpressionGUID;
-    FName Group;
-};
-
-class UAnimSet : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimSet");
-    bool bAnimRotationOnly;
-    TArray<FName> TrackBoneNames;
-    TArray<FAnimSetMeshLinkup> LinkupCache;
-    TArray<uint8> BoneUseAnimTranslation;
-    TArray<uint8> ForceUseMeshTranslation;
-    TArray<FName> UseTranslationBoneNames;
-    TArray<FName> ForceMeshTranslationBoneNames;
-    FName PreviewSkelMeshName;
-    FName BestRatioSkelMeshName;
-};
-
-class UAnimStateMachineTypes : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimStateMachineTypes");
-};
-
-class UAnimStreamable : public UAnimSequenceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AnimStreamable");
-    int NumFrames;
-    TEnum<EAnimInterpolationType> Interpolation;
-    FName RetargetSource;
-    class UAnimBoneCompressionSettings* BoneCompressionSettings;
-    class UAnimCurveCompressionSettings* CurveCompressionSettings;
-    bool bEnableRootMotion;
-    TEnum<ERootMotionRootLock> RootMotionRootLock;
-    bool bForceRootLock;
-    bool bUseNormalizedRootMotionScale;
-};
-
-class UApplicationLifecycleComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ApplicationLifecycleComponent");
-    TMulticastInlineDelegate<void()> ApplicationWillDeactivateDelegate;
-    TMulticastInlineDelegate<void()> ApplicationHasReactivatedDelegate;
-    TMulticastInlineDelegate<void()> ApplicationWillEnterBackgroundDelegate;
-    TMulticastInlineDelegate<void()> ApplicationHasEnteredForegroundDelegate;
-    TMulticastInlineDelegate<void()> ApplicationWillTerminateDelegate;
-    TMulticastInlineDelegate<void()> ApplicationShouldUnloadResourcesDelegate;
-    TMulticastInlineDelegate<void(TArray<FString> StartupArguments)> ApplicationReceivedStartupArgumentsDelegate;
-    TMulticastInlineDelegate<void(ETemperatureSeverityType Severity)> OnTemperatureChangeDelegate;
-    TMulticastInlineDelegate<void(bool bInLowPowerMode)> OnLowPowerModeDelegate;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* ApplicationWillDeactivateDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationHasReactivatedDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationWillEnterBackgroundDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationHasEnteredForegroundDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationWillTerminateDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationShouldUnloadResourcesDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationReceivedStartupArgumentsDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* OnTemperatureChangeDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* OnLowPowerModeDelegate__UeDispatcher = "Assignable";
-    };
-};
-
-class UMaterialExpressionArccosineFast : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArccosineFast");
-    FExpressionInput Input;
-};
-
-class USoundAttenuation : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundAttenuation");
-    UE_READONLY FSoundAttenuationSettings Attenuation;
-};
-
-class UArrowComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ArrowComponent");
-    FColor ArrowColor;
-    float ArrowSize;
-    float ArrowLength;
-    float ScreenSize;
-    bool bIsScreenSizeScaled;
-    bool bTreatAsASprite;
-    void SetArrowColor(FLinearColor NewColor);
-};
-
-class UAssetExportTask : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AssetExportTask");
-    class UObject* Object;
-    class UExporter* Exporter;
-    FString Filename;
-    bool bSelected;
-    bool bReplaceIdentical;
-    bool bPrompt;
-    bool bAutomated;
-    bool bUseFileArchive;
-    bool bWriteEmptyFiles;
-    TArray<class UObject*> IgnoreObjectList;
-    class UObject* options;
-    TArray<FString> Errors;
-};
-
-class UAssetManagerSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "AssetManagerSettings");
-    TArray<FPrimaryAssetTypeInfo> PrimaryAssetTypesToScan;
-    TArray<FDirectoryPath> DirectoriesToExclude;
-    TArray<FPrimaryAssetRulesOverride> PrimaryAssetRules;
-    TArray<FPrimaryAssetRulesCustomOverride> CustomPrimaryAssetRules;
-    bool bOnlyCookProductionAssets;
-    bool bShouldManagerDetermineTypeAndName;
-    bool bShouldGuessTypeAndNameInEditor;
-    bool bShouldAcquireMissingChunksOnLoad;
-    TArray<FAssetManagerRedirect> PrimaryAssetIdRedirects;
-    TArray<FAssetManagerRedirect> PrimaryAssetTypeRedirects;
-    TArray<FAssetManagerRedirect> AssetPathRedirects;
-    TSet<FName> MetaDataTagsForAssetRegistry;
-};
-
-class UAsyncActionHandleSaveGame : public UBlueprintAsyncActionBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AsyncActionHandleSaveGame");
-    TMulticastInlineDelegate<void(class USaveGame* SaveGame, bool bSuccess)> Completed;
-    class USaveGame* SaveGameObject;
-    static class UAsyncActionHandleSaveGame* AsyncLoadGameFromSlot(class UObject* WorldContextObject, FString slotName, int UserIndex);
-    static class UAsyncActionHandleSaveGame* AsyncLoadGameFromSlot(FString slotName, int UserIndex);
-    static class UAsyncActionHandleSaveGame* AsyncSaveGameToSlot(class UObject* WorldContextObject, class USaveGame* SaveGameObject_0, FString slotName, int UserIndex);
-    static class UAsyncActionHandleSaveGame* AsyncSaveGameToSlot(class USaveGame* SaveGameObject_0, FString slotName, int UserIndex);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
-};
-
-class UAsyncActionLoadPrimaryAsset : public UAsyncActionLoadPrimaryAssetBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAsset");
-    TMulticastInlineDelegate<void(class UObject* Loaded)> Completed;
-    static class UAsyncActionLoadPrimaryAsset* AsyncLoadPrimaryAsset(class UObject* WorldContextObject, FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
-    static class UAsyncActionLoadPrimaryAsset* AsyncLoadPrimaryAsset(FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
-};
-
-class UAsyncActionLoadPrimaryAssetList : public UAsyncActionLoadPrimaryAssetBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetList");
-    TMulticastInlineDelegate<void(TArray<class UObject*> Loaded)> Completed;
-    static class UAsyncActionLoadPrimaryAssetList* AsyncLoadPrimaryAssetList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
-    static class UAsyncActionLoadPrimaryAssetList* AsyncLoadPrimaryAssetList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
-};
-
-class UAsyncActionLoadPrimaryAssetClassList : public UAsyncActionLoadPrimaryAssetBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetClassList");
-    TMulticastInlineDelegate<void(TArray<TSubclassOf<class UObject>> Loaded)> Completed;
-    static class UAsyncActionLoadPrimaryAssetClassList* AsyncLoadPrimaryAssetClassList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
-    static class UAsyncActionLoadPrimaryAssetClassList* AsyncLoadPrimaryAssetClassList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
-};
-
-class AWindDirectionalSource : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "WindDirectionalSource");
-    UE_READONLY class UWindDirectionalSourceComponent* Component;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Component__UeSubobject = "WindDirectionalSourceComponent0 /Script/Engine.WindDirectionalSourceComponent";
-        static constexpr const char* RootComponent__UeSubobject = "WindDirectionalSourceComponent0 /Script/Engine.WindDirectionalSourceComponent";
-    };
-};
-
-class UAsyncActionChangePrimaryAssetBundles : public UAsyncActionLoadPrimaryAssetBase
-{
-public:
-    UE_CLASS("/Script/Engine", "AsyncActionChangePrimaryAssetBundles");
-    TMulticastInlineDelegate<void()> Completed;
-    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForMatchingPrimaryAssets(class UObject* WorldContextObject, const TArray<FName>& NewBundles, const TArray<FName>& OldBundles);
-    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForMatchingPrimaryAssets(const TArray<FName>& NewBundles, const TArray<FName>& OldBundles);
-    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForPrimaryAssetList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& AddBundles, const TArray<FName>& RemoveBundles);
-    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForPrimaryAssetList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& AddBundles, const TArray<FName>& RemoveBundles);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Completed__UeDispatcher = "Assignable";
-    };
-};
-
-class AAtmosphericFog : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "AtmosphericFog");
-    UE_READONLY class UAtmosphericFogComponent* AtmosphericFogComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* AtmosphericFogComponent__UeSubobject = "AtmosphericFogComponent0 /Script/Engine.AtmosphericFogComponent";
-        static constexpr const char* RootComponent__UeSubobject = "AtmosphericFogComponent0 /Script/Engine.AtmosphericFogComponent";
-    };
-};
-
-class UMaterialExpressionBlendMaterialAttributes : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionBlendMaterialAttributes");
-    FMaterialAttributesInput A;
-    FMaterialAttributesInput B;
-    FExpressionInput alpha;
-    TEnum<EMaterialAttributeBlend> PixelAttributeBlendType;
-    TEnum<EMaterialAttributeBlend> VertexAttributeBlendType;
-};
-
-class UAtmosphericFogComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "AtmosphericFogComponent");
-    float SunMultiplier;
-    float FogMultiplier;
-    float DensityMultiplier;
-    float DensityOffset;
-    float DistanceScale;
-    float AltitudeScale;
-    float DistanceOffset;
-    float GroundOffset;
-    float StartDistance;
-    float SunDiscScale;
-    UE_READONLY float DefaultBrightness;
-    UE_READONLY FColor DefaultLightColor;
-    UE_READONLY bool bDisableSunDisk;
-    UE_READONLY bool bAtmosphereAffectsSunIlluminance;
-    UE_READONLY bool bDisableGroundScattering;
-    UE_READONLY FAtmospherePrecomputeParameters PrecomputeParams;
-    class UTexture2D* TransmittanceTexture;
-    class UTexture2D* IrradianceTexture;
-    void DisableGroundScattering(bool NewGroundScattering);
-    void DisableSunDisk(bool NewSunDisk);
-    void SetAltitudeScale(float NewAltitudeScale);
-    void SetDefaultBrightness(float NewBrightness);
-    void SetDefaultLightColor(FLinearColor NewLightColor);
-    void SetDensityMultiplier(float NewDensityMultiplier);
-    void SetDensityOffset(float NewDensityOffset);
-    void SetDistanceOffset(float NewDistanceOffset);
-    void SetDistanceScale(float NewDistanceScale);
-    void SetFogMultiplier(float NewFogMultiplier);
-    void SetPrecomputeParams(float DensityHeight, int MaxScatteringOrder, int InscatterAltitudeSampleNum);
-    void SetStartDistance(float NewStartDistance);
-    void SetSunMultiplier(float NewSunMultiplier);
-    void StartPrecompute();
-};
-
-class UFloatingPawnMovement : public UPawnMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "FloatingPawnMovement");
-    float MaxSpeed;
-    float Acceleration;
-    float Deceleration;
-    float TurningBoost;
-    bool bPositionCorrected;
-};
-
-class USpectatorPawnMovement : public UFloatingPawnMovement
-{
-public:
-    UE_CLASS("/Script/Engine", "SpectatorPawnMovement");
-    bool bIgnoreTimeDilation;
-};
-
-class UAudioBus : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AudioBus");
-    TEnum<EAudioBusChannels> AudioBusChannels;
-};
-
-class UAudioSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "AudioSettings");
-    FSoftObjectPath DefaultSoundClassName;
-    FSoftObjectPath DefaultMediaSoundClassName;
-    FSoftObjectPath DefaultSoundConcurrencyName;
-    FSoftObjectPath DefaultBaseSoundMix;
-    FSoftObjectPath VoiPSoundClass;
-    FSoftObjectPath MasterSubmix;
-    FSoftObjectPath BaseDefaultSubmix;
-    FSoftObjectPath ReverbSubmix;
-    FSoftObjectPath EQSubmix;
-    TEnum<EVoiceSampleRate> VoiPSampleRate;
-    float DefaultReverbSendLevel;
-    int MaximumConcurrentStreams;
-    float GlobalMinPitchScale;
-    float GlobalMaxPitchScale;
-    TArray<FAudioQualitySettings> QualityLevels;
-    bool bAllowPlayWhenSilent;
-    bool bDisableMasterEQ;
-    bool bAllowCenterChannel3DPanning;
-    uint32 NumStoppingSources;
-    TEnum<EPanningMethod> PanningMethod;
-    TEnum<EMonoChannelUpmixMethod> MonoChannelUpmixMethod;
-    FString DialogueFilenameFormat;
-    TArray<FSoundDebugEntry> DebugSounds;
-    TArray<FDefaultAudioBusSettings> DefaultAudioBuses;
-    class USoundClass* DefaultSoundClass;
-    class USoundClass* DefaultMediaSoundClass;
-    class USoundConcurrency* DefaultSoundConcurrency;
-};
-
-class UStereoLayerShapeCylinder : public UStereoLayerShape
-{
-public:
-    UE_CLASS("/Script/Engine", "StereoLayerShapeCylinder");
-    UE_READONLY float Radius;
-    UE_READONLY float OverlayArc;
-    UE_READONLY int Height;
-    void SetHeight(int InHeight);
-    void SetOverlayArc(float InOverlayArc);
-    void SetRadius(float InRadius);
-};
-
-class UMaterialExpressionMaterialFunctionCall : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialFunctionCall");
-    class UMaterialFunctionInterface* MaterialFunction;
-    FMaterialParameterInfo FunctionParameterInfo;
-};
-
-class AAudioVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "AudioVolume");
-    UE_READONLY float Priority;
-    UE_READONLY bool bEnabled;
-    UE_READONLY FReverbSettings Settings;
-    UE_READONLY FInteriorSettings AmbientZoneSettings;
-    UE_READONLY TArray<FAudioVolumeSubmixSendSettings> SubmixSendSettings;
-    UE_READONLY TArray<FAudioVolumeSubmixOverrideSettings> SubmixOverrideSettings;
-    void OnRep_bEnabled();
-    void SetEnabled(bool bNewEnabled);
-    void SetInteriorSettings(const FInteriorSettings& NewInteriorSettings);
-    void SetPriority(float NewPriority);
-    void SetReverbSettings(const FReverbSettings& NewReverbSettings);
-    void SetSubmixOverrideSettings(const TArray<FAudioVolumeSubmixOverrideSettings>& NewSubmixOverrideSettings);
-    void SetSubmixSendSettings(const TArray<FAudioVolumeSubmixSendSettings>& NewSubmixSendSettings);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class UAutoDestroySubsystem : public UTickableWorldSubsystem
-{
-public:
-    UE_CLASS("/Script/Engine", "AutoDestroySubsystem");
-    TArray<class AActor*> ActorsToPoll;
-    void OnActorEndPlay(class AActor* Actor, TEnum<EEndPlayReason> EndPlayReason);
-    static UAutoDestroySubsystem* Get(class UObject* WorldContextObject = nullptr);
-};
-
-class USoundSubmixBase : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundSubmixBase");
-    UE_READONLY TArray<class USoundSubmixBase*> ChildSubmixes;
-};
-
-class USoundSubmixWithParentBase : public USoundSubmixBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundSubmixWithParentBase");
-    UE_READONLY class USoundSubmixBase* ParentSubmix;
-};
-
-class USoundSubmix : public USoundSubmixWithParentBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundSubmix");
-    UE_READONLY bool bMuteWhenBackgrounded;
-    UE_READONLY TArray<class USoundEffectSubmixPreset*> SubmixEffectChain;
-    class USoundfieldEncodingSettingsBase* AmbisonicsPluginSettings;
-    int EnvelopeFollowerAttackTime;
-    int EnvelopeFollowerReleaseTime;
-    TEnum<EGainParamMode> GainMode;
-    float OutputVolume;
-    float WetLevel;
-    float DryLevel;
-    FSoundModulationDestinationSettings OutputVolumeModulation;
-    FSoundModulationDestinationSettings WetLevelModulation;
-    FSoundModulationDestinationSettings DryLevelModulation;
-    TMulticastInlineDelegate<void(class USoundWave* ResultingSoundWave)> OnSubmixRecordedFileDone;
-    void AddEnvelopeFollowerDelegate(class UObject* WorldContextObject, TDelegate<void(TArray<float> Envelope)> OnSubmixEnvelopeBP);
-    void AddEnvelopeFollowerDelegate(TDelegate<void(TArray<float> Envelope)> OnSubmixEnvelopeBP);
-    void AddSpectralAnalysisDelegate(class UObject* WorldContextObject, const TArray<FSoundSubmixSpectralAnalysisBandSettings>& InBandSettings, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP, float UpdateRate, float DecibelNoiseFloor, bool bDoNormalize, bool bDoAutoRange, float AutoRangeAttackTime, float AutoRangeReleaseTime);
-    void AddSpectralAnalysisDelegate(const TArray<FSoundSubmixSpectralAnalysisBandSettings>& InBandSettings, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP, float UpdateRate, float DecibelNoiseFloor, bool bDoNormalize, bool bDoAutoRange, float AutoRangeAttackTime, float AutoRangeReleaseTime);
-    void RemoveSpectralAnalysisDelegate(class UObject* WorldContextObject, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP);
-    void RemoveSpectralAnalysisDelegate(TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP);
-    void SetSubmixOutputVolume(class UObject* WorldContextObject, float InOutputVolume);
-    void SetSubmixOutputVolume(float InOutputVolume);
-    void StartEnvelopeFollowing(class UObject* WorldContextObject);
-    void StartEnvelopeFollowing();
-    void StartRecordingOutput(class UObject* WorldContextObject, float ExpectedDuration);
-    void StartRecordingOutput(float ExpectedDuration);
-    void StartSpectralAnalysis(class UObject* WorldContextObject, TEnum<EFFTSize> FFTSize, TEnum<EFFTPeakInterpolationMethod> InterpolationMethod, TEnum<EFFTWindowType> WindowType, float HopSize, TEnum<EAudioSpectrumType> SpectrumType);
-    void StartSpectralAnalysis(TEnum<EFFTSize> FFTSize, TEnum<EFFTPeakInterpolationMethod> InterpolationMethod, TEnum<EFFTWindowType> WindowType, float HopSize, TEnum<EAudioSpectrumType> SpectrumType);
-    void StopEnvelopeFollowing(class UObject* WorldContextObject);
-    void StopEnvelopeFollowing();
-    void StopRecordingOutput(class UObject* WorldContextObject, TEnum<EAudioRecordingExportType> ExportType, FString Name_0, FString Path, class USoundWave* ExistingSoundWaveToOverwrite);
-    void StopRecordingOutput(TEnum<EAudioRecordingExportType> ExportType, FString Name_0, FString Path, class USoundWave* ExistingSoundWaveToOverwrite);
-    void StopSpectralAnalysis(class UObject* WorldContextObject);
-    void StopSpectralAnalysis();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnSubmixRecordedFileDone__UeDispatcher = "Assignable";
-    };
-};
-
-class UAvoidanceManager : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "AvoidanceManager");
-    float DefaultTimeToLive;
-    float LockTimeAfterAvoid;
-    float LockTimeAfterClean;
-    float DeltaTimeToPredict;
-    float ArtificialRadiusExpansion;
-    float TestHeightDifference;
-    float HeightCheckMargin;
-    FVector GetAvoidanceVelocityForComponent(class UMovementComponent* MovementComp);
-    int GetNewAvoidanceUID();
-    int GetObjectCount();
-    bool RegisterMovementComponent(class UMovementComponent* MovementComp, float AvoidanceWeight);
-};
-
-class UMaterialExpressionMin : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionMin");
-    FExpressionInput A;
-    FExpressionInput B;
-    float ConstA;
-    float ConstB;
-};
-
-class ABandwidthTestActor : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "BandwidthTestActor");
-    FBandwidthTestGenerator BandwidthGenerator;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BandwidthGenerator__Replicated = ":";
-    };
-};
-
-class IBlendableInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "BlendableInterface");
-};
-
-class USoundNodeDistanceCrossFade : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeDistanceCrossFade");
-    TArray<FDistanceDatum> CrossFadeInput;
-};
-
-class USkeleton : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Skeleton");
-    TArray<FBoneNode> BoneTree;
-    TArray<FTransform> RefLocalPoses;
-    FGuid VirtualBoneGuid;
-    TArray<FVirtualBone> VirtualBones;
-    TArray<class USkeletalMeshSocket*> Sockets;
-    FSmartNameContainer SmartNames;
-    TArray<class UBlendProfile*> BlendProfiles;
-    TArray<FAnimSlotGroup> SlotGroups;
-    TArray<class UAssetUserData*> AssetUserData;
-};
-
-class UMaterialExpressionNamedRerouteBase : public UMaterialExpressionRerouteBase
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteBase");
-};
-
-class UMaterialExpressionNamedRerouteDeclaration : public UMaterialExpressionNamedRerouteBase
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteDeclaration");
-    FExpressionInput Input;
-    FName Name_0;
-    FGuid VariableGuid;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Name_0__UeName = "Name";
-    };
-};
-
-class UBlendProfile : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "BlendProfile");
-    class USkeleton* OwningSkeleton;
-    TArray<FBlendProfileBoneEntry> ProfileEntries;
-};
-
-class ABlockingVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "BlockingVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class UBlueprintExtension : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "BlueprintExtension");
-};
-
-class UMaterialExpressionObjectBounds : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionObjectBounds");
-};
-
-class UBlueprintPathsLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "BlueprintPathsLibrary");
-    UE_PURE static FString AutomationDir();
-    UE_PURE static FString AutomationLogDir();
-    UE_PURE static FString AutomationTransientDir();
-    UE_PURE static FString BugItDir();
-    UE_PURE static FString ChangeExtension(FString InPath, FString InNewExtension);
-    UE_PURE static FString CloudDir();
-    static bool CollapseRelativeDirectories(FString InPath, FString& outPath);
-    UE_PURE static FString Combine(const TArray<FString>& InPaths);
-    UE_PURE static FString ConvertFromSandboxPath(FString InPath, FString InSandboxName);
-    UE_PURE static FString ConvertRelativePathToFull(FString InPath, FString InBasePath);
-    UE_PURE static FString ConvertToSandboxPath(FString InPath, FString InSandboxName);
-    static FString CreateTempFilename(FString Path, FString Prefix, FString Extension);
-    UE_PURE static FString DiffDir();
-    UE_PURE static bool DirectoryExists(FString InPath);
-    UE_PURE static FString EngineConfigDir();
-    UE_PURE static FString EngineContentDir();
-    UE_PURE static FString EngineDir();
-    UE_PURE static FString EngineIntermediateDir();
-    UE_PURE static FString EnginePluginsDir();
-    UE_PURE static FString EngineSavedDir();
-    UE_PURE static FString EngineSourceDir();
-    UE_PURE static FString EngineUserDir();
-    UE_PURE static FString EngineVersionAgnosticUserDir();
-    UE_PURE static FString EnterpriseDir();
-    UE_PURE static FString EnterpriseFeaturePackDir();
-    UE_PURE static FString EnterprisePluginsDir();
-    UE_PURE static FString FeaturePackDir();
-    UE_PURE static bool FileExists(FString InPath);
-    UE_PURE static FString GameAgnosticSavedDir();
-    UE_PURE static FString GameDevelopersDir();
-    UE_PURE static FString GameSourceDir();
-    UE_PURE static FString GameUserDeveloperDir();
-    UE_PURE static FString GeneratedConfigDir();
-    UE_PURE static FString GetBaseFilename(FString InPath, bool bRemovePath);
-    UE_PURE static FString GetCleanFilename(FString InPath);
-    UE_PURE static TArray<FString> GetEditorLocalizationPaths();
-    UE_PURE static TArray<FString> GetEngineLocalizationPaths();
-    UE_PURE static FString GetExtension(FString InPath, bool bIncludeDot);
-    UE_PURE static TArray<FString> GetGameLocalizationPaths();
-    UE_PURE static FString GetInvalidFileSystemChars();
-    UE_PURE static FString GetPath(FString InPath);
-    UE_PURE static FString GetProjectFilePath();
-    UE_PURE static TArray<FString> GetPropertyNameLocalizationPaths();
-    UE_PURE static FString GetRelativePathToRoot();
-    UE_PURE static TArray<FString> GetRestrictedFolderNames();
-    UE_PURE static TArray<FString> GetToolTipLocalizationPaths();
-    UE_PURE static bool HasProjectPersistentDownloadDir();
-    UE_PURE static bool IsDrive(FString InPath);
-    UE_PURE static bool IsProjectFilePathSet();
-    UE_PURE static bool IsRelative(FString InPath);
-    UE_PURE static bool IsRestrictedPath(FString InPath);
-    UE_PURE static bool IsSamePath(FString PathA, FString PathB);
-    UE_PURE static FString LaunchDir();
-    static bool MakePathRelativeTo(FString InPath, FString InRelativeTo, FString& outPath);
-    static void MakePlatformFilename(FString InPath, FString& outPath);
-    static void MakeStandardFilename(FString InPath, FString& outPath);
-    UE_PURE static FString MakeValidFileName(FString inString, FString InReplacementChar);
-    static void NormalizeDirectoryName(FString InPath, FString& outPath);
-    static void NormalizeFilename(FString InPath, FString& outPath);
-    UE_PURE static FString ProfilingDir();
-    UE_PURE static FString ProjectConfigDir();
-    UE_PURE static FString ProjectContentDir();
-    UE_PURE static FString ProjectDir();
-    UE_PURE static FString ProjectIntermediateDir();
-    UE_PURE static FString ProjectLogDir();
-    UE_PURE static FString ProjectModsDir();
-    UE_PURE static FString ProjectPersistentDownloadDir();
-    UE_PURE static FString ProjectPluginsDir();
-    UE_PURE static FString ProjectSavedDir();
-    UE_PURE static FString ProjectUserDir();
-    static void RemoveDuplicateSlashes(FString InPath, FString& outPath);
-    UE_PURE static FString RootDir();
-    UE_PURE static FString SandboxesDir();
-    UE_PURE static FString ScreenShotDir();
-    UE_PURE static FString SetExtension(FString InPath, FString InNewExtension);
-    static void SetProjectFilePath(FString NewGameProjectFilePath);
-    UE_PURE static FString ShaderWorkingDir();
-    UE_PURE static bool ShouldSaveToUserDir();
-    UE_PURE static FString SourceConfigDir();
-    static void Split(FString InPath, FString& PathPart, FString& FilenamePart, FString& ExtensionPart);
-    static void ValidatePath(FString InPath, bool& bDidSucceed, FText& OutReason);
-    UE_PURE static FString VideoCaptureDir();
-};
-
-class UEndpointSubmix : public USoundSubmixBase
-{
-public:
-    UE_CLASS("/Script/Engine", "EndpointSubmix");
-    FName EndpointType;
-    TSubclassOf<class UAudioEndpointSettingsBase> EndpointSettingsClass;
-    class UAudioEndpointSettingsBase* EndpointSettings;
-};
-
-class UPlatformGameInstance : public UGameInstance
-{
-public:
-    UE_CLASS("/Script/Engine", "PlatformGameInstance");
-    TMulticastInlineDelegate<void()> ApplicationWillDeactivateDelegate;
-    TMulticastInlineDelegate<void()> ApplicationHasReactivatedDelegate;
-    TMulticastInlineDelegate<void()> ApplicationWillEnterBackgroundDelegate;
-    TMulticastInlineDelegate<void()> ApplicationHasEnteredForegroundDelegate;
-    TMulticastInlineDelegate<void()> ApplicationWillTerminateDelegate;
-    TMulticastInlineDelegate<void()> ApplicationShouldUnloadResourcesDelegate;
-    TMulticastInlineDelegate<void(TArray<FString> StartupArguments)> ApplicationReceivedStartupArgumentsDelegate;
-    TMulticastInlineDelegate<void(TArray<uint8> inArray)> ApplicationRegisteredForRemoteNotificationsDelegate;
-    TMulticastInlineDelegate<void(int inInt)> ApplicationRegisteredForUserNotificationsDelegate;
-    TMulticastInlineDelegate<void(FString inString)> ApplicationFailedToRegisterForRemoteNotificationsDelegate;
-    TMulticastInlineDelegate<void(FString inString, EApplicationState inAppState)> ApplicationReceivedRemoteNotificationDelegate;
-    TMulticastInlineDelegate<void(FString inString, int inInt, EApplicationState inAppState)> ApplicationReceivedLocalNotificationDelegate;
-    TMulticastInlineDelegate<void(EScreenOrientation inScreenOrientation)> ApplicationReceivedScreenOrientationChangedNotificationDelegate;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00000000 /Script/CoreUObject.Object Game";
-        static constexpr const char* ApplicationWillDeactivateDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationHasReactivatedDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationWillEnterBackgroundDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationHasEnteredForegroundDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationWillTerminateDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationShouldUnloadResourcesDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationReceivedStartupArgumentsDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationRegisteredForRemoteNotificationsDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationRegisteredForUserNotificationsDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationFailedToRegisterForRemoteNotificationsDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationReceivedRemoteNotificationDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationReceivedLocalNotificationDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* ApplicationReceivedScreenOrientationChangedNotificationDelegate__UeDispatcher = "Assignable";
-    };
-};
-
-class UBlueprintPlatformLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "BlueprintPlatformLibrary");
-    static void CancelLocalNotification(FString ActivationEvent);
-    static void CancelLocalNotificationById(int NotificationId);
-    static void ClearAllLocalNotifications();
-    UE_PURE static TEnum<EScreenOrientation> GetDeviceOrientation();
-    static void GetLaunchNotification(bool& NotificationLaunchedApp, FString& ActivationEvent, int& FireDate);
-    static int ScheduleLocalNotificationAtTime(const FDateTime& FireDateTime, bool LocalTime, const FText& Title, const FText& Body, const FText& Action, FString ActivationEvent);
-    static int ScheduleLocalNotificationBadgeAtTime(const FDateTime& FireDateTime, bool LocalTime, FString ActivationEvent);
-    static void ScheduleLocalNotificationBadgeFromNow(int inSecondsFromNow, FString ActivationEvent);
-    static int ScheduleLocalNotificationFromNow(int inSecondsFromNow, const FText& Title, const FText& Body, const FText& Action, FString ActivationEvent);
-};
-
-class UMaterialExpressionSpeedTree : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSpeedTree");
-    FExpressionInput GeometryInput;
-    FExpressionInput WindInput;
-    FExpressionInput LODInput;
-    FExpressionInput ExtraBendWS;
-    TEnum<ESpeedTreeGeometryType> GeometryType;
-    TEnum<ESpeedTreeWindType> WindType;
-    TEnum<ESpeedTreeLODType> LODType;
-    float BillboardThreshold;
-    bool bAccurateWindVelocities;
-};
-
-class UBodySetup : public UBodySetupCore
-{
-public:
-    UE_CLASS("/Script/Engine", "BodySetup");
-    FKAggregateGeom AggGeom;
-    bool bAlwaysFullAnimWeight;
-    bool bConsiderForBounds;
-    bool bMeshCollideAll;
-    bool bDoubleSidedGeometry;
-    bool bGenerateNonMirroredCollision;
-    bool bSharedCookedData;
-    bool bGenerateMirroredCollision;
-    bool bSupportUVsAndFaceRemap;
-    class UPhysicalMaterial* PhysMaterial;
-    FWalkableSlopeOverride WalkableSlopeOverride;
-    FBodyInstance DefaultInstance;
-    FVector BuildScale3D;
-};
-
-class UBoneMaskFilter : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "BoneMaskFilter");
-    TArray<FInputBlendPose> BlendPoses;
-};
-
-class UBookMark : public UBookmarkBase
-{
-public:
-    UE_CLASS("/Script/Engine", "BookMark");
-    FVector Location;
-    FRotator Rotation;
-    TArray<FString> HiddenLevels;
-};
-
-class UBoundsCopyComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "BoundsCopyComponent");
-    TSoftObjectPtr<class AActor> BoundsSourceActor;
-    bool bUseCollidingComponentsForSourceBounds;
-    bool bKeepOwnBoundsScale;
-    bool bUseCollidingComponentsForOwnBounds;
-    FTransform PostTransform;
-    bool bCopyXBounds;
-    bool bCopyYBounds;
-    bool bCopyZBounds;
-};
-
-class ABoxReflectionCapture : public AReflectionCapture
-{
-public:
-    UE_CLASS("/Script/Engine", "BoxReflectionCapture");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CaptureComponent__UeSubobject = "NewReflectionComponent /Script/Engine.BoxReflectionCaptureComponent";
-    };
-};
-
-class UMaterialExpressionStaticBoolParameter : public UMaterialExpressionParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionStaticBoolParameter");
-    bool DefaultValue;
-};
-
-class UMaterialExpressionStaticSwitchParameter : public UMaterialExpressionStaticBoolParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionStaticSwitchParameter");
-};
-
-class UBoxReflectionCaptureComponent : public UReflectionCaptureComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "BoxReflectionCaptureComponent");
-    float BoxTransitionDistance;
-    class UBoxComponent* PreviewInfluenceBox;
-    class UBoxComponent* PreviewCaptureBox;
-};
-
-class UVectorField : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "VectorField");
-    FBox Bounds;
-    float Intensity;
-};
-
-class UVectorFieldAnimated : public UVectorField
-{
-public:
-    UE_CLASS("/Script/Engine", "VectorFieldAnimated");
-    class UTexture2D* Texture;
-    TEnum<EVectorFieldConstructionOp> ConstructionOp;
-    int VolumeSizeX;
-    int VolumeSizeY;
-    int VolumeSizeZ;
-    int SubImagesX;
-    int SubImagesY;
-    int FrameCount;
-    float FramesPerSecond;
-    bool bLoop;
-    class UVectorFieldStatic* NoiseField;
-    float NoiseScale;
-    float NoiseMax;
-};
-
-class UMaterialExpressionTangentOutput : public UMaterialExpressionCustomOutput
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTangentOutput");
-    FExpressionInput Input;
-};
-
-class UBrushComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "BrushComponent");
-    class UModel* Brush;
-    class UBodySetup* BrushBodySetup;
-};
-
-class ABrushShape : public ABrush
-{
-public:
-    UE_CLASS("/Script/Engine", "BrushShape");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class UTimelineComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "TimelineComponent");
-    FTimeline TheTimeline;
-    bool bIgnoreTimeDilation;
-    void OnRep_Timeline();
-    void Play();
-    void PlayFromStart();
-    void Reverse();
-    void ReverseFromEnd();
-    void SetFloatCurve(class UCurveFloat* NewFloatCurve, FName FloatTrackName);
-    void SetIgnoreTimeDilation(bool bNewIgnoreTimeDilation);
-    void SetLinearColorCurve(class UCurveLinearColor* NewLinearColorCurve, FName LinearColorTrackName);
-    void SetLooping(bool bNewLooping);
-    void SetNewTime(float newTime);
-    void SetPlaybackPosition(float NewPosition, bool bFireEvents, bool bFireUpdate);
-    void SetPlayRate(float NewRate);
-    void SetTimelineLength(float NewLength);
-    void SetTimelineLengthMode(TEnum<ETimelineLengthMode> NewLengthMode);
-    void SetVectorCurve(class UCurveVector* NewVectorCurve, FName VectorTrackName);
-    void Stop();
-    UE_PURE bool GetIgnoreTimeDilation() const;
-    UE_PURE float GetPlaybackPosition() const;
-    UE_PURE float GetPlayRate() const;
-    UE_PURE float GetTimelineLength() const;
-    UE_PURE bool IsLooping() const;
-    UE_PURE bool IsPlaying() const;
-    UE_PURE bool IsReversing() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* TheTimeline__Replicated = "OnRep_Timeline:";
-    };
-};
-
-class UButtonStyleAsset : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ButtonStyleAsset");
-    FButtonStyle ButtonStyle;
-};
-
-class ACameraBlockingVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "CameraBlockingVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
     };
 };
 
@@ -19947,45 +17391,786 @@ public:
     UE_PURE static int Xor_IntInt(int A, int B);
 };
 
-class UUserDefinedEnum : public UEnum
+class UMaterialExpressionDDX : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "UserDefinedEnum");
-    TMap<FName, FText> DisplayNameMap;
+    UE_CLASS("/Script/Engine", "MaterialExpressionDDX");
+    FExpressionInput Value;
 };
 
-class UMaterialExpressionPerInstanceRandom : public UMaterialExpression
+class UMaterialExpressionDDY : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPerInstanceRandom");
+    UE_CLASS("/Script/Engine", "MaterialExpressionDDY");
+    FExpressionInput Value;
 };
 
-class UCameraModifier : public UObject
+class AGameSession : public AInfo
 {
 public:
-    UE_CLASS("/Script/Engine", "CameraModifier");
-    bool bDebug;
-    UE_READONLY bool bExclusive;
-    UE_READONLY uint8 Priority;
-    UE_READONLY class APlayerCameraManager* CameraOwner;
-    UE_READONLY float AlphaInTime;
-    UE_READONLY float AlphaOutTime;
-    UE_READONLY float alpha;
-    UE_COSMETIC void BlueprintModifyCamera(float DeltaTime, FVector ViewLocation, FRotator ViewRotation, float FOV, FVector& NewViewLocation, FRotator& NewViewRotation, float& NewFOV);
-    UE_COSMETIC void BlueprintModifyPostProcess(float DeltaTime, float& PostProcessBlendWeight, FPostProcessSettings& PostProcessSettings);
-    void DisableModifier(bool bImmediate);
-    void EnableModifier();
-    UE_PURE class AActor* GetViewTarget() const;
-    UE_PURE bool IsDisabled() const;
+    UE_CLASS("/Script/Engine", "GameSession");
+    int MaxSpectators;
+    int MaxPlayers;
+    int MaxPartySize;
+    uint8 MaxSplitscreensPerConnection;
+    bool bRequiresPushToTalk;
+    FName SessionName;
 };
 
-class UCameraModifier_CameraShake : public UCameraModifier
+class UMaterialExpressionDepthFade : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "CameraModifier_CameraShake");
-    TArray<FActiveCameraShakeInfo> ActiveShakes;
-    TMap<TSubclassOf<class UCameraShakeBase>, FPooledCameraShakes> ExpiredPooledShakesMap;
-    float SplitScreenShakeScale;
+    UE_CLASS("/Script/Engine", "MaterialExpressionDepthFade");
+    FExpressionInput InOpacity;
+    FExpressionInput FadeDistance;
+    float OpacityDefault;
+    float FadeDistanceDefault;
+};
+
+class ALevelScriptActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelScriptActor");
+    bool bInputEnabled;
+    UE_AUTHORITY_ONLY void LevelReset();
+    bool RemoteEvent(FName EventName);
+    void SetCinematicMode(bool bCinematicMode, bool bHidePlayer, bool bAffectsHUD, bool bAffectsMovement, bool bAffectsTurning);
+    void WorldOriginLocationChanged(FIntVector OldOriginLocation, FIntVector NewOriginLocation);
+};
+
+class ULevelScriptBlueprint : public UBlueprint
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelScriptBlueprint");
+};
+
+class UParticleModuleSizeBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSizeBase");
+};
+
+class UParticleModuleSizeMultiplyLife : public UParticleModuleSizeBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSizeMultiplyLife");
+    FRawDistributionVector LifeMultiplier;
+    bool MultiplyX;
+    bool MultiplyY;
+    bool MultiplyZ;
+};
+
+class UGameUserSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "GameUserSettings");
+    bool bUseVSync;
+    bool bUseDynamicResolution;
+    uint32 ResolutionSizeX;
+    uint32 ResolutionSizeY;
+    uint32 LastUserConfirmedResolutionSizeX;
+    uint32 LastUserConfirmedResolutionSizeY;
+    int WindowPosX;
+    int WindowPosY;
+    int FullscreenMode;
+    int LastConfirmedFullscreenMode;
+    int PreferredFullscreenMode;
+    uint32 Version;
+    int AudioQualityLevel;
+    int LastConfirmedAudioQualityLevel;
+    float FrameRateLimit;
+    int DesiredScreenWidth;
+    bool bUseDesiredScreenHeight;
+    int DesiredScreenHeight;
+    int LastUserConfirmedDesiredScreenWidth;
+    int LastUserConfirmedDesiredScreenHeight;
+    float LastRecommendedScreenWidth;
+    float LastRecommendedScreenHeight;
+    float LastCPUBenchmarkResult;
+    float LastGPUBenchmarkResult;
+    TArray<float> LastCPUBenchmarkSteps;
+    TArray<float> LastGPUBenchmarkSteps;
+    float LastGPUBenchmarkMultiplier;
+    bool bUseHDRDisplayOutput;
+    int HDRDisplayOutputNits;
+    TMulticastInlineDelegate<void()> OnGameUserSettingsUINeedsUpdate;
+    static FIntPoint GetDefaultResolution();
+    static TEnum<EWindowMode> GetDefaultWindowMode();
+    static FIntPoint GetDefaultWindowPosition();
+    UE_PURE static int GetFramePace();
+    static class UGameUserSettings* GetGameUserSettings();
+    UE_PURE static int GetSyncInterval();
+    void ApplyHardwareBenchmarkResults();
+    void ApplyNonResolutionSettings();
+    void ApplyResolutionSettings(bool bCheckForCommandLineOverrides);
+    void ApplySettings(bool bCheckForCommandLineOverrides);
+    void ConfirmVideoMode();
+    void EnableHDRDisplayOutput(bool bEnable, int DisplayNits);
+    float GetDefaultResolutionScale();
+    float GetRecommendedResolutionScale();
+    void LoadSettings(bool bForceReload);
+    void ResetToCurrentSettings();
+    void RevertVideoMode();
+    void RunHardwareBenchmark(int WorkScale, float CPUMultiplier, float GPUMultiplier);
+    void SaveSettings();
+    void SetAntiAliasingQuality(int Value);
+    void SetAudioQualityLevel(int QualityLevel);
+    void SetBenchmarkFallbackValues();
+    void SetDynamicResolutionEnabled(bool bEnable);
+    void SetFoliageQuality(int Value);
+    void SetFrameRateLimit(float NewLimit);
+    void SetFullscreenMode(TEnum<EWindowMode> InFullscreenMode);
+    void SetOverallScalabilityLevel(int Value);
+    void SetPostProcessingQuality(int Value);
+    void SetResolutionScaleNormalized(float NewScaleNormalized);
+    void SetResolutionScaleValue(int NewScaleValue);
+    void SetResolutionScaleValueEx(float NewScaleValue);
+    void SetScreenResolution(FIntPoint Resolution);
+    void SetShadingQuality(int Value);
+    void SetShadowQuality(int Value);
+    void SetTextureQuality(int Value);
+    void SetToDefaults();
+    void SetViewDistanceQuality(int Value);
+    void SetVisualEffectQuality(int Value);
+    void SetVSyncEnabled(bool bEnable);
+    void ValidateSettings();
+    UE_PURE int GetAntiAliasingQuality() const;
+    UE_PURE int GetAudioQualityLevel() const;
+    UE_PURE int GetCurrentHDRDisplayNits() const;
+    UE_PURE FIntPoint GetDesktopResolution() const;
+    UE_PURE int GetFoliageQuality() const;
+    UE_PURE float GetFrameRateLimit() const;
+    UE_PURE TEnum<EWindowMode> GetFullscreenMode() const;
+    UE_PURE TEnum<EWindowMode> GetLastConfirmedFullscreenMode() const;
+    UE_PURE FIntPoint GetLastConfirmedScreenResolution() const;
+    UE_PURE int GetOverallScalabilityLevel() const;
+    UE_PURE int GetPostProcessingQuality() const;
+    UE_PURE TEnum<EWindowMode> GetPreferredFullscreenMode() const;
+    void GetResolutionScaleInformation(float& CurrentScaleNormalized, int& CurrentScaleValue, int& MinScaleValue, int& MaxScaleValue) const;
+    void GetResolutionScaleInformationEx(float& CurrentScaleNormalized, float& CurrentScaleValue, float& MinScaleValue, float& MaxScaleValue) const;
+    UE_PURE float GetResolutionScaleNormalized() const;
+    UE_PURE FIntPoint GetScreenResolution() const;
+    UE_PURE int GetShadingQuality() const;
+    UE_PURE int GetShadowQuality() const;
+    UE_PURE int GetTextureQuality() const;
+    UE_PURE int GetViewDistanceQuality() const;
+    UE_PURE int GetVisualEffectQuality() const;
+    UE_PURE bool IsDirty() const;
+    UE_PURE bool IsDynamicResolutionDirty() const;
+    UE_PURE bool IsDynamicResolutionEnabled() const;
+    UE_PURE bool IsFullscreenModeDirty() const;
+    UE_PURE bool IsHDREnabled() const;
+    UE_PURE bool IsScreenResolutionDirty() const;
+    UE_PURE bool IsVSyncDirty() const;
+    UE_PURE bool IsVSyncEnabled() const;
+    UE_PURE bool SupportsHDRDisplayOutput() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x40000004 /Script/CoreUObject.Object GameUserSettings";
+        static constexpr const char* OnGameUserSettingsUINeedsUpdate__UeDispatcher = "Assignable";
+    };
+};
+
+class ALODActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "LODActor");
+    class UStaticMeshComponent* StaticMeshComponent;
+    TMap<FHLODInstancingKey, class UInstancedStaticMeshComponent*> InstancedStaticMeshComponents;
+    class UHLODProxy* Proxy;
+    FName Key;
+    float LODDrawDistance;
+    int LODLevel;
+    TArray<class AActor*> SubActors;
+    uint8 CachedNumHLODLevels;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "StaticMeshComponent0 /Script/Engine.StaticMeshComponent";
+        static constexpr const char* StaticMeshComponent__UeSubobject = "StaticMeshComponent0 /Script/Engine.StaticMeshComponent";
+    };
+};
+
+class ULevelStreamingPersistent : public ULevelStreaming
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelStreamingPersistent");
+};
+
+class UKismetArrayLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetArrayLibrary");
+    static void FilterArray(const TArray<class AActor*>& TargetArray, TSubclassOf<class AActor> FilterClass, TArray<class AActor*>& FilteredArray);
+    static void SetArrayPropertyByName(class UObject* Object, FName PropertyName, const TArray<int>& Value);
+};
+
+class UInterpTrackParticleReplay : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackParticleReplay");
+    TArray<FParticleReplayTrackKey> TrackKeys;
+};
+
+class UHLODProxy : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "HLODProxy");
+    TArray<FHLODProxyMesh> ProxyMeshes;
+    TMap<class UHLODProxyDesc*, FHLODProxyMesh> HLODActors;
+};
+
+class UDataDrivenCVarEngineSubsystem : public UEngineSubsystem
+{
+public:
+    UE_CLASS("/Script/Engine", "DataDrivenCVarEngineSubsystem");
+    TMulticastInlineDelegate<void(FString CVarName)> OnDataDrivenCVarDelegate;
+    static UDataDrivenCVarEngineSubsystem* Get();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnDataDrivenCVarDelegate__UeDispatcher = "Assignable";
+    };
+};
+
+class UHLODProxyDesc : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "HLODProxyDesc");
+};
+
+class UParticleModuleSpawnBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSpawnBase");
+    bool bProcessSpawnRate;
+    bool bProcessBurstList;
+};
+
+class IImportantToggleSettingInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "ImportantToggleSettingInterface");
+};
+
+class AReflectionCapture : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "ReflectionCapture");
+    UE_READONLY class UReflectionCaptureComponent* CaptureComponent;
+};
+
+class USaveGame : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SaveGame");
+};
+
+class AWorldSettings : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "WorldSettings");
+    int VisibilityCellSize;
+    TEnum<EVisibilityAggressiveness> VisibilityAggressiveness;
+    bool bPrecomputeVisibility;
+    bool bPlaceCellsOnlyAlongCameraTracks;
+    UE_READONLY bool bEnableWorldBoundsChecks;
+    UE_READONLY bool bEnableNavigationSystem;
+    UE_READONLY bool bEnableAISystem;
+    UE_READONLY bool bEnableWorldComposition;
+    UE_READONLY bool bUseClientSideLevelStreamingVolumes;
+    UE_READONLY bool bEnableWorldOriginRebasing;
+    bool bWorldGravitySet;
+    UE_READONLY bool bGlobalGravitySet;
+    bool bMinimizeBSPSections;
+    bool bForceNoPrecomputedLighting;
+    bool bHighPriorityLoading;
+    bool bHighPriorityLoadingLocal;
+    bool bOverrideDefaultBroadphaseSettings;
+    UE_READONLY class UNavigationSystemConfig* NavigationSystemConfig;
+    class UNavigationSystemConfig* NavigationSystemConfigOverride;
+    UE_READONLY float WorldToMeters;
+    UE_READONLY float KillZ;
+    UE_READONLY TSubclassOf<class UDamageType> KillZDamageType;
+    float WorldGravityZ;
+    UE_READONLY float GlobalGravityZ;
+    UE_READONLY TSubclassOf<class ADefaultPhysicsVolume> DefaultPhysicsVolumeClass;
+    UE_READONLY TSubclassOf<class UPhysicsCollisionHandler> PhysicsCollisionHandlerClass;
+    UE_READONLY TSubclassOf<class AGameModeBase> DefaultGameMode;
+    TSubclassOf<class AGameNetworkManager> GameNetworkManagerClass;
+    int PackedLightAndShadowMapTextureSize;
+    UE_READONLY FVector DefaultColorScale;
+    float DefaultMaxDistanceFieldOcclusionDistance;
+    float GlobalDistanceFieldViewDistance;
+    float DynamicIndirectShadowsSelfShadowingIntensity;
+    FReverbSettings DefaultReverbSettings;
+    FInteriorSettings DefaultAmbientZoneSettings;
+    class USoundMix* DefaultBaseSoundMix;
+    float TimeDilation;
+    float MatineeTimeDilation;
+    float DemoPlayTimeDilation;
+    float MinGlobalTimeDilation;
+    float MaxGlobalTimeDilation;
+    float MinUndilatedFrameTime;
+    float MaxUndilatedFrameTime;
+    FBroadphaseSettings BroadphaseSettings;
+    class APlayerState* Pauser;
+    TArray<FNetViewer> ReplicationViewers;
+    TArray<class UAssetUserData*> AssetUserData;
+    class APlayerState* PauserPlayerState;
+    int MaxNumberOfBookmarks;
+    TSubclassOf<class UBookmarkBase> DefaultBookmarkClass;
+    TArray<class UBookmarkBase*> BookmarkArray;
+    TSubclassOf<class UBookmarkBase> LastBookmarkClass;
+    void OnRep_WorldGravityZ();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* bHighPriorityLoading__Replicated = ":";
+        static constexpr const char* WorldGravityZ__Replicated = "OnRep_WorldGravityZ:";
+        static constexpr const char* TimeDilation__Replicated = ":";
+        static constexpr const char* MatineeTimeDilation__Replicated = ":";
+        static constexpr const char* PauserPlayerState__Replicated = ":";
+    };
+};
+
+class UMaterialExpressionCollectionParameter : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionCollectionParameter");
+    class UMaterialParameterCollection* Collection;
+    FName ParameterName;
+    FGuid ParameterId;
+};
+
+class UCharacterMovementComponent : public UPawnMovementComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "CharacterMovementComponent");
+    class ACharacter* CharacterOwner;
+    float GravityScale;
+    float MaxStepHeight;
+    float JumpZVelocity;
+    float JumpOffJumpZFactor;
+    float WalkableFloorAngle;
+    float WalkableFloorZ;
+    UE_READONLY TEnum<EMovementMode> MovementMode;
+    UE_READONLY uint8 CustomMovementMode;
+    UE_READONLY TEnum<ENetworkSmoothingMode> NetworkSmoothingMode;
+    float GroundFriction;
+    float MaxWalkSpeed;
+    float MaxWalkSpeedCrouched;
+    float MaxSwimSpeed;
+    float MaxFlySpeed;
+    float MaxCustomMovementSpeed;
+    float MaxAcceleration;
+    float MinAnalogWalkSpeed;
+    float BrakingFrictionFactor;
+    float BrakingFriction;
+    float BrakingSubStepTime;
+    float BrakingDecelerationWalking;
+    float BrakingDecelerationFalling;
+    float BrakingDecelerationSwimming;
+    float BrakingDecelerationFlying;
+    float AirControl;
+    float AirControlBoostMultiplier;
+    float AirControlBoostVelocityThreshold;
+    float FallingLateralFriction;
+    UE_READONLY float CrouchedHalfHeight;
+    float Buoyancy;
+    float PerchRadiusThreshold;
+    float PerchAdditionalHeight;
+    FRotator RotationRate;
+    bool bUseSeparateBrakingFriction;
+    bool bApplyGravityWhileJumping;
+    bool bUseControllerDesiredRotation;
+    bool bOrientRotationToMovement;
+    bool bSweepWhileNavWalking;
+    bool bMovementInProgress;
+    bool bEnableScopedMovementUpdates;
+    bool bEnableServerDualMoveScopedMovementUpdates;
+    bool bForceMaxAccel;
+    bool bRunPhysicsWithNoController;
+    bool bForceNextFloorCheck;
+    bool bShrinkProxyCapsule;
+    bool bCanWalkOffLedges;
+    bool bCanWalkOffLedgesWhenCrouching;
+    bool bNetworkSkipProxyPredictionOnNetUpdate;
+    bool bNetworkAlwaysReplicateTransformUpdateTimestamp;
+    bool bDeferUpdateMoveComponent;
+    bool bEnablePhysicsInteraction;
+    bool bTouchForceScaledToMass;
+    bool bPushForceScaledToMass;
+    bool bPushForceUsingZOffset;
+    bool bScalePushForceToVelocity;
+    class USceneComponent* DeferredUpdatedMoveComponent;
+    float MaxOutOfWaterStepHeight;
+    float OutofWaterZ;
+    float Mass;
+    float StandingDownwardForceScale;
+    float InitialPushForceFactor;
+    float PushForceFactor;
+    float PushForcePointZOffsetFactor;
+    float TouchForceFactor;
+    float MinTouchForce;
+    float MaxTouchForce;
+    float RepulsionForce;
+    FVector Acceleration;
+    FQuat LastUpdateRotation;
+    FVector LastUpdateLocation;
+    FVector LastUpdateVelocity;
+    float ServerLastTransformUpdateTimeStamp;
+    float ServerLastClientGoodMoveAckTime;
+    float ServerLastClientAdjustmentTime;
+    FVector PendingImpulseToApply;
+    FVector PendingForceToApply;
+    float AnalogInputModifier;
+    float MaxSimulationTimeStep;
+    int MaxSimulationIterations;
+    int MaxJumpApexAttemptsPerSimulation;
+    float MaxDepenetrationWithGeometry;
+    float MaxDepenetrationWithGeometryAsProxy;
+    float MaxDepenetrationWithPawn;
+    float MaxDepenetrationWithPawnAsProxy;
+    float NetworkSimulatedSmoothLocationTime;
+    float NetworkSimulatedSmoothRotationTime;
+    float ListenServerNetworkSimulatedSmoothLocationTime;
+    float ListenServerNetworkSimulatedSmoothRotationTime;
+    float NetProxyShrinkRadius;
+    float NetProxyShrinkHalfHeight;
+    float NetworkMaxSmoothUpdateDistance;
+    float NetworkNoSmoothUpdateDistance;
+    float NetworkMinTimeBetweenClientAckGoodMoves;
+    float NetworkMinTimeBetweenClientAdjustments;
+    float NetworkMinTimeBetweenClientAdjustmentsLargeCorrection;
+    float NetworkLargeClientCorrectionDistance;
+    float LedgeCheckThreshold;
+    float JumpOutOfWaterPitch;
+    UE_READONLY FFindFloorResult CurrentFloor;
+    TEnum<EMovementMode> DefaultLandMovementMode;
+    TEnum<EMovementMode> DefaultWaterMovementMode;
+    TEnum<EMovementMode> GroundMovementMode;
+    bool bMaintainHorizontalGroundVelocity;
+    bool bImpartBaseVelocityX;
+    bool bImpartBaseVelocityY;
+    bool bImpartBaseVelocityZ;
+    bool bImpartBaseAngularVelocity;
+    bool bJustTeleported;
+    bool bNetworkUpdateReceived;
+    bool bNetworkMovementModeChanged;
+    bool bIgnoreClientMovementErrorChecksAndCorrection;
+    bool bServerAcceptClientAuthoritativePosition;
+    bool bNotifyApex;
+    bool bCheatFlying;
+    UE_READONLY bool bWantsToCrouch;
+    bool bCrouchMaintainsBaseLocation;
+    bool bIgnoreBaseRotation;
+    bool bFastAttachedMove;
+    bool bAlwaysCheckFloor;
+    bool bUseFlatBaseForFloorChecks;
+    bool bPerformingJumpOff;
+    bool bWantsToLeaveNavWalking;
+    UE_READONLY bool bUseRVOAvoidance;
+    bool bRequestedMoveUseAcceleration;
+    bool bWasSimulatingRootMotion;
+    bool bAllowPhysicsRotationDuringAnimRootMotion;
+    bool bHasRequestedVelocity;
+    bool bRequestedMoveWithMaxSpeed;
+    bool bWasAvoidanceUpdated;
+    UE_READONLY bool bProjectNavMeshWalking;
+    UE_READONLY bool bProjectNavMeshOnBothWorldChannels;
+    UE_READONLY float AvoidanceConsiderationRadius;
+    FVector RequestedVelocity;
+    UE_READONLY int AvoidanceUID;
+    UE_READONLY FNavAvoidanceMask AvoidanceGroup;
+    UE_READONLY FNavAvoidanceMask GroupsToAvoid;
+    UE_READONLY FNavAvoidanceMask GroupsToIgnore;
+    UE_READONLY float AvoidanceWeight;
+    FVector PendingLaunchVelocity;
+    float NavMeshProjectionInterval;
+    float NavMeshProjectionTimer;
+    float NavMeshProjectionInterpSpeed;
+    float NavMeshProjectionHeightScaleUp;
+    float NavMeshProjectionHeightScaleDown;
+    float NavWalkingFloorDistTolerance;
+    FCharacterMovementComponentPostPhysicsTickFunction PostPhysicsTickFunction;
+    float MinTimeBetweenTimeStampResets;
+    FRootMotionSourceGroup CurrentRootMotion;
+    FRootMotionSourceGroup ServerCorrectionRootMotion;
+    FRootMotionMovementParams RootMotionParams;
+    FVector AnimRootMotionVelocity;
+    void AddForce(FVector force);
+    void AddImpulse(FVector Impulse, bool bVelocityChange);
+    void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration);
+    void CapsuleTouched(class UPrimitiveComponent* OverlappedComp, class AActor* Other, class UPrimitiveComponent* OtherComp, int OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+    void ClearAccumulatedForces();
+    void DisableMovement();
+    void SetAvoidanceEnabled(bool bEnable);
+    void SetAvoidanceGroup(int GroupFlags);
+    void SetAvoidanceGroupMask(const FNavAvoidanceMask& GroupMask);
+    void SetGroupsToAvoid(int GroupFlags);
+    void SetGroupsToAvoidMask(const FNavAvoidanceMask& GroupMask);
+    void SetGroupsToIgnore(int GroupFlags);
+    void SetGroupsToIgnoreMask(const FNavAvoidanceMask& GroupMask);
+    void SetMovementMode(TEnum<EMovementMode> NewMovementMode, uint8 NewCustomMode);
+    void SetWalkableFloorAngle(float InWalkableFloorAngle);
+    void SetWalkableFloorZ(float InWalkableFloorZ);
+    UE_PURE float GetAnalogInputModifier() const;
+    UE_PURE class ACharacter* GetCharacterOwner() const;
+    UE_PURE FVector GetCurrentAcceleration() const;
+    UE_PURE FVector GetImpartedMovementBaseVelocity() const;
+    UE_PURE FVector GetLastUpdateLocation() const;
+    UE_PURE FRotator GetLastUpdateRotation() const;
+    UE_PURE FVector GetLastUpdateVelocity() const;
+    UE_PURE float GetMaxAcceleration() const;
+    UE_PURE float GetMaxBrakingDeceleration() const;
+    UE_PURE float GetMaxJumpHeight() const;
+    UE_PURE float GetMaxJumpHeightWithJumpTime() const;
+    UE_PURE float GetMinAnalogSpeed() const;
+    UE_PURE class UPrimitiveComponent* GetMovementBase() const;
+    UE_PURE float GetPerchRadiusThreshold() const;
+    UE_PURE float GetValidPerchRadius() const;
+    UE_PURE bool IsWalkable(const FHitResult& Hit) const;
+    UE_PURE bool IsWalking() const;
+    void K2_ComputeFloorDist(FVector CapsuleLocation, float LineDistance, float SweepDistance, float SweepRadius, FFindFloorResult& FloorResult) const;
+    void K2_FindFloor(FVector CapsuleLocation, FFindFloorResult& FloorResult) const;
+    UE_PURE float K2_GetModifiedMaxAcceleration() const;
+    UE_PURE float K2_GetWalkableFloorAngle() const;
+    UE_PURE float K2_GetWalkableFloorZ() const;
+};
+
+class UTexture2D : public UTexture
+{
+public:
+    UE_CLASS("/Script/Engine", "Texture2D");
+    int LevelIndex;
+    int FirstResourceMemMip;
+    bool bTemporarilyDisableStreaming;
+    TEnum<ETextureAddress> AddressX;
+    TEnum<ETextureAddress> AddressY;
+    FIntPoint ImportedSize;
+    UE_PURE int Blueprint_GetSizeX() const;
+    UE_PURE int Blueprint_GetSizeY() const;
+};
+
+class ULightMapVirtualTexture2D : public UTexture2D
+{
+public:
+    UE_CLASS("/Script/Engine", "LightMapVirtualTexture2D");
+    TArray<int8> TypeToLayer;
+};
+
+class USoundNodeBranch : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeBranch");
+    FName BoolParameterName;
+};
+
+class UReflectionCaptureComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "ReflectionCaptureComponent");
+    class UBillboardComponent* CaptureOffsetComponent;
+    UE_READONLY TEnum<EReflectionSourceType> ReflectionSourceType;
+    UE_READONLY TEnum<EMobileReflectionCompression> MobileReflectionCompression;
+    UE_READONLY class UTextureCube* Cubemap;
+    UE_READONLY float SourceCubemapAngle;
+    UE_READONLY float Brightness;
+    UE_READONLY bool bModifyMaxValueRGBM;
+    UE_READONLY float MaxValueRGBM;
+    FVector CaptureOffset;
+    FGuid MapBuildDataId;
+    class UTextureCube* CachedEncodedHDRCubemap;
+};
+
+class IBoneReferenceSkeletonProvider
+{
+public:
+    UE_CLASS("/Script/Engine", "BoneReferenceSkeletonProvider");
+};
+
+class USceneCaptureComponent2D : public USceneCaptureComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SceneCaptureComponent2D");
+    TEnum<ECameraProjectionMode> ProjectionType;
+    float FOVAngle;
+    float OrthoWidth;
+    class UTextureRenderTarget2D* TextureTarget;
+    TEnum<ESceneCaptureCompositeMode> CompositeMode;
+    FPostProcessSettings PostProcessSettings;
+    float PostProcessBlendWeight;
+    bool bOverride_CustomNearClippingPlane;
+    float CustomNearClippingPlane;
+    bool bUseCustomProjectionMatrix;
+    FMatrix CustomProjectionMatrix;
+    bool bEnableClipPlane;
+    FVector ClipPlaneBase;
+    FVector ClipPlaneNormal;
+    bool bCameraCutThisFrame;
+    bool bConsiderUnrenderedOpaquePixelAsFullyTranslucent;
+    bool bDisableFlipCopyGLES;
+    void AddOrUpdateBlendable(TScriptInterface<class IBlendableInterface> InBlendableObject, float InWeight);
+    void CaptureScene();
+    void RemoveBlendable(TScriptInterface<class IBlendableInterface> InBlendableObject);
+};
+
+class UInterpGroup : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroup");
+    UE_READONLY TArray<class UInterpTrack*> InterpTracks;
+    FName GroupName;
+    FColor GroupColor;
+    bool bCollapsed;
+    bool bVisible;
+    bool bIsFolder;
+    bool bIsParented;
+    bool bIsSelected;
+};
+
+class UParticleModuleKillBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleKillBase");
+};
+
+class UParticleModuleKillBox : public UParticleModuleKillBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleKillBox");
+    FRawDistributionVector LowerLeftCorner;
+    FRawDistributionVector UpperRightCorner;
+    bool bAbsolute;
+    bool bKillInside;
+    bool bAxisAlignedAndFixedSize;
+};
+
+class UInterpToMovementComponent : public UMovementComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpToMovementComponent");
+    float Duration;
+    bool bPauseOnImpact;
+    bool bSweep;
+    TEnum<ETeleportType> TeleportType;
+    TEnum<EInterpToBehaviourType> BehaviourType;
+    bool bCheckIfStillInWorld;
+    bool bForceSubStepping;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnInterpToReverse;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnInterpToStop;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnWaitBeginDelegate;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnWaitEndDelegate;
+    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnResetDelegate;
+    float MaxSimulationTimeStep;
+    int MaxSimulationIterations;
+    TArray<FInterpControlPoint> ControlPoints;
+    void AddControlPointPosition(FVector Pos, bool bPositionIsRelative);
+    void FinaliseControlPoints();
+    void ResetControlPoints();
+    void RestartMovement(float InitialDirection);
+    void StopSimulating(const FHitResult& HitResult);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnInterpToReverse__UeDispatcher = "Assignable";
+        static constexpr const char* OnInterpToStop__UeDispatcher = "Assignable";
+        static constexpr const char* OnWaitBeginDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* OnWaitEndDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* OnResetDelegate__UeDispatcher = "Assignable";
+    };
+};
+
+class UParticleModuleEventSendToGame : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleEventSendToGame");
+};
+
+class UHapticFeedbackEffect_Base : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Base");
+};
+
+class UParticleModuleAcceleration : public UParticleModuleAccelerationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleAcceleration");
+    FRawDistributionVector Acceleration;
+    bool bApplyOwnerScale;
+};
+
+class UBoxComponent : public UShapeComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "BoxComponent");
+    UE_READONLY FVector BoxExtent;
+    UE_READONLY float LineThickness;
+    void SetBoxExtent(FVector InBoxExtent, bool bUpdateOverlaps);
+    UE_PURE FVector GetScaledBoxExtent() const;
+    UE_PURE FVector GetUnscaledBoxExtent() const;
+};
+
+class UHLODEngineSubsystem : public UEngineSubsystem
+{
+public:
+    UE_CLASS("/Script/Engine", "HLODEngineSubsystem");
+    static UHLODEngineSubsystem* Get();
+};
+
+class USplineMeshComponent : public UStaticMeshComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SplineMeshComponent");
+    FSplineMeshParams SplineParams;
+    FVector SplineUpDir;
+    float SplineBoundaryMin;
+    FGuid CachedMeshBodySetupGuid;
+    class UBodySetup* BodySetup;
+    float SplineBoundaryMax;
+    bool bAllowSplineEditingPerInstance;
+    bool bSmoothInterpRollScale;
+    bool bMeshDirty;
+    TEnum<ESplineMeshAxis> ForwardAxis;
+    float VirtualTextureMainPassMaxDrawDistance;
+    void SetBoundaryMax(float InBoundaryMax, bool bUpdateMesh);
+    void SetBoundaryMin(float InBoundaryMin, bool bUpdateMesh);
+    void SetEndOffset(FVector2D EndOffset, bool bUpdateMesh);
+    void SetEndPosition(FVector EndPos, bool bUpdateMesh);
+    void SetEndRoll(float EndRoll, bool bUpdateMesh);
+    void SetEndScale(FVector2D EndScale, bool bUpdateMesh);
+    void SetEndTangent(FVector EndTangent, bool bUpdateMesh);
+    void SetForwardAxis(TEnum<ESplineMeshAxis> InForwardAxis, bool bUpdateMesh);
+    void SetSplineUpDir(const FVector& InSplineUpDir, bool bUpdateMesh);
+    void SetStartAndEnd(FVector StartPos, FVector StartTangent, FVector EndPos, FVector EndTangent, bool bUpdateMesh);
+    void SetStartOffset(FVector2D StartOffset, bool bUpdateMesh);
+    void SetStartPosition(FVector StartPos, bool bUpdateMesh);
+    void SetStartRoll(float StartRoll, bool bUpdateMesh);
+    void SetStartScale(FVector2D StartScale, bool bUpdateMesh);
+    void SetStartTangent(FVector StartTangent, bool bUpdateMesh);
+    void UpdateMesh();
+    UE_PURE float GetBoundaryMax() const;
+    UE_PURE float GetBoundaryMin() const;
+    UE_PURE FVector2D GetEndOffset() const;
+    UE_PURE FVector GetEndPosition() const;
+    UE_PURE float GetEndRoll() const;
+    UE_PURE FVector2D GetEndScale() const;
+    UE_PURE FVector GetEndTangent() const;
+    UE_PURE TEnum<ESplineMeshAxis> GetForwardAxis() const;
+    UE_PURE FVector GetSplineUpDir() const;
+    UE_PURE FVector2D GetStartOffset() const;
+    UE_PURE FVector GetStartPosition() const;
+    UE_PURE float GetStartRoll() const;
+    UE_PURE FVector2D GetStartScale() const;
+    UE_PURE FVector GetStartTangent() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00a00004 /Script/CoreUObject.Object Engine";
+    };
 };
 
 class ACameraShakeSourceActor : public AActor
@@ -20001,379 +18186,313 @@ private:
     };
 };
 
-class UTextureMipDataProviderFactory : public UAssetUserData
+class UMaterialExpressionArctangentFast : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureMipDataProviderFactory");
+    UE_CLASS("/Script/Engine", "MaterialExpressionArctangentFast");
+    FExpressionInput Input;
 };
 
-class UCameraShakeSourceComponent : public USceneComponent
+class ULevelActorContainer : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "CameraShakeSourceComponent");
-    TEnum<ECameraShakeAttenuation> Attenuation;
-    float InnerAttenuationRadius;
-    float OuterAttenuationRadius;
-    TSubclassOf<class UCameraShakeBase> CameraShake;
-    bool bAutoStart;
-    void Start();
-    void StartCameraShake(TSubclassOf<class UCameraShakeBase> InCameraShake, float Scale, TEnum<ECameraShakePlaySpace> PlaySpace, FRotator UserPlaySpaceRot);
-    void StopAllCameraShakes(bool bImmediately);
-    void StopAllCameraShakesOfType(TSubclassOf<class UCameraShakeBase> InCameraShake, bool bImmediately);
-    UE_PURE float GetAttenuationFactor(const FVector& Location) const;
+    UE_CLASS("/Script/Engine", "LevelActorContainer");
+    TArray<class AActor*> Actors;
 };
 
-class UKismetStringTableLibrary : public UBlueprintFunctionLibrary
+class UMaterialInterface : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "KismetStringTableLibrary");
-    UE_PURE static TArray<FString> GetKeysFromStringTable(FName TableId);
-    UE_PURE static TArray<FName> GetMetaDataIdsFromStringTableEntry(FName TableId, FString Key);
-    UE_PURE static TArray<FName> GetRegisteredStringTables();
-    UE_PURE static FString GetTableEntryMetaData(FName TableId, FString Key, FName MetadataId);
-    UE_PURE static FString GetTableEntrySourceString(FName TableId, FString Key);
-    UE_PURE static FString GetTableNamespace(FName TableId);
-    UE_PURE static bool IsRegisteredTableEntry(FName TableId, FString Key);
-    UE_PURE static bool IsRegisteredTableId(FName TableId);
+    UE_CLASS("/Script/Engine", "MaterialInterface");
+    UE_READONLY class USubsurfaceProfile* SubsurfaceProfile;
+    FLightmassMaterialInterfaceSettings LightmassSettings;
+    TArray<FMaterialTextureInfo> TextureStreamingData;
+    TArray<class UAssetUserData*> AssetUserData;
+    class UMaterial* GetBaseMaterial();
+    void SetForceMipLevelsToBeResident(bool OverrideForceMiplevelsToBeResident, bool bForceMiplevelsToBeResidentValue, float ForceDuration, int CinematicTextureGroups, bool bFastResponse);
+    UE_PURE FMaterialParameterInfo GetParameterInfo(TEnum<EMaterialParameterAssociation> Association, FName ParameterName, class UMaterialFunctionInterface* LayerFunction) const;
+    UE_PURE class UPhysicalMaterial* GetPhysicalMaterial() const;
+    UE_PURE class UPhysicalMaterial* GetPhysicalMaterialFromMap(int Index_0) const;
+    UE_PURE class UPhysicalMaterialMask* GetPhysicalMaterialMask() const;
 };
 
-class UMaterialExpressionPrecomputedAOMask : public UMaterialExpression
+class UDistributionFloat : public UDistribution
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPrecomputedAOMask");
+    UE_CLASS("/Script/Engine", "DistributionFloat");
+    bool bCanBeBaked;
+    bool bBakedDataSuccesfully;
 };
 
-class UCameraAnim : public UObject
+class UMaterialInstance : public UMaterialInterface
 {
 public:
-    UE_CLASS("/Script/Engine", "CameraAnim");
-    class UInterpGroup* CameraInterpGroup;
-    float AnimLength;
-    FBox BoundingBox;
-    bool bRelativeToInitialTransform;
-    bool bRelativeToInitialFOV;
-    float BaseFOV;
-    FPostProcessSettings BasePostProcessSettings;
-    float BasePostProcessBlendWeight;
+    UE_CLASS("/Script/Engine", "MaterialInstance");
+    class UPhysicalMaterial* PhysMaterial;
+    class UPhysicalMaterial* PhysicalMaterialMap[8];
+    UE_READONLY class UMaterialInterface* Parent;
+    bool bHasStaticPermutationResource;
+    UE_READONLY bool bOverrideSubsurfaceProfile;
+    UE_READONLY TArray<FScalarParameterValue> ScalarParameterValues;
+    UE_READONLY TArray<FVectorParameterValue> VectorParameterValues;
+    UE_READONLY TArray<FTextureParameterValue> TextureParameterValues;
+    UE_READONLY TArray<FRuntimeVirtualTextureParameterValue> RuntimeVirtualTextureParameterValues;
+    UE_READONLY TArray<FFontParameterValue> FontParameterValues;
+    FMaterialInstanceBasePropertyOverrides BasePropertyOverrides;
+    FStaticParameterSet StaticParameters;
+    FMaterialCachedParameters CachedLayerParameters;
+    TArray<class UObject*> CachedReferencedTextures;
 };
 
-class UCameraAnimInst : public UObject
+class UMaterialInstanceConstant : public UMaterialInstance
 {
 public:
-    UE_CLASS("/Script/Engine", "CameraAnimInst");
-    class UCameraAnim* CamAnim;
-    class UInterpGroupInst* InterpGroupInst;
-    float PlayRate;
-    class UInterpTrackMove* MoveTrack;
-    class UInterpTrackInstMove* MoveInst;
-    TEnum<ECameraShakePlaySpace> PlaySpace;
-    void SetDuration(float NewDuration);
-    void SetScale(float NewDuration);
-    void Stop(bool bImmediate);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* InterpGroupInst__UeSubobject = "InterpGroupInst0 /Script/Engine.InterpGroupInst";
-    };
+    UE_CLASS("/Script/Engine", "MaterialInstanceConstant");
+    class UPhysicalMaterialMask* PhysMaterialMask;
+    float K2_GetScalarParameterValue(FName ParameterName);
+    class UTexture* K2_GetTextureParameterValue(FName ParameterName);
+    FLinearColor K2_GetVectorParameterValue(FName ParameterName);
 };
 
-class USmokeTestCommandlet : public UCommandlet
+class UDialogueVoice : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SmokeTestCommandlet");
+    UE_CLASS("/Script/Engine", "DialogueVoice");
+    TEnum<EGrammaticalGender> Gender;
+    TEnum<EGrammaticalNumber> Plurality;
+    FGuid LocalizationGUID;
 };
 
-class UCanvas : public UObject
+class UMaterialExpressionCustomOutput : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "Canvas");
-    float OrgX;
-    float OrgY;
-    float ClipX;
-    float ClipY;
-    FColor DrawColor;
-    bool bCenterX;
-    bool bCenterY;
-    bool bNoSmooth;
-    int SizeX;
-    int SizeY;
-    FPlane ColorModulate;
-    class UTexture2D* DefaultTexture;
-    class UTexture2D* GradientTexture0;
-    class UReporterGraph* ReporterGraph;
-    void K2_Deproject(FVector2D ScreenPosition, FVector& WorldOrigin, FVector& WorldDirection);
-    void K2_DrawBorder(class UTexture* BorderTexture, class UTexture* BackgroundTexture, class UTexture* LeftBorderTexture, class UTexture* RightBorderTexture, class UTexture* TopBorderTexture, class UTexture* BottomBorderTexture, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, FLinearColor RenderColor, FVector2D BorderScale, FVector2D BackgroundScale, float Rotation, FVector2D PivotPoint, FVector2D CornerSize);
-    void K2_DrawBox(FVector2D ScreenPosition, FVector2D ScreenSize, float Thickness, FLinearColor RenderColor);
-    void K2_DrawLine(FVector2D ScreenPositionA, FVector2D ScreenPositionB, float Thickness, FLinearColor RenderColor);
-    void K2_DrawMaterial(class UMaterialInterface* RenderMaterial, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, float Rotation, FVector2D PivotPoint);
-    void K2_DrawMaterialTriangle(class UMaterialInterface* RenderMaterial, TArray<FCanvasUVTri> Triangles);
-    void K2_DrawPolygon(class UTexture* RenderTexture, FVector2D ScreenPosition, FVector2D Radius, int NumberOfSides, FLinearColor RenderColor);
-    void K2_DrawText(class UFont* RenderFont, FString RenderText, FVector2D ScreenPosition, FVector2D Scale, FLinearColor RenderColor, float Kerning, FLinearColor ShadowColor, FVector2D ShadowOffset, bool bCentreX, bool bCentreY, bool bOutlined, FLinearColor OutlineColor);
-    void K2_DrawTexture(class UTexture* RenderTexture, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, FLinearColor RenderColor, TEnum<EBlendMode> BlendMode, float Rotation, FVector2D PivotPoint);
-    void K2_DrawTriangle(class UTexture* RenderTexture, TArray<FCanvasUVTri> Triangles);
-    FVector K2_Project(FVector WorldLocation);
-    FVector2D K2_StrLen(class UFont* RenderFont, FString RenderText);
-    FVector2D K2_TextSize(class UFont* RenderFont, FString RenderText, FVector2D Scale);
+    UE_CLASS("/Script/Engine", "MaterialExpressionCustomOutput");
 };
 
-class UTextureRenderTarget : public UTexture
+class UEngineCustomTimeStep : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureRenderTarget");
-    float TargetGamma;
+    UE_CLASS("/Script/Engine", "EngineCustomTimeStep");
 };
 
-class ILevelPartitionInterface
+class UInterpTrackInstColorScale : public UInterpTrackInst
 {
 public:
-    UE_CLASS("/Script/Engine", "LevelPartitionInterface");
+    UE_CLASS("/Script/Engine", "InterpTrackInstColorScale");
 };
 
-class USoundNodeAttenuation : public USoundNode
+class ULightmappedSurfaceCollection : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeAttenuation");
-    class USoundAttenuation* AttenuationSettings;
-    FSoundAttenuationSettings AttenuationOverrides;
-    bool bOverrideAttenuation;
+    UE_CLASS("/Script/Engine", "LightmappedSurfaceCollection");
+    class UModel* SourceModel;
+    TArray<int> Surfaces;
 };
 
-class UMaterialExpressionPreviousFrameSwitch : public UMaterialExpression
+class UInterpTrackInstFloatParticleParam : public UInterpTrackInst
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPreviousFrameSwitch");
-    FExpressionInput CurrentFrame;
-    FExpressionInput PreviousFrame;
+    UE_CLASS("/Script/Engine", "InterpTrackInstFloatParticleParam");
+    float ResetFloat;
 };
 
-class UTextureRenderTarget2D : public UTextureRenderTarget
+class USoundMix : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureRenderTarget2D");
-    UE_READONLY int SizeX;
-    UE_READONLY int SizeY;
-    UE_READONLY FLinearColor ClearColor;
-    TEnum<ETextureAddress> AddressX;
-    TEnum<ETextureAddress> AddressY;
-    bool bForceLinearGamma;
-    bool bHDR;
-    UE_READONLY bool bGPUSharedFlag;
-    UE_READONLY TEnum<ETextureRenderTargetFormat> RenderTargetFormat;
-    UE_READONLY bool bAutoGenerateMips;
-    UE_READONLY TEnum<ETextureFilter> MipsSamplerFilter;
-    UE_READONLY TEnum<ETextureAddress> MipsAddressU;
-    UE_READONLY TEnum<ETextureAddress> MipsAddressV;
-    TEnum<EPixelFormat> OverrideFormat;
+    UE_CLASS("/Script/Engine", "SoundMix");
+    bool bApplyEQ;
+    float EQPriority;
+    FAudioEQEffect EQSettings;
+    UE_READONLY TArray<FSoundClassAdjuster> SoundClassEffects;
+    float InitialDelay;
+    float FadeInTime;
+    float Duration;
+    float FadeOutTime;
 };
 
-class UCanvasRenderTarget2D : public UTextureRenderTarget2D
+class UReplaySubsystem : public UGameInstanceSubsystem
 {
 public:
-    UE_CLASS("/Script/Engine", "CanvasRenderTarget2D");
-    TMulticastInlineDelegate<void(class UCanvas* Canvas, int Width, int Height)> OnCanvasRenderTargetUpdate;
-    TWeakObjectPtr<class UWorld> World;
-    bool bShouldClearRenderTargetOnReceiveUpdate;
-    static class UCanvasRenderTarget2D* CreateCanvasRenderTarget2D(class UObject* WorldContextObject, TSubclassOf<class UCanvasRenderTarget2D> CanvasRenderTarget2DClass, int Width, int Height);
-    static class UCanvasRenderTarget2D* CreateCanvasRenderTarget2D(TSubclassOf<class UCanvasRenderTarget2D> CanvasRenderTarget2DClass, int Width, int Height);
-    void GetSize(int& Width, int& Height);
-    void ReceiveUpdate(class UCanvas* Canvas, int Width, int Height);
-    void UpdateResource();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnCanvasRenderTargetUpdate__UeDispatcher = "Assignable";
-    };
+    UE_CLASS("/Script/Engine", "ReplaySubsystem");
+    bool bLoadDefaultMapOnStop;
+    static UReplaySubsystem* Get(class UObject* WorldContextObject = nullptr);
 };
 
-class UWindDirectionalSourceComponent : public USceneComponent
+class UModel : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "WindDirectionalSourceComponent");
-    float Strength;
-    float Speed;
-    UE_READONLY float MinGustAmount;
-    UE_READONLY float MaxGustAmount;
-    float Radius;
-    UE_READONLY bool bPointWind;
-    void SetMaximumGustAmount(float InNewMaxGust);
-    void SetMinimumGustAmount(float InNewMinGust);
-    void SetRadius(float InNewRadius);
-    void SetSpeed(float InNewSpeed);
-    void SetStrength(float InNewStrength);
-    void SetWindType(TEnum<EWindSourceType> InNewType);
+    UE_CLASS("/Script/Engine", "Model");
 };
 
-class UCheatManagerExtension : public UObject
+class UMaterialExpressionCeil : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "CheatManagerExtension");
+    UE_CLASS("/Script/Engine", "MaterialExpressionCeil");
+    FExpressionInput Input;
 };
 
-class UCheckBoxStyleAsset : public UObject
+class USplineComponent : public UPrimitiveComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "CheckBoxStyleAsset");
-    FCheckBoxStyle CheckBoxStyle;
+    UE_CLASS("/Script/Engine", "SplineComponent");
+    FSplineCurves SplineCurves;
+    FInterpCurveVector SplineInfo;
+    FInterpCurveQuat SplineRotInfo;
+    FInterpCurveVector SplineScaleInfo;
+    FInterpCurveFloat SplineReparamTable;
+    bool bAllowSplineEditingPerInstance;
+    int ReparamStepsPerSegment;
+    float Duration;
+    bool bStationaryEndpoints;
+    bool bSplineHasBeenEdited;
+    bool bModifiedByConstructionScript;
+    bool bInputSplinePointsToConstructionScript;
+    bool bDrawDebug;
+    bool bClosedLoop;
+    bool bLoopPositionOverride;
+    float LoopPosition;
+    FVector DefaultUpVector;
+    void AddPoint(const FSplinePoint& Point, bool bUpdateSpline);
+    void AddPoints(const TArray<FSplinePoint>& Points, bool bUpdateSpline);
+    void AddSplineLocalPoint(const FVector& Position);
+    void AddSplinePoint(const FVector& Position, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void AddSplinePointAtIndex(const FVector& Position, int Index_0, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void AddSplineWorldPoint(const FVector& Position);
+    void ClearSplinePoints(bool bUpdateSpline);
+    void RemoveSplinePoint(int Index_0, bool bUpdateSpline);
+    void SetClosedLoop(bool bInClosedLoop, bool bUpdateSpline);
+    void SetClosedLoopAtPosition(bool bInClosedLoop, float Key, bool bUpdateSpline);
+    void SetDefaultUpVector(const FVector& UpVector, TEnum<ESplineCoordinateSpace> CoordinateSpace);
+    void SetDrawDebug(bool bShow);
+    void SetLocationAtSplinePoint(int PointIndex, const FVector& InLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetRotationAtSplinePoint(int PointIndex, const FRotator& InRotation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetScaleAtSplinePoint(int PointIndex, const FVector& InScaleVector, bool bUpdateSpline);
+    void SetSelectedSplineSegmentColor(const FLinearColor& SegmentColor);
+    void SetSplineLocalPoints(const TArray<FVector>& Points);
+    void SetSplinePoints(const TArray<FVector>& Points, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetSplinePointType(int PointIndex, TEnum<ESplinePointType> Type, bool bUpdateSpline);
+    void SetSplineWorldPoints(const TArray<FVector>& Points);
+    void SetTangentAtSplinePoint(int PointIndex, const FVector& InTangent, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetTangentColor(const FLinearColor& TangentColor);
+    void SetTangentsAtSplinePoint(int PointIndex, const FVector& InArriveTangent, const FVector& InLeaveTangent, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetUnselectedSplineSegmentColor(const FLinearColor& SegmentColor);
+    void SetUpVectorAtSplinePoint(int PointIndex, const FVector& InUpVector, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUpdateSpline);
+    void SetWorldLocationAtSplinePoint(int PointIndex, const FVector& InLocation);
+    void UpdateSpline();
+    UE_PURE FVector FindDirectionClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE float FindInputKeyClosestToWorldLocation(const FVector& WorldLocation) const;
+    UE_PURE FVector FindLocationClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector FindRightVectorClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE float FindRollClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FRotator FindRotationClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector FindScaleClosestToWorldLocation(const FVector& WorldLocation) const;
+    UE_PURE FVector FindTangentClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FTransform FindTransformClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
+    UE_PURE FVector FindUpVectorClosestToWorldLocation(const FVector& WorldLocation, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetArriveTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetDefaultUpVector(TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetDirectionAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetDirectionAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetDirectionAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetDirectionAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE float GetDistanceAlongSplineAtSplineInputKey(float InKey) const;
+    UE_PURE float GetDistanceAlongSplineAtSplinePoint(int PointIndex) const;
+    UE_PURE float GetFloatPropertyAtSplineInputKey(float InKey, FName PropertyName) const;
+    UE_PURE float GetFloatPropertyAtSplinePoint(int Index_0, FName PropertyName) const;
+    UE_PURE float GetInputKeyAtDistanceAlongSpline(float Distance) const;
+    UE_PURE FVector GetLeaveTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    void GetLocalLocationAndTangentAtSplinePoint(int PointIndex, FVector& LocalLocation, FVector& LocalTangent) const;
+    void GetLocationAndTangentAtSplinePoint(int PointIndex, FVector& Location, FVector& Tangent, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetLocationAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetLocationAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetLocationAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetLocationAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE int GetNumberOfSplinePoints() const;
+    UE_PURE int GetNumberOfSplineSegments() const;
+    UE_PURE FVector GetRightVectorAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetRightVectorAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetRightVectorAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetRightVectorAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE float GetRollAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE float GetRollAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE float GetRollAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE float GetRollAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE FRotator GetRotationAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FRotator GetRotationAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FRotator GetRotationAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FRotator GetRotationAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE FVector GetScaleAtDistanceAlongSpline(float Distance) const;
+    UE_PURE FVector GetScaleAtSplineInputKey(float InKey) const;
+    UE_PURE FVector GetScaleAtSplinePoint(int PointIndex) const;
+    UE_PURE FVector GetScaleAtTime(float Time, bool bUseConstantVelocity) const;
+    UE_PURE float GetSplineLength() const;
+    UE_PURE TEnum<ESplinePointType> GetSplinePointType(int PointIndex) const;
+    UE_PURE FVector GetTangentAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetTangentAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetTangentAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetTangentAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE FTransform GetTransformAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
+    UE_PURE FTransform GetTransformAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
+    UE_PURE FTransform GetTransformAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseScale) const;
+    UE_PURE FTransform GetTransformAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity, bool bUseScale) const;
+    UE_PURE FVector GetUpVectorAtDistanceAlongSpline(float Distance, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetUpVectorAtSplineInputKey(float InKey, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetUpVectorAtSplinePoint(int PointIndex, TEnum<ESplineCoordinateSpace> CoordinateSpace) const;
+    UE_PURE FVector GetUpVectorAtTime(float Time, TEnum<ESplineCoordinateSpace> CoordinateSpace, bool bUseConstantVelocity) const;
+    UE_PURE FVector GetVectorPropertyAtSplineInputKey(float InKey, FName PropertyName) const;
+    UE_PURE FVector GetVectorPropertyAtSplinePoint(int Index_0, FName PropertyName) const;
+    UE_PURE FVector GetWorldDirectionAtDistanceAlongSpline(float Distance) const;
+    UE_PURE FVector GetWorldDirectionAtTime(float Time, bool bUseConstantVelocity) const;
+    UE_PURE FVector GetWorldLocationAtDistanceAlongSpline(float Distance) const;
+    UE_PURE FVector GetWorldLocationAtSplinePoint(int PointIndex) const;
+    UE_PURE FVector GetWorldLocationAtTime(float Time, bool bUseConstantVelocity) const;
+    UE_PURE FRotator GetWorldRotationAtDistanceAlongSpline(float Distance) const;
+    UE_PURE FRotator GetWorldRotationAtTime(float Time, bool bUseConstantVelocity) const;
+    UE_PURE FVector GetWorldTangentAtDistanceAlongSpline(float Distance) const;
+    UE_PURE bool IsClosedLoop() const;
 };
 
-class ALevelScriptActor : public AActor
+class UActorChannel : public UChannel
 {
 public:
-    UE_CLASS("/Script/Engine", "LevelScriptActor");
-    bool bInputEnabled;
-    UE_AUTHORITY_ONLY void LevelReset();
-    bool RemoteEvent(FName EventName);
-    void SetCinematicMode(bool bCinematicMode, bool bHidePlayer, bool bAffectsHUD, bool bAffectsMovement, bool bAffectsTurning);
-    void WorldOriginLocationChanged(FIntVector OldOriginLocation, FIntVector NewOriginLocation);
+    UE_CLASS("/Script/Engine", "ActorChannel");
+    class AActor* Actor;
+    TArray<class UObject*> CreateSubObjects;
 };
 
-class UMaterialExpressionReflectionVectorWS : public UMaterialExpression
+class UMaterialExpressionConstantBiasScale : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionReflectionVectorWS");
-    FExpressionInput CustomWorldNormal;
-    bool bNormalizeCustomWorldNormal;
+    UE_CLASS("/Script/Engine", "MaterialExpressionConstantBiasScale");
+    FExpressionInput Input;
+    float Bias;
+    float Scale;
 };
 
-class UChildActorComponent : public USceneComponent
+class UParticleModuleTrailBase : public UParticleModule
 {
 public:
-    UE_CLASS("/Script/Engine", "ChildActorComponent");
-    UE_READONLY TSubclassOf<class AActor> ChildActorClass;
-    UE_READONLY class AActor* ChildActor;
-    class AActor* ChildActorTemplate;
-    void SetChildActorClass(TSubclassOf<class AActor> InClass);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* ChildActor__Replicated = ":";
-    };
+    UE_CLASS("/Script/Engine", "ParticleModuleTrailBase");
 };
 
-class UTextureRenderTargetCube : public UTextureRenderTarget
+class UParticleModuleTrailSource : public UParticleModuleTrailBase
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureRenderTargetCube");
-    int SizeX;
-    FLinearColor ClearColor;
-    TEnum<EPixelFormat> OverrideFormat;
-    UE_READONLY bool bHDR;
-    bool bForceLinearGamma;
+    UE_CLASS("/Script/Engine", "ParticleModuleTrailSource");
+    TEnum<ETrail2SourceMethod> SourceMethod;
+    FName SourceName;
+    FRawDistributionFloat SourceStrength;
+    bool bLockSourceStength;
+    int SourceOffsetCount;
+    TArray<FVector> SourceOffsetDefaults;
+    TEnum<EParticleSourceSelectionMethod> SelectionMethod;
+    bool bInheritRotation;
 };
 
-class UChildConnection : public UNetConnection
+class UPluginCommandlet : public UCommandlet
 {
 public:
-    UE_CLASS("/Script/Engine", "ChildConnection");
-    class UNetConnection* Parent;
-};
-
-class UPlatformInterfaceBase : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PlatformInterfaceBase");
-    TArray<FDelegateArray> AllDelegates;
-};
-
-class UCloudStorageBase : public UPlatformInterfaceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "CloudStorageBase");
-    TArray<FString> LocalCloudFiles;
-    bool bSuppressDelegateCalls;
-};
-
-class UMaterialExpressionFunctionOutput : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionFunctionOutput");
-    FName OutputName;
-    FString Description;
-    int SortPriority;
-    FExpressionInput A;
-    bool bLastPreviewed;
-    FGuid ID;
-};
-
-class UCollisionProfile : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "CollisionProfile");
-    TArray<FCollisionResponseTemplate> Profiles;
-    TArray<FCustomChannelSetup> DefaultChannelResponses;
-    TArray<FCustomProfile> EditProfiles;
-    TArray<FRedirector> ProfileRedirects;
-    TArray<FRedirector> CollisionChannelRedirects;
-};
-
-class UCurveTable : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "CurveTable");
-};
-
-class UMaterialExpressionHairColor : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionHairColor");
-    FExpressionInput Melanin;
-    FExpressionInput Redness;
-    FExpressionInput DyeColor;
-};
-
-class UCompositeCurveTable : public UCurveTable
-{
-public:
-    UE_CLASS("/Script/Engine", "CompositeCurveTable");
-    UE_READONLY TArray<class UCurveTable*> ParentTables;
-    TArray<class UCurveTable*> OldParentTables;
-};
-
-class UMaterialExpressionLightmassReplace : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionLightmassReplace");
-    FExpressionInput Realtime;
-    FExpressionInput Lightmass;
-};
-
-class UConsole : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Console");
-    class ULocalPlayer* ConsoleTargetPlayer;
-    class UTexture2D* DefaultTexture_Black;
-    class UTexture2D* DefaultTexture_White;
-    TArray<FString> HistoryBuffer;
-};
-
-class UMaterialExpressionLogarithm2 : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionLogarithm2");
-    FExpressionInput X;
-};
-
-class UStreamingSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "StreamingSettings");
-    bool AsyncLoadingThreadEnabled;
-    bool WarnIfTimeLimitExceeded;
-    float TimeLimitExceededMultiplier;
-    float TimeLimitExceededMinTime;
-    int MinBulkDataSizeForAsyncLoading;
-    bool UseBackgroundLevelStreaming;
-    bool AsyncLoadingUseFullTimeLimit;
-    float AsyncLoadingTimeLimit;
-    float PriorityAsyncLoadingExtraTime;
-    float LevelStreamingActorsUpdateTimeLimit;
-    float PriorityLevelStreamingActorsUpdateExtraTime;
-    int LevelStreamingComponentsRegistrationGranularity;
-    float LevelStreamingUnregisterComponentsTimeLimit;
-    int LevelStreamingComponentsUnregistrationGranularity;
-    bool FlushStreamingOnExit;
-    bool EventDrivenLoaderEnabled;
+    UE_CLASS("/Script/Engine", "PluginCommandlet");
 };
 
 class UVolumetricCloudComponent : public USceneComponent
@@ -20412,261 +18531,151 @@ public:
     void SetViewSampleCountScale(float NewValue);
 };
 
-class ACullDistanceVolume : public AVolume
+class UAimOffsetBlendSpace : public UBlendSpace
 {
 public:
-    UE_CLASS("/Script/Engine", "CullDistanceVolume");
-    UE_READONLY TArray<FCullDistanceSizePair> CullDistances;
-    UE_READONLY bool bEnabled;
+    UE_CLASS("/Script/Engine", "AimOffsetBlendSpace");
+};
+
+class UMapBuildDataRegistry : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "MapBuildDataRegistry");
+    TEnum<ELightingBuildQuality> LevelLightingQuality;
+};
+
+class UBlendSpace1D : public UBlendSpaceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "BlendSpace1D");
+    bool bScaleAnimation;
+};
+
+class UAimOffsetBlendSpace1D : public UBlendSpace1D
+{
+public:
+    UE_CLASS("/Script/Engine", "AimOffsetBlendSpace1D");
+};
+
+class UMaterialExpressionComment : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionComment");
+    int SizeX;
+    int SizeY;
+    FString Text;
+    FLinearColor CommentColor;
+    int FontSize;
+};
+
+class UReplicationConnectionDriver : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ReplicationConnectionDriver");
+};
+
+class AAmbientSound : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "AmbientSound");
+    UE_READONLY class UAudioComponent* AudioComponent;
+    void AdjustVolume(float AdjustVolumeDuration, float AdjustVolumeLevel);
+    void FadeIn(float FadeInDuration, float FadeVolumeLevel);
+    void FadeOut(float FadeoutDuration, float FadeVolumeLevel);
+    void Play(float StartTime);
+    void Stop();
 private:
     struct UeMarkers
     {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* AudioComponent__UeSubobject = "AudioComponent0 /Script/Engine.AudioComponent";
+        static constexpr const char* RootComponent__UeSubobject = "AudioComponent0 /Script/Engine.AudioComponent";
     };
 };
 
-class UMaterialExpressionShaderStageSwitch : public UMaterialExpression
+class UMaterialExpressionDecalDerivative : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionShaderStageSwitch");
-    FExpressionInput PixelShader;
-    FExpressionInput VertexShader;
+    UE_CLASS("/Script/Engine", "MaterialExpressionDecalDerivative");
 };
 
-class UCurveEdPresetCurve : public UObject
+class UAnimationSettings : public UDeveloperSettings
 {
 public:
-    UE_CLASS("/Script/Engine", "CurveEdPresetCurve");
+    UE_CLASS("/Script/Engine", "AnimationSettings");
+    int CompressCommandletVersion;
+    TArray<FString> KeyEndEffectorsMatchNameArray;
+    bool ForceRecompression;
+    bool bForceBelowThreshold;
+    bool bFirstRecompressUsingCurrentOrDefault;
+    bool bRaiseMaxErrorToExisting;
+    bool bEnablePerformanceLog;
+    bool bStripAnimationDataOnDedicatedServer;
+    bool bTickAnimationOnSkeletalMeshInit;
+    TArray<FCustomAttributeSetting> BoneCustomAttributesNames;
+    TArray<FString> BoneNamesWithCustomAttributes;
+    TMap<FName, ECustomAttributeBlendType> AttributeBlendModes;
+    TEnum<ECustomAttributeBlendType> DefaultAttributeBlendMode;
 };
 
-class UCurveLinearColor : public UCurveBase
+class UAnimBlueprint : public UBlueprint
 {
 public:
-    UE_CLASS("/Script/Engine", "CurveLinearColor");
-    FRichCurve FloatCurves[4];
-    float AdjustHue;
-    float AdjustSaturation;
-    float AdjustBrightness;
-    float AdjustBrightnessCurve;
-    float AdjustVibrance;
-    float AdjustMinAlpha;
-    float AdjustMaxAlpha;
-    UE_PURE FLinearColor GetClampedLinearColorValue(float InTime) const;
-    UE_PURE FLinearColor GetLinearColorValue(float InTime) const;
-    UE_PURE FLinearColor GetUnadjustedLinearColorValue(float InTime) const;
+    UE_CLASS("/Script/Engine", "AnimBlueprint");
+    class USkeleton* TargetSkeleton;
+    TArray<FAnimGroupInfo> Groups;
+    bool bUseMultiThreadedAnimationUpdate;
+    bool bWarnAboutBlueprintUsage;
 };
 
-class UMaterialExpressionSign : public UMaterialExpression
+class UDialogueSoundWaveProxy : public USoundBase
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSign");
-    FExpressionInput Input;
+    UE_CLASS("/Script/Engine", "DialogueSoundWaveProxy");
 };
 
-class UCurveLinearColorAtlas : public UTexture2D
+class UParticleModuleTypeDataBase : public UParticleModule
 {
 public:
-    UE_CLASS("/Script/Engine", "CurveLinearColorAtlas");
-    uint32 TextureSize;
-    bool bSquareResolution;
-    uint32 TextureHeight;
-    TArray<class UCurveLinearColor*> GradientCurves;
-    bool GetCurvePosition(class UCurveLinearColor* InCurve, float& Position);
+    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataBase");
 };
 
-class USoundSourceBus : public USoundWave
+class UParticleModuleTypeDataBeam2 : public UParticleModuleTypeDataBase
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundSourceBus");
-    TEnum<ESourceBusChannels> SourceBusChannels;
-    float SourceBusDuration;
-    class UAudioBus* AudioBus;
-    bool bAutoDeactivateWhenSilent;
+    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataBeam2");
+    TEnum<EBeam2Method> BeamMethod;
+    int TextureTile;
+    float TextureTileDistance;
+    int Sheets;
+    int MaxBeamCount;
+    float Speed;
+    int InterpolationPoints;
+    bool bAlwaysOn;
+    int UpVectorStepSize;
+    FName BranchParentName;
+    FRawDistributionFloat Distance;
+    TEnum<EBeamTaperMethod> TaperMethod;
+    FRawDistributionFloat TaperFactor;
+    FRawDistributionFloat TaperScale;
+    bool RenderGeometry;
+    bool RenderDirectLine;
+    bool RenderLines;
+    bool RenderTessellation;
 };
 
-class UCurveVector : public UCurveBase
+class UAnimBlueprintGeneratedClass : public UBlueprintGeneratedClass
 {
 public:
-    UE_CLASS("/Script/Engine", "CurveVector");
-    FRichCurve FloatCurves[3];
-    UE_PURE FVector GetVectorValue(float InTime) const;
-};
-
-class ATriggerSphere : public ATriggerBase
-{
-public:
-    UE_CLASS("/Script/Engine", "TriggerSphere");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.SphereComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.SphereComponent";
-    };
-};
-
-class UDataDrivenConsoleVariableSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "DataDrivenConsoleVariableSettings");
-    TArray<FDataDrivenConsoleVariable> CVarsArray;
-};
-
-class USoundNodeConcatenator : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeConcatenator");
-    TArray<float> InputVolume;
-};
-
-class UDataTableFunctionLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "DataTableFunctionLibrary");
-    static bool DoesDataTableRowExist(class UDataTable* Table, FName RowName);
-    static void EvaluateCurveTableRow(class UCurveTable* CurveTable, FName RowName, float InXY, EEvaluateCurveTableResult& OutResult, float& OutXY, FString ContextString);
-    static TArray<FString> GetDataTableColumnAsString(class UDataTable* DataTable, FName PropertyName);
-    static bool GetDataTableRowFromName(class UDataTable* Table, FName RowName, FTableRowBase& OutRow);
-    static void GetDataTableRowNames(class UDataTable* Table, TArray<FName>& OutRowNames);
-};
-
-class UMaterialExpressionSkyAtmosphereDistantLightScatteredLuminance : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance");
-};
-
-class UDebugCameraControllerSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "DebugCameraControllerSettings");
-    TArray<FDebugCameraControllerSettingsViewModeIndex> CycleViewModes;
-};
-
-class UVOIPTalker : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "VOIPTalker");
-    FVoiceSettings Settings;
-    static class UVOIPTalker* CreateTalkerForPlayer(class APlayerState* OwningState);
-    void BPOnTalkingBegin(class UAudioComponent* AudioComponent);
-    void BPOnTalkingEnd();
-    float GetVoiceLevel();
-    void RegisterWithPlayerState(class APlayerState* OwningState);
-};
-
-class ADebugCameraHUD : public AHUD
-{
-public:
-    UE_CLASS("/Script/Engine", "DebugCameraHUD");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00800004 /Script/CoreUObject.Object Game";
-    };
-};
-
-class UDebugDrawService : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "DebugDrawService");
-};
-
-class ADecalActor : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "DecalActor");
-    UE_READONLY class UDecalComponent* Decal;
-    class UMaterialInstanceDynamic* CreateDynamicMaterialInstance();
-    void SetDecalMaterial(class UMaterialInterface* NewDecalMaterial);
-    UE_PURE class UMaterialInterface* GetDecalMaterial() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* Decal__UeSubobject = "NewDecalComponent /Script/Engine.DecalComponent";
-        static constexpr const char* RootComponent__UeSubobject = "NewDecalComponent /Script/Engine.DecalComponent";
-    };
-};
-
-class UInterpTrackLinearColorBase : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackLinearColorBase");
-    FInterpCurveLinearColor LinearColorTrack;
-    float CurveTension;
-};
-
-class UInterpTrackLinearColorProp : public UInterpTrackLinearColorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackLinearColorProp");
-    FName PropertyName;
-};
-
-class UDecalComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "DecalComponent");
-    UE_READONLY class UMaterialInterface* DecalMaterial;
-    UE_READONLY int SortOrder;
-    UE_READONLY float FadeScreenSize;
-    UE_READONLY float FadeStartDelay;
-    UE_READONLY float FadeDuration;
-    UE_READONLY float FadeInDuration;
-    UE_READONLY float FadeInStartDelay;
-    UE_READONLY bool bDestroyOwnerAfterFade;
-    UE_READONLY FVector DecalSize;
-    class UMaterialInstanceDynamic* CreateDynamicMaterialInstance();
-    void SetDecalMaterial(class UMaterialInterface* NewDecalMaterial);
-    void SetFadeIn(float StartDelay, float Duaration);
-    void SetFadeOut(float StartDelay, float Duration, bool DestroyOwnerAfterFade);
-    void SetFadeScreenSize(float NewFadeScreenSize);
-    void SetSortOrder(int Value);
-    UE_PURE class UMaterialInterface* GetDecalMaterial() const;
-    UE_PURE float GetFadeDuration() const;
-    UE_PURE float GetFadeInDuration() const;
-    UE_PURE float GetFadeInStartDelay() const;
-    UE_PURE float GetFadeStartDelay() const;
-};
-
-class UInterpTrackInstLinearColorProp : public UInterpTrackInstProperty
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstLinearColorProp");
-    FLinearColor ResetColor;
-};
-
-class USoundCue : public USoundBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundCue");
-    bool bPrimeOnLoad;
-    class USoundNode* FirstNode;
-    UE_READONLY float VolumeMultiplier;
-    UE_READONLY float PitchMultiplier;
-    FSoundAttenuationSettings AttenuationOverrides;
-    float SubtitlePriority;
-    bool bOverrideAttenuation;
-    bool bExcludeFromRandomNodeBranchCulling;
-    int CookedQualityIndex;
-    bool bHasPlayWhenSilent;
-};
-
-class APhysicsVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsVolume");
-    float TerminalVelocity;
-    int Priority;
-    float FluidFriction;
-    bool bWaterVolume;
-    bool bPhysicsOnContact;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
+    UE_CLASS("/Script/Engine", "AnimBlueprintGeneratedClass");
+    TArray<FBakedAnimationStateMachine> BakedStateMachines;
+    class USkeleton* TargetSkeleton;
+    TArray<FAnimNotifyEvent> AnimNotifies;
+    TMap<FName, FCachedPoseIndices> OrderedSavedPoseIndicesMap;
+    TArray<FName> SyncGroupNames;
+    TArray<FExposedValueHandler> EvaluateGraphExposedInputs;
+    TMap<FName, FGraphAssetPlayerInformation> GraphAssetPlayerInformation;
+    TMap<FName, FAnimGraphBlendOptions> GraphBlendOptions;
+    FPropertyAccessLibrary PropertyAccessLibrary;
 };
 
 class ADefaultPhysicsVolume : public APhysicsVolume
@@ -20681,873 +18690,100 @@ private:
     };
 };
 
-class UInterpTrackSlomo : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackSlomo");
-};
-
-class UDemoNetConnection : public UNetConnection
-{
-public:
-    UE_CLASS("/Script/Engine", "DemoNetConnection");
-};
-
-class ULightmassPortalComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "LightmassPortalComponent");
-    class UBoxComponent* PreviewBox;
-};
-
-class UDemoNetDriver : public UNetDriver
-{
-public:
-    UE_CLASS("/Script/Engine", "DemoNetDriver");
-    TMap<FString, FRollbackNetStartupActorInfo> RollbackNetStartupActors;
-    float CheckpointSaveMaxMSPerFrame;
-    TArray<FMulticastRecordOptions> MulticastRecordOptions;
-    bool bIsLocalReplay;
-    TArray<class APlayerController*> SpectatorControllers;
-};
-
-class UPendingNetGame : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PendingNetGame");
-    class UNetDriver* NetDriver;
-    class UDemoNetDriver* DemoNetDriver;
-};
-
-class UDemoPendingNetGame : public UPendingNetGame
-{
-public:
-    UE_CLASS("/Script/Engine", "DemoPendingNetGame");
-};
-
-class UInterpTrackVectorProp : public UInterpTrackVectorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackVectorProp");
-    FName PropertyName;
-};
-
-class IDestructibleInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "DestructibleInterface");
-};
-
-class UDeviceProfileFragment : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DeviceProfileFragment");
-};
-
-class UKismetGuidLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "KismetGuidLibrary");
-    UE_PURE static FString Conv_GuidToString(const FGuid& InGuid);
-    UE_PURE static bool EqualEqual_GuidGuid(const FGuid& A, const FGuid& B);
-    static void Invalidate_Guid(FGuid& InGuid);
-    UE_PURE static bool IsValid_Guid(const FGuid& InGuid);
-    static FGuid NewGuid();
-    UE_PURE static bool NotEqual_GuidGuid(const FGuid& A, const FGuid& B);
-    static void Parse_StringToGuid(FString GuidString, FGuid& OutGuid, bool& success);
-};
-
-class UDeviceProfileManager : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DeviceProfileManager");
-    TArray<class UObject*> Profiles;
-};
-
-class UInterpTrackInstFloatAnimBPParam : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstFloatAnimBPParam");
-    class UAnimInstance* AnimScriptInstance;
-    float ResetFloat;
-};
-
-class UDialogueSoundWaveProxy : public USoundBase
-{
-public:
-    UE_CLASS("/Script/Engine", "DialogueSoundWaveProxy");
-};
-
-class UDialogueWave : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "DialogueWave");
-    UE_READONLY bool bMature;
-    UE_READONLY bool bOverride_SubtitleOverride;
-    UE_READONLY FString SpokenText;
-    UE_READONLY FString SubtitleOverride;
-    TArray<FDialogueContextMapping> ContextMappings;
-    FGuid LocalizationGUID;
-};
-
-class UMaterialExpressionCeil : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCeil");
-    FExpressionInput Input;
-};
-
-class UDirectionalLightComponent : public ULightComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "DirectionalLightComponent");
-    UE_READONLY float ShadowCascadeBiasDistribution;
-    UE_READONLY bool bEnableLightShaftOcclusion;
-    UE_READONLY float OcclusionMaskDarkness;
-    UE_READONLY float OcclusionDepthRange;
-    UE_READONLY FVector LightShaftOverrideDirection;
-    float WholeSceneDynamicShadowRadius;
-    UE_READONLY float DynamicShadowDistanceMovableLight;
-    UE_READONLY float DynamicShadowDistanceStationaryLight;
-    UE_READONLY int DynamicShadowCascades;
-    UE_READONLY float CascadeDistributionExponent;
-    UE_READONLY float CascadeTransitionFraction;
-    UE_READONLY float ShadowDistanceFadeoutFraction;
-    UE_READONLY bool bUseInsetShadowsForMovableObjects;
-    UE_READONLY int FarShadowCascadeCount;
-    UE_READONLY float FarShadowDistance;
-    UE_READONLY float DistanceFieldShadowDistance;
-    UE_READONLY float LightSourceAngle;
-    UE_READONLY float LightSourceSoftAngle;
-    UE_READONLY float ShadowSourceAngleFactor;
-    UE_READONLY float TraceDistance;
-    UE_READONLY bool bUsedAsAtmosphereSunLight;
-    UE_READONLY int AtmosphereSunLightIndex;
-    UE_READONLY FLinearColor AtmosphereSunDiskColorScale;
-    UE_READONLY bool bPerPixelAtmosphereTransmittance;
-    UE_READONLY bool bCastShadowsOnClouds;
-    UE_READONLY bool bCastShadowsOnAtmosphere;
-    UE_READONLY bool bCastCloudShadows;
-    UE_READONLY float CloudShadowStrength;
-    UE_READONLY float CloudShadowOnAtmosphereStrength;
-    UE_READONLY float CloudShadowOnSurfaceStrength;
-    UE_READONLY float CloudShadowDepthBias;
-    UE_READONLY float CloudShadowExtent;
-    UE_READONLY float CloudShadowMapResolutionScale;
-    UE_READONLY float CloudShadowRaySampleCountScale;
-    UE_READONLY FLinearColor CloudScatteredLuminanceScale;
-    FLightmassDirectionalLightSettings LightmassSettings;
-    UE_READONLY bool bCastModulatedShadows;
-    UE_READONLY FColor ModulatedShadowColor;
-    UE_READONLY float ShadowAmount;
-    void SetAtmosphereSunLight(bool bNewValue);
-    void SetAtmosphereSunLightIndex(int NewValue);
-    void SetCascadeDistributionExponent(float NewValue);
-    void SetCascadeTransitionFraction(float NewValue);
-    void SetDynamicShadowCascades(int NewValue);
-    void SetDynamicShadowDistanceMovableLight(float NewValue);
-    void SetDynamicShadowDistanceStationaryLight(float NewValue);
-    void SetEnableLightShaftOcclusion(bool bNewValue);
-    void SetLightShaftOverrideDirection(FVector NewValue);
-    void SetOcclusionMaskDarkness(float NewValue);
-    void SetShadowAmount(float NewValue);
-    void SetShadowDistanceFadeoutFraction(float NewValue);
-};
-
-class UMaterialExpressionClamp : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionClamp");
-    FExpressionInput Input;
-    FExpressionInput Min;
-    FExpressionInput Max;
-    TEnum<EClampMode> ClampMode;
-    float MinDefault;
-    float MaxDefault;
-};
-
-class USoundNodeDialoguePlayer : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeDialoguePlayer");
-    FDialogueWaveParameter DialogueWaveParameter;
-    bool bLooping;
-};
-
-class UInterpTrackInstSound : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstSound");
-    float LastUpdatePosition;
-    class UAudioComponent* PlayAudioComp;
-};
-
-class UDistributionFloatConstant : public UDistributionFloat
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionFloatConstant");
-    float Constant;
-};
-
-class UTexture2DArray : public UTexture
-{
-public:
-    UE_CLASS("/Script/Engine", "Texture2DArray");
-    TEnum<ETextureAddress> AddressX;
-    TEnum<ETextureAddress> AddressY;
-    TEnum<ETextureAddress> AddressZ;
-};
-
-class UDistributionFloatConstantCurve : public UDistributionFloat
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionFloatConstantCurve");
-    FInterpCurveFloat ConstantCurve;
-};
-
-class UDistributionFloatParameterBase : public UDistributionFloatConstant
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionFloatParameterBase");
-    FName ParameterName;
-    float MinInput;
-    float MaxInput;
-    float MinOutput;
-    float MaxOutput;
-    TEnum<EDistributionParamMode> ParamMode;
-};
-
-class UMaterialExpressionComment : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionComment");
-    int SizeX;
-    int SizeY;
-    FString Text;
-    FLinearColor CommentColor;
-    int FontSize;
-};
-
-class UTireType : public UDataAsset
-{
-public:
-    UE_CLASS("/Script/Engine", "TireType");
-    float FrictionScale;
-};
-
-class UDistributionFloatParticleParameter : public UDistributionFloatParameterBase
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionFloatParticleParameter");
-};
-
-class UKismetInternationalizationLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "KismetInternationalizationLibrary");
-    static void ClearCurrentAssetGroupCulture(FName AssetGroup, bool SaveToConfig);
-    UE_PURE static FString GetCultureDisplayName(FString Culture, bool Localized);
-    UE_PURE static FString GetCurrentAssetGroupCulture(FName AssetGroup);
-    UE_PURE static FString GetCurrentCulture();
-    UE_PURE static FString GetCurrentLanguage();
-    UE_PURE static FString GetCurrentLocale();
-    UE_PURE static TArray<FString> GetLocalizedCultures(bool IncludeGame, bool IncludeEngine, bool IncludeEditor, bool IncludeAdditional);
-    UE_PURE static FString GetNativeCulture(TEnum<ELocalizedTextSourceCategory> TextCategory);
-    UE_PURE static FString GetSuitableCulture(const TArray<FString>& AvailableCultures, FString CultureToMatch, FString FallbackCulture);
-    static bool SetCurrentAssetGroupCulture(FName AssetGroup, FString Culture, bool SaveToConfig);
-    static bool SetCurrentCulture(FString Culture, bool SaveToConfig);
-    static bool SetCurrentLanguage(FString Culture, bool SaveToConfig);
-    static bool SetCurrentLanguageAndLocale(FString Culture, bool SaveToConfig);
-    static bool SetCurrentLocale(FString Culture, bool SaveToConfig);
-};
-
-class UDistributionFloatUniform : public UDistributionFloat
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionFloatUniform");
-    float Min;
-    float Max;
-};
-
-class UInterpTrackMoveAxis : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackMoveAxis");
-    TEnum<EInterpMoveAxis> MoveAxis;
-    FInterpLookupTrack LookupTrack;
-};
-
-class UDistributionVectorConstantCurve : public UDistributionVector
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorConstantCurve");
-    FInterpCurveVector ConstantCurve;
-    bool bLockAxes;
-    TEnum<EDistributionVectorLockFlags> LockedAxes;
-};
-
-class UDistributionVectorParticleParameter : public UDistributionVectorParameterBase
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorParticleParameter");
-};
-
-class ULevelStreaming : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "LevelStreaming");
-    UE_READONLY TSoftObjectPtr<class UWorld> WorldAsset;
-    FName PackageNameToLoad;
-    TArray<FName> LODPackageNames;
-    FTransform LevelTransform;
-    int LevelLODIndex;
-    int StreamingPriority;
-    bool bShouldBeVisible;
-    bool bShouldBeLoaded;
-    bool bLocked;
-    bool bIsStatic;
-    bool bShouldBlockOnLoad;
-    bool bShouldBlockOnUnload;
-    bool bDisableDistanceStreaming;
-    bool bDrawOnLevelStatusMap;
-    FLinearColor LevelColor;
-    TArray<class ALevelStreamingVolume*> EditorStreamingVolumes;
-    float MinTimeBetweenVolumeUnloadRequests;
-    TMulticastInlineDelegate<void()> OnLevelLoaded;
-    TMulticastInlineDelegate<void()> OnLevelUnloaded;
-    TMulticastInlineDelegate<void()> OnLevelShown;
-    TMulticastInlineDelegate<void()> OnLevelHidden;
-    class ULevel* LoadedLevel;
-    class ULevel* PendingUnloadLevel;
-    class ULevelStreaming* CreateInstance(FString UniqueInstanceName);
-    UE_PURE class ALevelScriptActor* GetLevelScriptActor();
-    void SetIsRequestingUnloadAndRemoval(bool bInIsRequestingUnloadAndRemoval);
-    void SetLevelLODIndex(int LODIndex);
-    void SetPriority(int NewPriority);
-    void SetShouldBeLoaded(bool bInShouldBeLoaded);
-    void SetShouldBeVisible(bool bInShouldBeVisible);
-    UE_PURE bool GetIsRequestingUnloadAndRemoval() const;
-    UE_PURE class ULevel* GetLoadedLevel() const;
-    UE_PURE FName GetWorldAssetPackageFName() const;
-    UE_PURE bool IsLevelLoaded() const;
-    UE_PURE bool IsLevelVisible() const;
-    UE_PURE bool IsStreamingStatePending() const;
-    UE_PURE bool ShouldBeLoaded() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnLevelLoaded__UeDispatcher = "Assignable";
-        static constexpr const char* OnLevelUnloaded__UeDispatcher = "Assignable";
-        static constexpr const char* OnLevelShown__UeDispatcher = "Assignable";
-        static constexpr const char* OnLevelHidden__UeDispatcher = "Assignable";
-    };
-};
-
-class ULevelStreamingAlwaysLoaded : public ULevelStreaming
-{
-public:
-    UE_CLASS("/Script/Engine", "LevelStreamingAlwaysLoaded");
-};
-
-class UMaterialExpressionRound : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionRound");
-    FExpressionInput Input;
-};
-
-class UDistributionVectorUniform : public UDistributionVector
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorUniform");
-    FVector Max;
-    FVector Min;
-    bool bLockAxes;
-    TEnum<EDistributionVectorLockFlags> LockedAxes;
-    TEnum<EDistributionVectorMirrorFlags> MirrorFlags[3];
-    bool bUseExtremes;
-};
-
-class UKismetTextLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "KismetTextLibrary");
-    UE_PURE static FText AsCurrency_Float(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits, FString CurrencyCode);
-    UE_PURE static FText AsCurrency_Integer(int Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits, FString CurrencyCode);
-    UE_PURE static FText AsCurrencyBase(int BaseValue, FString CurrencyCode);
-    UE_PURE static FText AsDate_DateTime(const FDateTime& InDateTime);
-    UE_PURE static FText AsDateTime_DateTime(const FDateTime& In);
-    UE_PURE static FText AsPercent_Float(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits);
-    UE_PURE static FText AsTime_DateTime(const FDateTime& In);
-    UE_PURE static FText AsTimespan_Timespan(const FTimespan& InTimespan);
-    UE_PURE static FText AsTimeZoneDate_DateTime(const FDateTime& InDateTime, FString InTimeZone);
-    UE_PURE static FText AsTimeZoneDateTime_DateTime(const FDateTime& InDateTime, FString InTimeZone);
-    UE_PURE static FText AsTimeZoneTime_DateTime(const FDateTime& InDateTime, FString InTimeZone);
-    UE_PURE static FText Conv_BoolToText(bool InBool);
-    UE_PURE static FText Conv_ByteToText(uint8 Value);
-    UE_PURE static FText Conv_ColorToText(FLinearColor InColor);
-    UE_PURE static FText Conv_FloatToText(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits);
-    UE_PURE static FText Conv_Int64ToText(int64 Value, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits);
-    UE_PURE static FText Conv_IntToText(int Value, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits);
-    UE_PURE static FText Conv_NameToText(FName InName);
-    UE_PURE static FText Conv_ObjectToText(class UObject* InObj);
-    UE_PURE static FText Conv_RotatorToText(FRotator InRot);
-    UE_PURE static FText Conv_StringToText(FString inString);
-    UE_PURE static FString Conv_TextToString(const FText& InText);
-    UE_PURE static FText Conv_TransformToText(const FTransform& InTrans);
-    UE_PURE static FText Conv_Vector2dToText(FVector2D InVec);
-    UE_PURE static FText Conv_VectorToText(FVector InVec);
-    UE_PURE static bool EqualEqual_IgnoreCase_TextText(const FText& A, const FText& B);
-    UE_PURE static bool EqualEqual_TextText(const FText& A, const FText& B);
-    static bool FindTextInLocalizationTable(FString Namespace, FString Key, FText& OutText);
-    UE_PURE static FText Format(FText InPattern, TArray<FFormatArgumentData> InArgs);
-    UE_PURE static FText GetEmptyText();
-    static void IsPolyglotDataValid(const FPolyglotTextData& PolyglotData, bool& IsValid, FText& errorMessage);
-    UE_PURE static bool NotEqual_IgnoreCase_TextText(const FText& A, const FText& B);
-    UE_PURE static bool NotEqual_TextText(const FText& A, const FText& B);
-    UE_PURE static FText PolyglotDataToText(const FPolyglotTextData& PolyglotData);
-    static bool StringTableIdAndKeyFromText(FText Text, FName& OutTableId, FString& OutKey);
-    UE_PURE static FText TextFromStringTable(FName TableId, FString Key);
-    UE_PURE static bool TextIsCultureInvariant(const FText& InText);
-    UE_PURE static bool TextIsEmpty(const FText& InText);
-    UE_PURE static bool TextIsFromStringTable(const FText& Text);
-    UE_PURE static bool TextIsTransient(const FText& InText);
-    UE_PURE static FText TextToLower(const FText& InText);
-    UE_PURE static FText TextToUpper(const FText& InText);
-    UE_PURE static FText TextTrimPreceding(const FText& InText);
-    UE_PURE static FText TextTrimPrecedingAndTrailing(const FText& InText);
-    UE_PURE static FText TextTrimTrailing(const FText& InText);
-};
-
-class UDistributionVectorUniformCurve : public UDistributionVector
-{
-public:
-    UE_CLASS("/Script/Engine", "DistributionVectorUniformCurve");
-    FInterpCurveTwoVectors ConstantCurve;
-    bool bLockAxes1;
-    bool bLockAxes2;
-    TEnum<EDistributionVectorLockFlags> LockedAxes[2];
-    TEnum<EDistributionVectorMirrorFlags> MirrorFlags[3];
-    bool bUseExtremes;
-};
-
-class USoundfieldSubmix : public USoundSubmixWithParentBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundfieldSubmix");
-    FName SoundfieldEncodingFormat;
-    class USoundfieldEncodingSettingsBase* EncodingSettings;
-    TArray<class USoundfieldEffectBase*> SoundfieldEffectChain;
-    TSubclassOf<class USoundfieldEncodingSettingsBase> EncodingSettingsClass;
-};
-
-class ADocumentationActor : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "DocumentationActor");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
-    };
-};
-
-class UDrawFrustumComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "DrawFrustumComponent");
-    FColor FrustumColor;
-    float FrustumAngle;
-    float FrustumAspectRatio;
-    float FrustumStartDist;
-    float FrustumEndDist;
-    class UTexture* Texture;
-};
-
-class ULightmappedSurfaceCollection : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "LightmappedSurfaceCollection");
-    class UModel* SourceModel;
-    TArray<int> Surfaces;
-};
-
-class UMaterialExpressionRuntimeVirtualTextureSample : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionRuntimeVirtualTextureSample");
-    FExpressionInput Coordinates;
-    FExpressionInput WorldPosition;
-    FExpressionInput MipValue;
-    class URuntimeVirtualTexture* VirtualTexture;
-    TEnum<ERuntimeVirtualTextureMaterialType> MaterialType;
-    bool bSinglePhysicalSpace;
-    bool bAdaptive;
-    TEnum<ERuntimeVirtualTextureMipValueMode> MipValueMode;
-    TEnum<ERuntimeVirtualTextureTextureAddressMode> TextureAddressMode;
-};
-
-class UMaterialExpressionRuntimeVirtualTextureSampleParameter : public UMaterialExpressionRuntimeVirtualTextureSample
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionRuntimeVirtualTextureSampleParameter");
-    FName ParameterName;
-    FGuid ExpressionGUID;
-    FName Group;
-};
-
-class UDrawSphereComponent : public USphereComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "DrawSphereComponent");
-};
-
-class UGraphNodeContextMenuContext : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "GraphNodeContextMenuContext");
-    class UBlueprint* Blueprint;
-    class UEdGraph* Graph;
-    class UEdGraphNode* Node;
-    bool bIsDebugging;
-};
-
-class UEdGraphNode : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EdGraphNode");
-    TArray<class UEdGraphPin_Deprecated*> DeprecatedPins;
-    int NodePosX;
-    int NodePosY;
-    int NodeWidth;
-    int NodeHeight;
-    TEnum<ENodeAdvancedPins> AdvancedPinDisplay;
-    TEnum<ENodeEnabledState> EnabledState;
-    bool bDisplayAsDisabled;
-    bool bUserSetEnabledState;
-    bool bIsNodeEnabled;
-    bool bHasCompilerMessage;
-    FString NodeComment;
-    int ErrorType;
-    FString ErrorMsg;
-    FGuid NodeGuid;
-};
-
-class ALightmassImportanceVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "LightmassImportanceVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class UMaterialExpressionSaturate : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSaturate");
-    FExpressionInput Input;
-};
-
-class UEdGraphNode_Documentation : public UEdGraphNode
-{
-public:
-    UE_CLASS("/Script/Engine", "EdGraphNode_Documentation");
-    FString Link;
-    FString Excerpt;
-};
-
-class UWorld : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "World");
-    class ULevel* PersistentLevel;
-    class UNetDriver* NetDriver;
-    class ULineBatchComponent* LineBatcher;
-    class ULineBatchComponent* PersistentLineBatcher;
-    class ULineBatchComponent* ForegroundLineBatcher;
-    class AGameNetworkManager* NetworkManager;
-    class UPhysicsCollisionHandler* PhysicsCollisionHandler;
-    TArray<class UObject*> ExtraReferencedObjects;
-    TArray<class UObject*> PerModuleDataObjects;
-    TArray<class ULevelStreaming*> StreamingLevels;
-    FStreamingLevelsToConsider StreamingLevelsToConsider;
-    FString StreamingLevelsPrefix;
-    class ULevel* CurrentLevelPendingVisibility;
-    class ULevel* CurrentLevelPendingInvisibility;
-    class UDemoNetDriver* DemoNetDriver;
-    class AParticleEventManager* MyParticleEventManager;
-    class APhysicsVolume* DefaultPhysicsVolume;
-    bool bAreConstraintsDirty;
-    class UNavigationSystemBase* NavigationSystem;
-    class AGameModeBase* AuthorityGameMode;
-    class AGameStateBase* GameState;
-    class UAISystemBase* AISystem;
-    class UAvoidanceManager* AvoidanceManager;
-    TArray<class ULevel*> Levels;
-    TArray<FLevelCollection> LevelCollections;
-    class UGameInstance* OwningGameInstance;
-    TArray<class UMaterialParameterCollectionInstance*> ParameterCollectionInstances;
-    class UCanvas* CanvasForRenderingToTarget;
-    class UCanvas* CanvasForDrawMaterialToRenderTarget;
-    class UPhysicsFieldComponent* PhysicsField;
-    TSet<class UActorComponent*> ComponentsThatNeedPreEndOfFrameSync;
-    TArray<class UActorComponent*> ComponentsThatNeedEndOfFrameUpdate;
-    TArray<class UActorComponent*> ComponentsThatNeedEndOfFrameUpdate_OnGameThread;
-    class UWorldComposition* WorldComposition;
-    FWorldPSCPool PSCPool;
-    void HandleTimelineScrubbed();
-    class AWorldSettings* K2_GetWorldSettings();
-};
-
-class UEdGraphPin_Deprecated : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EdGraphPin_Deprecated");
-    FString PinName;
-    FString PinToolTip;
-    TEnum<EEdGraphPinDirection> Direction;
-    FEdGraphPinType PinType;
-    FString DefaultValue;
-    FString AutogeneratedDefaultValue;
-    class UObject* DefaultObject;
-    FText DefaultTextValue;
-    TArray<class UEdGraphPin_Deprecated*> LinkedTo;
-    TArray<class UEdGraphPin_Deprecated*> SubPins;
-    class UEdGraphPin_Deprecated* ParentPin;
-    class UEdGraphPin_Deprecated* ReferencePassThroughConnection;
-};
-
-class UEdGraphSchema : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EdGraphSchema");
-};
-
-class ULineBatchComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "LineBatchComponent");
-};
-
-class UKismetRenderingLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "KismetRenderingLibrary");
-    static void BeginDrawCanvasToRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, class UCanvas*& Canvas, FVector2D& Size, FDrawToRenderTargetContext& Context);
-    static void BeginDrawCanvasToRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, class UCanvas*& Canvas, FVector2D& Size, FDrawToRenderTargetContext& Context);
-    static void BreakSkinWeightInfo(FSkelMeshSkinWeightInfo InWeight, int& Bone0, uint8& Weight0, int& Bone1, uint8& Weight1, int& Bone2, uint8& Weight2, int& Bone3, uint8& Weight3);
-    static void ClearRenderTarget2D(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, FLinearColor ClearColor);
-    static void ClearRenderTarget2D(class UTextureRenderTarget2D* TextureRenderTarget, FLinearColor ClearColor);
-    static void ConvertRenderTargetToTexture2DEditorOnly(class UObject* WorldContextObject, class UTextureRenderTarget2D* RenderTarget, class UTexture2D* Texture);
-    static void ConvertRenderTargetToTexture2DEditorOnly(class UTextureRenderTarget2D* RenderTarget, class UTexture2D* Texture);
-    static class UTextureRenderTarget2D* CreateRenderTarget2D(class UObject* WorldContextObject, int Width, int Height, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static class UTextureRenderTarget2D* CreateRenderTarget2D(int Width, int Height, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static class UTextureRenderTarget2DArray* CreateRenderTarget2DArray(class UObject* WorldContextObject, int Width, int Height, int Slices, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static class UTextureRenderTarget2DArray* CreateRenderTarget2DArray(int Width, int Height, int Slices, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static class UTextureRenderTargetVolume* CreateRenderTargetVolume(class UObject* WorldContextObject, int Width, int Height, int Depth, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static class UTextureRenderTargetVolume* CreateRenderTargetVolume(int Width, int Height, int Depth, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
-    static void DrawMaterialToRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, class UMaterialInterface* Material);
-    static void DrawMaterialToRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, class UMaterialInterface* Material);
-    static void EndDrawCanvasToRenderTarget(class UObject* WorldContextObject, const FDrawToRenderTargetContext& Context);
-    static void EndDrawCanvasToRenderTarget(const FDrawToRenderTargetContext& Context);
-    static void ExportRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, FString FilePath, FString Filename);
-    static void ExportRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, FString FilePath, FString Filename);
-    static void ExportTexture2D(class UObject* WorldContextObject, class UTexture2D* Texture, FString FilePath, FString Filename);
-    static void ExportTexture2D(class UTexture2D* Texture, FString FilePath, FString Filename);
-    static class UTexture2D* ImportBufferAsTexture2D(class UObject* WorldContextObject, const TArray<uint8>& Buffer);
-    static class UTexture2D* ImportBufferAsTexture2D(const TArray<uint8>& Buffer);
-    static class UTexture2D* ImportFileAsTexture2D(class UObject* WorldContextObject, FString Filename);
-    static class UTexture2D* ImportFileAsTexture2D(FString Filename);
-    UE_PURE static FSkelMeshSkinWeightInfo MakeSkinWeightInfo(int Bone0, uint8 Weight0, int Bone1, uint8 Weight1, int Bone2, uint8 Weight2, int Bone3, uint8 Weight3);
-    static FColor ReadRenderTargetPixel(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
-    static FColor ReadRenderTargetPixel(class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
-    static FLinearColor ReadRenderTargetRawPixel(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
-    static FLinearColor ReadRenderTargetRawPixel(class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
-    static FLinearColor ReadRenderTargetRawUV(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
-    static FLinearColor ReadRenderTargetRawUV(class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
-    static FColor ReadRenderTargetUV(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
-    static FColor ReadRenderTargetUV(class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
-    static void ReleaseRenderTarget2D(class UTextureRenderTarget2D* TextureRenderTarget);
-    static class UTexture2D* RenderTargetCreateStaticTexture2DEditorOnly(class UTextureRenderTarget2D* RenderTarget, FString Name_0, TEnum<ETextureCompressionSettings> CompressionSettings, TEnum<ETextureMipGenSettings> MipSettings);
-    static void SetCastInsetShadowForAllAttachments(class UPrimitiveComponent* PrimitiveComponent, bool bCastInsetShadow, bool bLightAttachmentsAsGroup);
-};
-
-class UViewModeUtils : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ViewModeUtils");
-};
-
-class UEngineBaseTypes : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EngineBaseTypes");
-};
-
-class UEngineHandlerComponentFactory : public UHandlerComponentFactory
-{
-public:
-    UE_CLASS("/Script/Engine", "EngineHandlerComponentFactory");
-};
-
-class UInterpTrackInstEvent : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstEvent");
-    float LastUpdatePosition;
-};
-
-class ULocalMessage : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "LocalMessage");
-};
-
-class ULightMapVirtualTexture2D : public UTexture2D
-{
-public:
-    UE_CLASS("/Script/Engine", "LightMapVirtualTexture2D");
-    TArray<int8> TypeToLayer;
-};
-
-class UEngineMessage : public ULocalMessage
-{
-public:
-    UE_CLASS("/Script/Engine", "EngineMessage");
-    FString FailedPlaceMessage;
-    FString MaxedOutMessage;
-    FString EnteredMessage;
-    FString LeftMessage;
-    FString GlobalNameChange;
-    FString SpecEnteredMessage;
-    FString NewPlayerMessage;
-    FString NewSpecMessage;
-};
-
-class UEngineTypes : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "EngineTypes");
-};
-
-class AExponentialHeightFog : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "ExponentialHeightFog");
-    UE_READONLY class UExponentialHeightFogComponent* Component;
-    bool bEnabled;
-    void OnRep_bEnabled();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
-        static constexpr const char* Component__UeSubobject = "HeightFogComponent0 /Script/Engine.ExponentialHeightFogComponent";
-        static constexpr const char* RootComponent__UeSubobject = "HeightFogComponent0 /Script/Engine.ExponentialHeightFogComponent";
-    };
-};
-
-class UInterpTrackInstFloatParticleParam : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstFloatParticleParam");
-    float ResetFloat;
-};
-
-class USpotLightComponent : public UPointLightComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SpotLightComponent");
-    UE_READONLY float InnerConeAngle;
-    UE_READONLY float OuterConeAngle;
-    void SetInnerConeAngle(float NewInnerConeAngle);
-    void SetOuterConeAngle(float NewOuterConeAngle);
-};
-
-class UExponentialHeightFogComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "ExponentialHeightFogComponent");
-    UE_READONLY float FogDensity;
-    UE_READONLY float FogHeightFalloff;
-    UE_READONLY FExponentialHeightFogData SecondFogData;
-    UE_READONLY FLinearColor FogInscatteringColor;
-    UE_READONLY class UTextureCube* InscatteringColorCubemap;
-    UE_READONLY float InscatteringColorCubemapAngle;
-    UE_READONLY FLinearColor InscatteringTextureTint;
-    UE_READONLY float FullyDirectionalInscatteringColorDistance;
-    UE_READONLY float NonDirectionalInscatteringColorDistance;
-    UE_READONLY float DirectionalInscatteringExponent;
-    UE_READONLY float DirectionalInscatteringStartDistance;
-    UE_READONLY FLinearColor DirectionalInscatteringColor;
-    UE_READONLY float FogMaxOpacity;
-    UE_READONLY float StartDistance;
-    UE_READONLY float FogCutoffDistance;
-    UE_READONLY bool bEnableVolumetricFog;
-    UE_READONLY float VolumetricFogScatteringDistribution;
-    UE_READONLY FColor VolumetricFogAlbedo;
-    UE_READONLY FLinearColor VolumetricFogEmissive;
-    UE_READONLY float VolumetricFogExtinctionScale;
-    UE_READONLY float VolumetricFogDistance;
-    UE_READONLY float VolumetricFogStaticLightingScatteringIntensity;
-    UE_READONLY bool bOverrideLightColorsWithFogInscatteringColors;
-    void SetDirectionalInscatteringColor(FLinearColor Value);
-    void SetDirectionalInscatteringExponent(float Value);
-    void SetDirectionalInscatteringStartDistance(float Value);
-    void SetFogCutoffDistance(float Value);
-    void SetFogDensity(float Value);
-    void SetFogHeightFalloff(float Value);
-    void SetFogInscatteringColor(FLinearColor Value);
-    void SetFogMaxOpacity(float Value);
-    void SetFullyDirectionalInscatteringColorDistance(float Value);
-    void SetInscatteringColorCubemap(class UTextureCube* Value);
-    void SetInscatteringColorCubemapAngle(float Value);
-    void SetInscatteringTextureTint(FLinearColor Value);
-    void SetNonDirectionalInscatteringColorDistance(float Value);
-    void SetStartDistance(float Value);
-    void SetVolumetricFog(bool bNewValue);
-    void SetVolumetricFogAlbedo(FColor NewValue);
-    void SetVolumetricFogDistance(float NewValue);
-    void SetVolumetricFogEmissive(FLinearColor NewValue);
-    void SetVolumetricFogExtinctionScale(float NewValue);
-    void SetVolumetricFogScatteringDistribution(float NewValue);
-};
-
-class ULevelActorContainer : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "LevelActorContainer");
-    TArray<class AActor*> Actors;
-};
-
-class UExporter : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Exporter");
-    TSubclassOf<class UObject> SupportedClass;
-    class UObject* ExportRootScope;
-    TArray<FString> FormatExtension;
-    TArray<FString> FormatDescription;
-    int PreferredFormatIndex;
-    int TextIndent;
-    bool bText;
-    bool bSelectedOnly;
-    bool bForceFileOperations;
-    class UAssetExportTask* ExportTask;
-    static bool RunAssetExportTask(class UAssetExportTask* Task);
-    static bool RunAssetExportTasks(const TArray<class UAssetExportTask*>& ExportTasks);
-    bool ScriptRunAssetExportTask(class UAssetExportTask* Task);
-};
-
 class UVirtualTexturePoolConfig : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "VirtualTexturePoolConfig");
     int DefaultSizeInMegabyte;
     TArray<FVirtualTextureSpacePoolConfig> Pools;
+};
+
+class UParticleModuleOrbitBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleOrbitBase");
+    bool bUseEmitterTime;
+};
+
+class UParticleModuleOrbit : public UParticleModuleOrbitBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleOrbit");
+    TEnum<EOrbitChainMode> ChainMode;
+    FRawDistributionVector OffsetAmount;
+    FOrbitOptions OffsetOptions;
+    FRawDistributionVector RotationAmount;
+    FOrbitOptions RotationOptions;
+    FRawDistributionVector RotationRateAmount;
+    FOrbitOptions RotationRateOptions;
+};
+
+class UAnimBoneCompressionSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimBoneCompressionSettings");
+    TArray<class UAnimBoneCompressionCodec*> Codecs;
+};
+
+class UAnimClassData : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimClassData");
+    TArray<FBakedAnimationStateMachine> BakedStateMachines;
+    class USkeleton* TargetSkeleton;
+    TArray<FAnimNotifyEvent> AnimNotifies;
+    TMap<FName, FCachedPoseIndices> OrderedSavedPoseIndicesMap;
+    TArray<FAnimBlueprintFunction> AnimBlueprintFunctions;
+    TArray<FAnimBlueprintFunctionData> AnimBlueprintFunctionData;
+    TMap<FName, FGraphAssetPlayerInformation> GraphNameAssetPlayers;
+    TArray<FName> SyncGroupNames;
+    TArray<FExposedValueHandler> EvaluateGraphExposedInputs;
+    TMap<FName, FAnimGraphBlendOptions> GraphBlendOptions;
+    FPropertyAccessLibrary PropertyAccessLibrary;
+};
+
+class ALight : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "Light");
+    UE_READONLY class ULightComponent* LightComponent;
+    bool bEnabled;
+    void OnRep_bEnabled();
+    void SetAffectTranslucentLighting(bool bNewValue);
+    void SetBrightness(float NewBrightness);
+    void SetCastShadows(bool bNewValue);
+    void SetEnabled(bool bSetEnabled);
+    void SetLightColor(FLinearColor NewLightColor);
+    void SetLightFunctionFadeDistance(float NewLightFunctionFadeDistance);
+    void SetLightFunctionMaterial(class UMaterialInterface* NewLightFunctionMaterial);
+    void SetLightFunctionScale(FVector NewLightFunctionScale);
+    void ToggleEnabled();
+    UE_PURE float GetBrightness() const;
+    UE_PURE FLinearColor GetLightColor() const;
+    UE_PURE bool IsEnabled() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
+    };
+};
+
+class ADirectionalLight : public ALight
+{
+public:
+    UE_CLASS("/Script/Engine", "DirectionalLight");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.DirectionalLightComponent";
+        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.DirectionalLightComponent";
+    };
+};
+
+class IAnimClassInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimClassInterface");
 };
 
 class UFont : public UObject
@@ -21572,11 +18808,669 @@ public:
     FCompositeFont CompositeFont;
 };
 
-class UInterpTrackInstParticleReplay : public UInterpTrackInst
+class UAnimCompositeBase : public UAnimSequenceBase
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstParticleReplay");
-    float LastUpdatePosition;
+    UE_CLASS("/Script/Engine", "AnimCompositeBase");
+};
+
+class UAnimComposite : public UAnimCompositeBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimComposite");
+    FAnimTrack AnimationTrack;
+};
+
+class UDistributionFloatConstant : public UDistributionFloat
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatConstant");
+    float Constant;
+};
+
+class UDeviceProfileFragment : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DeviceProfileFragment");
+};
+
+class UTireType : public UDataAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "TireType");
+    float FrictionScale;
+};
+
+class UAnimCompress_RemoveLinearKeys : public UAnimCompress
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCompress_RemoveLinearKeys");
+    float MaxPosDiff;
+    float MaxAngleDiff;
+    float MaxScaleDiff;
+    float MaxEffectorDiff;
+    float MinEffectorDiff;
+    float EffectorDiffSocket;
+    float ParentKeyScale;
+    bool bRetarget;
+    bool bActuallyFilterLinearKeys;
+};
+
+class UDistributionFloatUniform : public UDistributionFloat
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatUniform");
+    float Min;
+    float Max;
+};
+
+class USoundNodeMixer : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeMixer");
+    TArray<float> InputVolume;
+};
+
+class UAnimCompress_PerTrackCompression : public UAnimCompress_RemoveLinearKeys
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCompress_PerTrackCompression");
+    float MaxZeroingThreshold;
+    float MaxPosDiffBitwise;
+    float MaxAngleDiffBitwise;
+    float MaxScaleDiffBitwise;
+    TArray<EAnimationCompressionFormat> AllowedRotationFormats;
+    TArray<EAnimationCompressionFormat> AllowedTranslationFormats;
+    TArray<EAnimationCompressionFormat> AllowedScaleFormats;
+    bool bResampleAnimation;
+    float ResampledFramerate;
+    int MinKeysForResampling;
+    bool bUseAdaptiveError;
+    bool bUseOverrideForEndEffectors;
+    int TrackHeightBias;
+    float ParentingDivisor;
+    float ParentingDivisorExponent;
+    bool bUseAdaptiveError2;
+    float RotationErrorSourceRatio;
+    float TranslationErrorSourceRatio;
+    float ScaleErrorSourceRatio;
+    float MaxErrorPerTrackRatio;
+    float PerturbationProbeSize;
+};
+
+class ADecalActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "DecalActor");
+    UE_READONLY class UDecalComponent* Decal;
+    class UMaterialInstanceDynamic* CreateDynamicMaterialInstance();
+    void SetDecalMaterial(class UMaterialInterface* NewDecalMaterial);
+    UE_PURE class UMaterialInterface* GetDecalMaterial() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Decal__UeSubobject = "NewDecalComponent /Script/Engine.DecalComponent";
+        static constexpr const char* RootComponent__UeSubobject = "NewDecalComponent /Script/Engine.DecalComponent";
+    };
+};
+
+class UAnimCompress_RemoveEverySecondKey : public UAnimCompress
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCompress_RemoveEverySecondKey");
+    int MinKeys;
+    bool bStartAtSecondKey;
+};
+
+class UAnimCurveCompressionCodec : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec");
+};
+
+class UInterpCurveEdSetup : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpCurveEdSetup");
+    TArray<FCurveEdTab> Tabs;
+    int ActiveTab;
+};
+
+class USoundNodeEnveloper : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeEnveloper");
+    float LoopStart;
+    float LoopEnd;
+    float DurationAfterLoop;
+    int LoopCount;
+    bool bLoopIndefinitely;
+    bool bLoop;
+    class UDistributionFloatConstantCurve* VolumeInterpCurve;
+    class UDistributionFloatConstantCurve* PitchInterpCurve;
+    FRuntimeFloatCurve VolumeCurve;
+    FRuntimeFloatCurve PitchCurve;
+    float PitchMin;
+    float PitchMax;
+    float VolumeMin;
+    float VolumeMax;
+};
+
+class UAnimCurveCompressionCodec_CompressedRichCurve : public UAnimCurveCompressionCodec
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_CompressedRichCurve");
+};
+
+class UAnimCurveCompressionCodec_UniformIndexable : public UAnimCurveCompressionCodec
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_UniformIndexable");
+};
+
+class UAnimCurveCompressionCodec_UniformlySampled : public UAnimCurveCompressionCodec
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCurveCompressionCodec_UniformlySampled");
+};
+
+class USoundAttenuation : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundAttenuation");
+    UE_READONLY FSoundAttenuationSettings Attenuation;
+};
+
+class UAnimCurveCompressionSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimCurveCompressionSettings");
+    class UAnimCurveCompressionCodec* Codec;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Codec__UeSubobject = "CurveCompressionCodec /Script/Engine.AnimCurveCompressionCodec_CompressedRichCurve";
+    };
+};
+
+class UInterpFilter : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpFilter");
+    FString Caption;
+};
+
+class UInterpFilter_Custom : public UInterpFilter
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpFilter_Custom");
+};
+
+class UParticleModuleRotationOverLifetime : public UParticleModuleRotationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleRotationOverLifetime");
+    FRawDistributionFloat RotationOverLife;
+    bool Scale;
+};
+
+class IAnimLayerInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimLayerInterface");
+};
+
+class UPendingNetGame : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "PendingNetGame");
+    class UNetDriver* NetDriver;
+    class UDemoNetDriver* DemoNetDriver;
+};
+
+class UDemoPendingNetGame : public UPendingNetGame
+{
+public:
+    UE_CLASS("/Script/Engine", "DemoPendingNetGame");
+};
+
+class ATriggerBase : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "TriggerBase");
+    UE_READONLY class UShapeComponent* CollisionComponent;
+};
+
+class UAnimMetaData : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimMetaData");
+};
+
+class UPhysicsConstraintTemplate : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsConstraintTemplate");
+    FConstraintInstance DefaultInstance;
+    TArray<FPhysicsConstraintProfileHandle> ProfileHandles;
+    FConstraintProfileProperties DefaultProfile;
+};
+
+class UAnimMontage : public UAnimCompositeBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimMontage");
+    FAlphaBlend BlendIn;
+    float BlendInTime;
+    FAlphaBlend BlendOut;
+    float BlendOutTime;
+    float BlendOutTriggerTime;
+    FName SyncGroup;
+    int SyncSlotIndex;
+    FMarkerSyncData MarkerData;
+    TArray<FCompositeSection> CompositeSections;
+    TArray<FSlotAnimationTrack> SlotAnimTracks;
+    TArray<FBranchingPoint> BranchingPoints;
+    bool bEnableRootMotionTranslation;
+    bool bEnableRootMotionRotation;
+    bool bEnableAutoBlendOut;
+    TEnum<ERootMotionRootLock> RootMotionRootLock;
+    TArray<FBranchingPointMarker> BranchingPointMarkers;
+    TArray<int> BranchingPointStateNotifyIndices;
+    FTimeStretchCurve TimeStretchCurve;
+    FName TimeStretchCurveName;
+    UE_PURE float GetDefaultBlendOutTime() const;
+};
+
+class UHierarchicalLODSetup : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "HierarchicalLODSetup");
+    TArray<FHierarchicalSimplification> HierarchicalLODSetup;
+    TSoftObjectPtr<class UMaterialInterface> OverrideBaseMaterial;
+};
+
+class UAnimNotify_PauseClothingSimulation : public UAnimNotify
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotify_PauseClothingSimulation");
+};
+
+class UInterpGroupInst : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroupInst");
+    class UInterpGroup* Group;
+    class AActor* GroupActor;
+    TArray<class UInterpTrackInst*> TrackInst;
+};
+
+class UPlaneReflectionCaptureComponent : public UReflectionCaptureComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PlaneReflectionCaptureComponent");
+    float InfluenceRadiusScale;
+    class UDrawSphereComponent* PreviewInfluenceRadius;
+    class UBoxComponent* PreviewCaptureBox;
+};
+
+class UAnimNotify_PlayParticleEffect : public UAnimNotify
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotify_PlayParticleEffect");
+    UE_READONLY class UParticleSystem* PSTemplate;
+    UE_READONLY FVector LocationOffset;
+    UE_READONLY FRotator RotationOffset;
+    UE_READONLY FVector Scale;
+    UE_READONLY bool Attached;
+    UE_READONLY FName SocketName;
+};
+
+class UAnimNotify_ResetClothingSimulation : public UAnimNotify
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotify_ResetClothingSimulation");
+};
+
+class USplineMetadata : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SplineMetadata");
+};
+
+class UAnimNotify_ResetDynamics : public UAnimNotify
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotify_ResetDynamics");
+};
+
+class UAnimNotify_ResumeClothingSimulation : public UAnimNotify
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotify_ResumeClothingSimulation");
+};
+
+class UAnimNotifyState_DisableRootMotion : public UAnimNotifyState
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotifyState_DisableRootMotion");
+};
+
+class UDialogueWave : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DialogueWave");
+    UE_READONLY bool bMature;
+    UE_READONLY bool bOverride_SubtitleOverride;
+    UE_READONLY FString SpokenText;
+    UE_READONLY FString SubtitleOverride;
+    TArray<FDialogueContextMapping> ContextMappings;
+    FGuid LocalizationGUID;
+};
+
+class USoundConcurrency : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundConcurrency");
+    UE_READONLY FSoundConcurrencySettings Concurrency;
+};
+
+class UAnimNotifyState_Trail : public UAnimNotifyState
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimNotifyState_Trail");
+    UE_READONLY class UParticleSystem* PSTemplate;
+    UE_READONLY FName FirstSocketName;
+    UE_READONLY FName SecondSocketName;
+    UE_READONLY TEnum<ETrailWidthMode> WidthScaleMode;
+    UE_READONLY FName WidthScaleCurve;
+    UE_READONLY bool bRecycleSpawnedSystems;
+    class UParticleSystem* OverridePSTemplate(class USkeletalMeshComponent* MeshComp, class UAnimSequenceBase* Animation) const;
+};
+
+class UAnimSet : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimSet");
+    bool bAnimRotationOnly;
+    TArray<FName> TrackBoneNames;
+    TArray<FAnimSetMeshLinkup> LinkupCache;
+    TArray<uint8> BoneUseAnimTranslation;
+    TArray<uint8> ForceUseMeshTranslation;
+    TArray<FName> UseTranslationBoneNames;
+    TArray<FName> ForceMeshTranslationBoneNames;
+    FName PreviewSkelMeshName;
+    FName BestRatioSkelMeshName;
+};
+
+class UViewModeUtils : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ViewModeUtils");
+};
+
+class UAnimSingleNodeInstance : public UAnimInstance
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimSingleNodeInstance");
+    class UAnimationAsset* CurrentAsset;
+    TDelegate<void()> PostEvaluateAnimEvent;
+    float GetLength();
+    void PlayAnim(bool bIsLooping, float InPlayRate, float InStartPosition);
+    void SetAnimationAsset(class UAnimationAsset* NewAsset, bool bIsLooping, float InPlayRate);
+    void SetBlendSpaceInput(const FVector& InBlendInput);
+    void SetLooping(bool bIsLooping);
+    void SetPlaying(bool bIsPlaying);
+    void SetPlayRate(float InPlayRate);
+    void SetPosition(float InPosition, bool bFireNotifies);
+    void SetPositionWithPreviousTime(float InPosition, float InPreviousTime, bool bFireNotifies);
+    void SetPreviewCurveOverride(const FName& PoseName, float Value, bool bRemoveIfZero);
+    void SetReverse(bool bInReverse);
+    void StopAnim();
+    UE_PURE class UAnimationAsset* GetAnimationAsset() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00800000 /Script/Engine.SkeletalMeshComponent Engine";
+    };
+};
+
+class UMaterialExpressionAntialiasedTextureMask : public UMaterialExpressionTextureSampleParameter2D
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionAntialiasedTextureMask");
+    float Threshold;
+    TEnum<ETextureColorChannel> Channel;
+};
+
+class UDrawFrustumComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "DrawFrustumComponent");
+    FColor FrustumColor;
+    float FrustumAngle;
+    float FrustumAspectRatio;
+    float FrustumStartDist;
+    float FrustumEndDist;
+    class UTexture* Texture;
+};
+
+class ISlateTextureAtlasInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "SlateTextureAtlasInterface");
+};
+
+class UAnimStateMachineTypes : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimStateMachineTypes");
+};
+
+class UParticleModuleTypeDataMesh : public UParticleModuleTypeDataBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataMesh");
+    class UStaticMesh* Mesh;
+    float LODSizeScale;
+    bool bUseStaticMeshLODs;
+    bool CastShadows;
+    bool DoCollisions;
+    TEnum<EMeshScreenAlignment> MeshAlignment;
+    bool bOverrideMaterial;
+    bool bOverrideDefaultMotionBlurSettings;
+    bool bEnableMotionBlur;
+    FRawDistributionVector RollPitchYawRange;
+    TEnum<EParticleAxisLock> AxisLockOption;
+    bool bCameraFacing;
+    TEnum<EMeshCameraFacingUpAxis> CameraFacingUpAxisOption;
+    TEnum<EMeshCameraFacingOptions> CameraFacingOption;
+    bool bApplyParticleRotationAsSpin;
+    bool bFaceCameraDirectionRatherThanPosition;
+    bool bCollisionsConsiderPartilceSize;
+};
+
+class UAnimStreamable : public UAnimSequenceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AnimStreamable");
+    int NumFrames;
+    TEnum<EAnimInterpolationType> Interpolation;
+    FName RetargetSource;
+    class UAnimBoneCompressionSettings* BoneCompressionSettings;
+    class UAnimCurveCompressionSettings* CurveCompressionSettings;
+    bool bEnableRootMotion;
+    TEnum<ERootMotionRootLock> RootMotionRootLock;
+    bool bForceRootLock;
+    bool bUseNormalizedRootMotionScale;
+};
+
+class UApplicationLifecycleComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "ApplicationLifecycleComponent");
+    TMulticastInlineDelegate<void()> ApplicationWillDeactivateDelegate;
+    TMulticastInlineDelegate<void()> ApplicationHasReactivatedDelegate;
+    TMulticastInlineDelegate<void()> ApplicationWillEnterBackgroundDelegate;
+    TMulticastInlineDelegate<void()> ApplicationHasEnteredForegroundDelegate;
+    TMulticastInlineDelegate<void()> ApplicationWillTerminateDelegate;
+    TMulticastInlineDelegate<void()> ApplicationShouldUnloadResourcesDelegate;
+    TMulticastInlineDelegate<void(TArray<FString> StartupArguments)> ApplicationReceivedStartupArgumentsDelegate;
+    TMulticastInlineDelegate<void(ETemperatureSeverityType Severity)> OnTemperatureChangeDelegate;
+    TMulticastInlineDelegate<void(bool bInLowPowerMode)> OnLowPowerModeDelegate;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ApplicationWillDeactivateDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationHasReactivatedDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationWillEnterBackgroundDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationHasEnteredForegroundDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationWillTerminateDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationShouldUnloadResourcesDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationReceivedStartupArgumentsDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* OnTemperatureChangeDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* OnLowPowerModeDelegate__UeDispatcher = "Assignable";
+    };
+};
+
+class ULocalMessage : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "LocalMessage");
+};
+
+class UEngineMessage : public ULocalMessage
+{
+public:
+    UE_CLASS("/Script/Engine", "EngineMessage");
+    FString FailedPlaceMessage;
+    FString MaxedOutMessage;
+    FString EnteredMessage;
+    FString LeftMessage;
+    FString GlobalNameChange;
+    FString SpecEnteredMessage;
+    FString NewPlayerMessage;
+    FString NewSpecMessage;
+};
+
+class UAssetManagerSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "AssetManagerSettings");
+    TArray<FPrimaryAssetTypeInfo> PrimaryAssetTypesToScan;
+    TArray<FDirectoryPath> DirectoriesToExclude;
+    TArray<FPrimaryAssetRulesOverride> PrimaryAssetRules;
+    TArray<FPrimaryAssetRulesCustomOverride> CustomPrimaryAssetRules;
+    bool bOnlyCookProductionAssets;
+    bool bShouldManagerDetermineTypeAndName;
+    bool bShouldGuessTypeAndNameInEditor;
+    bool bShouldAcquireMissingChunksOnLoad;
+    TArray<FAssetManagerRedirect> PrimaryAssetIdRedirects;
+    TArray<FAssetManagerRedirect> PrimaryAssetTypeRedirects;
+    TArray<FAssetManagerRedirect> AssetPathRedirects;
+    TSet<FName> MetaDataTagsForAssetRegistry;
+};
+
+class UAssetMappingTable : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AssetMappingTable");
+    TArray<FAssetMapping> MappedAssets;
+};
+
+class UExporter : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Exporter");
+    TSubclassOf<class UObject> SupportedClass;
+    class UObject* ExportRootScope;
+    TArray<FString> FormatExtension;
+    TArray<FString> FormatDescription;
+    int PreferredFormatIndex;
+    int TextIndent;
+    bool bText;
+    bool bSelectedOnly;
+    bool bForceFileOperations;
+    class UAssetExportTask* ExportTask;
+    static bool RunAssetExportTask(class UAssetExportTask* Task);
+    static bool RunAssetExportTasks(const TArray<class UAssetExportTask*>& ExportTasks);
+    bool ScriptRunAssetExportTask(class UAssetExportTask* Task);
+};
+
+class UAsyncActionHandleSaveGame : public UBlueprintAsyncActionBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AsyncActionHandleSaveGame");
+    TMulticastInlineDelegate<void(class USaveGame* SaveGame, bool bSuccess)> Completed;
+    class USaveGame* SaveGameObject;
+    static class UAsyncActionHandleSaveGame* AsyncLoadGameFromSlot(class UObject* WorldContextObject, FString slotName, int UserIndex);
+    static class UAsyncActionHandleSaveGame* AsyncLoadGameFromSlot(FString slotName, int UserIndex);
+    static class UAsyncActionHandleSaveGame* AsyncSaveGameToSlot(class UObject* WorldContextObject, class USaveGame* SaveGameObject_0, FString slotName, int UserIndex);
+    static class UAsyncActionHandleSaveGame* AsyncSaveGameToSlot(class USaveGame* SaveGameObject_0, FString slotName, int UserIndex);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
+    };
+};
+
+class UMaterialExpressionArctangent2Fast : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent2Fast");
+    FExpressionInput Y;
+    FExpressionInput X;
+};
+
+class AEmitter : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "Emitter");
+    UE_READONLY class UParticleSystemComponent* ParticleSystemComponent;
+    bool bDestroyOnSystemFinish;
+    bool bPostUpdateTickGroup;
+    bool bCurrentlyActive;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, FVector Location, FVector Velocity)> OnParticleSpawn;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleCount)> OnParticleBurst;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction)> OnParticleDeath;
+    TMulticastInlineDelegate<void(FName EventName, float EmitterTime, int ParticleTime, FVector Location, FVector Velocity, FVector Direction, FVector Normal, FName BoneName, class UPhysicalMaterial* PhysMat)> OnParticleCollide;
+    void Activate();
+    void Deactivate();
+    void OnParticleSystemFinished(class UParticleSystemComponent* FinishedComponent);
+    void OnRep_bCurrentlyActive();
+    void SetActorParameter(FName ParameterName, class AActor* Param);
+    void SetColorParameter(FName ParameterName, FLinearColor Param);
+    void SetFloatParameter(FName ParameterName, float Param);
+    void SetMaterialParameter(FName ParameterName, class UMaterialInterface* Param);
+    void SetTemplate(class UParticleSystem* NewTemplate);
+    void SetVectorParameter(FName ParameterName, FVector Param);
+    void ToggleActive();
+    UE_PURE bool IsActive() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* bCurrentlyActive__Replicated = "OnRep_bCurrentlyActive):";
+        static constexpr const char* OnParticleSpawn__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleBurst__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleDeath__UeDispatcher = "Assignable";
+        static constexpr const char* OnParticleCollide__UeDispatcher = "Assignable";
+        static constexpr const char* ParticleSystemComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+        static constexpr const char* RootComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+    };
+};
+
+class UAsyncActionLoadPrimaryAsset : public UAsyncActionLoadPrimaryAssetBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAsset");
+    TMulticastInlineDelegate<void(class UObject* Loaded)> Completed;
+    static class UAsyncActionLoadPrimaryAsset* AsyncLoadPrimaryAsset(class UObject* WorldContextObject, FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
+    static class UAsyncActionLoadPrimaryAsset* AsyncLoadPrimaryAsset(FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
+    };
 };
 
 class AVolumetricLightmapDensityVolume : public AVolume
@@ -21592,20 +19486,18 @@ private:
     };
 };
 
-class UFontFace : public UObject
+class UAsyncActionLoadPrimaryAssetClass : public UAsyncActionLoadPrimaryAssetBase
 {
 public:
-    UE_CLASS("/Script/Engine", "FontFace");
-    UE_READONLY FString SourceFilename;
-    TEnum<EFontHinting> Hinting;
-    TEnum<EFontLoadingPolicy> LoadingPolicy;
-    TEnum<EFontLayoutMethod> LayoutMethod;
-};
-
-class ULocalPlayerSubsystem : public USubsystem
-{
-public:
-    UE_CLASS("/Script/Engine", "LocalPlayerSubsystem");
+    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetClass");
+    TMulticastInlineDelegate<void(TSubclassOf<class UObject> Loaded)> Completed;
+    static class UAsyncActionLoadPrimaryAssetClass* AsyncLoadPrimaryAssetClass(class UObject* WorldContextObject, FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
+    static class UAsyncActionLoadPrimaryAssetClass* AsyncLoadPrimaryAssetClass(FPrimaryAssetId PrimaryAsset, const TArray<FName>& LoadBundles);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
+    };
 };
 
 class UFontImportOptions : public UObject
@@ -21615,11 +19507,461 @@ public:
     FFontImportOptionsData Data;
 };
 
-class UForceFeedbackAttenuation : public UObject
+class UDistributionVectorConstant : public UDistributionVector
 {
 public:
-    UE_CLASS("/Script/Engine", "ForceFeedbackAttenuation");
-    UE_READONLY FForceFeedbackAttenuationSettings Attenuation;
+    UE_CLASS("/Script/Engine", "DistributionVectorConstant");
+    FVector Constant;
+    bool bLockAxes;
+    TEnum<EDistributionVectorLockFlags> LockedAxes;
+};
+
+class UDistributionVectorParameterBase : public UDistributionVectorConstant
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVectorParameterBase");
+    FName ParameterName;
+    FVector MinInput;
+    FVector MaxInput;
+    FVector MinOutput;
+    FVector MaxOutput;
+    TEnum<EDistributionParamMode> ParamModes[3];
+};
+
+class UDistributionVectorParticleParameter : public UDistributionVectorParameterBase
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVectorParticleParameter");
+};
+
+class UAsyncActionLoadPrimaryAssetClassList : public UAsyncActionLoadPrimaryAssetBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AsyncActionLoadPrimaryAssetClassList");
+    TMulticastInlineDelegate<void(TArray<TSubclassOf<class UObject>> Loaded)> Completed;
+    static class UAsyncActionLoadPrimaryAssetClassList* AsyncLoadPrimaryAssetClassList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
+    static class UAsyncActionLoadPrimaryAssetClassList* AsyncLoadPrimaryAssetClassList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& LoadBundles);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
+    };
+};
+
+class UAsyncActionChangePrimaryAssetBundles : public UAsyncActionLoadPrimaryAssetBase
+{
+public:
+    UE_CLASS("/Script/Engine", "AsyncActionChangePrimaryAssetBundles");
+    TMulticastInlineDelegate<void()> Completed;
+    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForMatchingPrimaryAssets(class UObject* WorldContextObject, const TArray<FName>& NewBundles, const TArray<FName>& OldBundles);
+    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForMatchingPrimaryAssets(const TArray<FName>& NewBundles, const TArray<FName>& OldBundles);
+    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForPrimaryAssetList(class UObject* WorldContextObject, const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& AddBundles, const TArray<FName>& RemoveBundles);
+    static class UAsyncActionChangePrimaryAssetBundles* AsyncChangeBundleStateForPrimaryAssetList(const TArray<FPrimaryAssetId>& PrimaryAssetList, const TArray<FName>& AddBundles, const TArray<FName>& RemoveBundles);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Completed__UeDispatcher = "Assignable";
+    };
+};
+
+class AAtmosphericFog : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "AtmosphericFog");
+    UE_READONLY class UAtmosphericFogComponent* AtmosphericFogComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* AtmosphericFogComponent__UeSubobject = "AtmosphericFogComponent0 /Script/Engine.AtmosphericFogComponent";
+        static constexpr const char* RootComponent__UeSubobject = "AtmosphericFogComponent0 /Script/Engine.AtmosphericFogComponent";
+    };
+};
+
+class ADebugCameraHUD : public AHUD
+{
+public:
+    UE_CLASS("/Script/Engine", "DebugCameraHUD");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00800004 /Script/CoreUObject.Object Game";
+    };
+};
+
+class UStaticMeshSocket : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "StaticMeshSocket");
+    UE_READONLY FName SocketName;
+    FVector RelativeLocation;
+    FRotator RelativeRotation;
+    FVector RelativeScale;
+    FString Tag;
+};
+
+class UAtmosphericFogComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "AtmosphericFogComponent");
+    float SunMultiplier;
+    float FogMultiplier;
+    float DensityMultiplier;
+    float DensityOffset;
+    float DistanceScale;
+    float AltitudeScale;
+    float DistanceOffset;
+    float GroundOffset;
+    float StartDistance;
+    float SunDiscScale;
+    UE_READONLY float DefaultBrightness;
+    UE_READONLY FColor DefaultLightColor;
+    UE_READONLY bool bDisableSunDisk;
+    UE_READONLY bool bAtmosphereAffectsSunIlluminance;
+    UE_READONLY bool bDisableGroundScattering;
+    UE_READONLY FAtmospherePrecomputeParameters PrecomputeParams;
+    class UTexture2D* TransmittanceTexture;
+    class UTexture2D* IrradianceTexture;
+    void DisableGroundScattering(bool NewGroundScattering);
+    void DisableSunDisk(bool NewSunDisk);
+    void SetAltitudeScale(float NewAltitudeScale);
+    void SetDefaultBrightness(float NewBrightness);
+    void SetDefaultLightColor(FLinearColor NewLightColor);
+    void SetDensityMultiplier(float NewDensityMultiplier);
+    void SetDensityOffset(float NewDensityOffset);
+    void SetDistanceOffset(float NewDistanceOffset);
+    void SetDistanceScale(float NewDistanceScale);
+    void SetFogMultiplier(float NewFogMultiplier);
+    void SetPrecomputeParams(float DensityHeight, int MaxScatteringOrder, int InscatterAltitudeSampleNum);
+    void SetStartDistance(float NewStartDistance);
+    void SetSunMultiplier(float NewSunMultiplier);
+    void StartPrecompute();
+};
+
+class AExponentialHeightFog : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "ExponentialHeightFog");
+    UE_READONLY class UExponentialHeightFogComponent* Component;
+    bool bEnabled;
+    void OnRep_bEnabled();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
+        static constexpr const char* Component__UeSubobject = "HeightFogComponent0 /Script/Engine.ExponentialHeightFogComponent";
+        static constexpr const char* RootComponent__UeSubobject = "HeightFogComponent0 /Script/Engine.ExponentialHeightFogComponent";
+    };
+};
+
+class UAudioBus : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AudioBus");
+    TEnum<EAudioBusChannels> AudioBusChannels;
+};
+
+class UAudioSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "AudioSettings");
+    FSoftObjectPath DefaultSoundClassName;
+    FSoftObjectPath DefaultMediaSoundClassName;
+    FSoftObjectPath DefaultSoundConcurrencyName;
+    FSoftObjectPath DefaultBaseSoundMix;
+    FSoftObjectPath VoiPSoundClass;
+    FSoftObjectPath MasterSubmix;
+    FSoftObjectPath BaseDefaultSubmix;
+    FSoftObjectPath ReverbSubmix;
+    FSoftObjectPath EQSubmix;
+    TEnum<EVoiceSampleRate> VoiPSampleRate;
+    float DefaultReverbSendLevel;
+    int MaximumConcurrentStreams;
+    float GlobalMinPitchScale;
+    float GlobalMaxPitchScale;
+    TArray<FAudioQualitySettings> QualityLevels;
+    bool bAllowPlayWhenSilent;
+    bool bDisableMasterEQ;
+    bool bAllowCenterChannel3DPanning;
+    uint32 NumStoppingSources;
+    TEnum<EPanningMethod> PanningMethod;
+    TEnum<EMonoChannelUpmixMethod> MonoChannelUpmixMethod;
+    FString DialogueFilenameFormat;
+    TArray<FSoundDebugEntry> DebugSounds;
+    TArray<FDefaultAudioBusSettings> DefaultAudioBuses;
+    class USoundClass* DefaultSoundClass;
+    class USoundClass* DefaultMediaSoundClass;
+    class USoundConcurrency* DefaultSoundConcurrency;
+};
+
+class AAudioVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "AudioVolume");
+    UE_READONLY float Priority;
+    UE_READONLY bool bEnabled;
+    UE_READONLY FReverbSettings Settings;
+    UE_READONLY FInteriorSettings AmbientZoneSettings;
+    UE_READONLY TArray<FAudioVolumeSubmixSendSettings> SubmixSendSettings;
+    UE_READONLY TArray<FAudioVolumeSubmixOverrideSettings> SubmixOverrideSettings;
+    void OnRep_bEnabled();
+    void SetEnabled(bool bNewEnabled);
+    void SetInteriorSettings(const FInteriorSettings& NewInteriorSettings);
+    void SetPriority(float NewPriority);
+    void SetReverbSettings(const FReverbSettings& NewReverbSettings);
+    void SetSubmixOverrideSettings(const TArray<FAudioVolumeSubmixOverrideSettings>& NewSubmixOverrideSettings);
+    void SetSubmixSendSettings(const TArray<FAudioVolumeSubmixSendSettings>& NewSubmixSendSettings);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* bEnabled__Replicated = "OnRep_bEnabled):";
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UAutoDestroySubsystem : public UTickableWorldSubsystem
+{
+public:
+    UE_CLASS("/Script/Engine", "AutoDestroySubsystem");
+    TArray<class AActor*> ActorsToPoll;
+    void OnActorEndPlay(class AActor* Actor, TEnum<EEndPlayReason> EndPlayReason);
+    static UAutoDestroySubsystem* Get(class UObject* WorldContextObject = nullptr);
+};
+
+class UWindDirectionalSourceComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "WindDirectionalSourceComponent");
+    float Strength;
+    float Speed;
+    UE_READONLY float MinGustAmount;
+    UE_READONLY float MaxGustAmount;
+    float Radius;
+    UE_READONLY bool bPointWind;
+    void SetMaximumGustAmount(float InNewMaxGust);
+    void SetMinimumGustAmount(float InNewMinGust);
+    void SetRadius(float InNewRadius);
+    void SetSpeed(float InNewSpeed);
+    void SetStrength(float InNewStrength);
+    void SetWindType(TEnum<EWindSourceType> InNewType);
+};
+
+class UAutomationTestSettings : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AutomationTestSettings");
+    TArray<FString> EngineTestModules;
+    TArray<FString> EditorTestModules;
+    FSoftObjectPath AutomationTestmap;
+    TArray<FEditorMapPerformanceTestDefinition> EditorPerformanceTestMaps;
+    TArray<FSoftObjectPath> AssetsToOpen;
+    TArray<FString> MapsToPIETest;
+    FBuildPromotionTestSettings BuildPromotionTest;
+    FMaterialEditorPromotionSettings MaterialEditorPromotionTest;
+    FParticleEditorPromotionSettings ParticleEditorPromotionTest;
+    FBlueprintEditorPromotionSettings BlueprintEditorPromotionTest;
+    TArray<FString> TestLevelFolders;
+    TArray<FExternalToolDefinition> ExternalTools;
+    TArray<FEditorImportExportTestDefinition> ImportExportTestDefinitions;
+    TArray<FLaunchOnTestSettings> LaunchOnSettings;
+    FIntPoint DefaultScreenshotResolution;
+    float PIETestDuration;
+};
+
+class URendererSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "RendererSettings");
+    bool bMobileDisableVertexFog;
+    int MaxMobileCascades;
+    TEnum<EMobileMSAASampleCount> MobileMSAASampleCount;
+    bool bMobileAllowDitheredLODTransition;
+    bool bMobileAllowSoftwareOcclusionCulling;
+    bool bMobileVirtualTextures;
+    bool bDiscardUnusedQualityLevels;
+    bool bOcclusionCulling;
+    float MinScreenRadiusForLights;
+    float MinScreenRadiusForEarlyZPass;
+    float MinScreenRadiusForCSMdepth;
+    bool bPrecomputedVisibilityWarning;
+    bool bTextureStreaming;
+    bool bUseDXT5NormalMaps;
+    bool bVirtualTextures;
+    bool bVirtualTextureEnableAutoImport;
+    bool bVirtualTexturedLightmaps;
+    uint32 VirtualTextureTileSize;
+    uint32 VirtualTextureTileBorderSize;
+    uint32 VirtualTextureFeedbackFactor;
+    bool bVirtualTextureEnableCompressZlib;
+    bool bVirtualTextureEnableCompressCrunch;
+    bool bClearCoatEnableSecondNormal;
+    int ReflectionCaptureResolution;
+    bool bReflectionCaptureCompression;
+    bool ReflectionEnvironmentLightmapMixBasedOnRoughness;
+    bool bForwardShading;
+    bool bVertexFoggingForOpaque;
+    bool bAllowStaticLighting;
+    bool bUseNormalMapsForStaticLighting;
+    bool bGenerateMeshDistanceFields;
+    bool bEightBitMeshDistanceFields;
+    bool bGenerateLandscapeGIData;
+    bool bCompressMeshDistanceFields;
+    float TessellationAdaptivePixelsPerTriangle;
+    bool bSeparateTranslucency;
+    TEnum<ETranslucentSortPolicy> TranslucentSortPolicy;
+    FVector TranslucentSortAxis;
+    TEnum<EFixedFoveationLevels> HMDFixedFoveationLevel;
+    TEnum<ECustomDepthStencil> CustomDepthStencil;
+    bool bCustomDepthTaaJitter;
+    TEnum<EAlphaChannelMode> bEnableAlphaChannelInPostProcessing;
+    bool bDefaultFeatureBloom;
+    bool bDefaultFeatureAmbientOcclusion;
+    bool bDefaultFeatureAmbientOcclusionStaticFraction;
+    bool bDefaultFeatureAutoExposure;
+    TEnum<EAutoExposureMethodUI> DefaultFeatureAutoExposure;
+    float DefaultFeatureAutoExposureBias;
+    bool bExtendDefaultLuminanceRangeInAutoExposureSettings;
+    bool bUsePreExposure;
+    bool bEnablePreExposureOnlyInTheEditor;
+    bool bDefaultFeatureMotionBlur;
+    bool bDefaultFeatureLensFlare;
+    bool bTemporalUpsampling;
+    bool bSSGI;
+    TEnum<EAntiAliasingMethod> DefaultFeatureAntiAliasing;
+    TEnum<ELightUnits> DefaultLightUnits;
+    TEnum<EDefaultBackBufferPixelFormat> DefaultBackBufferPixelFormat;
+    bool bRenderUnbuiltPreviewShadowsInGame;
+    bool bStencilForLODDither;
+    TEnum<EEarlyZPass> EarlyZPass;
+    bool bEarlyZPassOnlyMaterialMasking;
+    bool bDBuffer;
+    TEnum<EClearSceneOptions> ClearSceneMethod;
+    bool bBasePassOutputsVelocity;
+    bool bVertexDeformationOutputsVelocity;
+    bool bSelectiveBasePassOutputs;
+    bool bDefaultParticleCutouts;
+    int GPUSimulationTextureSizeX;
+    int GPUSimulationTextureSizeY;
+    bool bGlobalClipPlane;
+    TEnum<EGBufferFormat> GBufferFormat;
+    bool bUseGPUMorphTargets;
+    bool bNvidiaAftermathEnabled;
+    bool bMultiView;
+    bool bMobilePostProcessing;
+    bool bMobileMultiView;
+    bool bMobileUseHWsRGBEncoding;
+    bool bRoundRobinOcclusion;
+    bool bODSCapture;
+    bool bMeshStreaming;
+    float WireframeCullThreshold;
+    bool bEnableRayTracing;
+    bool bEnableRayTracingTextureLOD;
+    bool bSupportStationarySkylight;
+    bool bSupportLowQualityLightmaps;
+    bool bSupportPointLightWholeSceneShadows;
+    bool bSupportAtmosphericFog;
+    bool bSupportSkyAtmosphere;
+    bool bSupportSkyAtmosphereAffectsHeightFog;
+    bool bSupportSkinCacheShaders;
+    TEnum<ESkinCacheDefaultBehavior> DefaultSkinCacheBehavior;
+    float SkinCacheSceneMemoryLimitInMB;
+    bool bMobileEnableStaticAndCSMShadowReceivers;
+    bool bMobileEnableMovableLightCSMShaderCulling;
+    bool bMobileAllowDistanceFieldShadows;
+    bool bMobileAllowMovableDirectionalLights;
+    uint32 MobileNumDynamicPointLights;
+    bool bMobileDynamicPointLightsUseStaticBranch;
+    bool bMobileAllowMovableSpotlights;
+    bool bMobileAllowMovableSpotlightShadows;
+    bool bSupport16BitBoneIndex;
+    bool bGPUSkinLimit2BoneInfluences;
+    bool bSupportDepthOnlyIndexBuffers;
+    bool bSupportReversedIndexBuffers;
+    bool bLPV;
+    bool bMobileAmbientOcclusion;
+    bool bUseUnlimitedBoneInfluences;
+    int UnlimitedBonInfluencesThreshold;
+    FPerPlatformInt MaxSkinBones;
+    TEnum<EMobilePlanarReflectionMode> MobilePlanarReflectionMode;
+    bool bMobileSupportsGen4TAA;
+    FPerPlatformBool bStreamSkeletalMeshLODs;
+    FPerPlatformBool bDiscardSkeletalMeshOptionalLODs;
+    FSoftObjectPath VisualizeCalibrationColorMaterialPath;
+    FSoftObjectPath VisualizeCalibrationCustomMaterialPath;
+    FSoftObjectPath VisualizeCalibrationGrayscaleMaterialPath;
+};
+
+class UAvoidanceManager : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "AvoidanceManager");
+    float DefaultTimeToLive;
+    float LockTimeAfterAvoid;
+    float LockTimeAfterClean;
+    float DeltaTimeToPredict;
+    float ArtificialRadiusExpansion;
+    float TestHeightDifference;
+    float HeightCheckMargin;
+    FVector GetAvoidanceVelocityForComponent(class UMovementComponent* MovementComp);
+    int GetNewAvoidanceUID();
+    int GetObjectCount();
+    bool RegisterMovementComponent(class UMovementComponent* MovementComp, float AvoidanceWeight);
+};
+
+class USoundNodeDialoguePlayer : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeDialoguePlayer");
+    FDialogueWaveParameter DialogueWaveParameter;
+    bool bLooping;
+};
+
+class ABandwidthTestActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "BandwidthTestActor");
+    FBandwidthTestGenerator BandwidthGenerator;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BandwidthGenerator__Replicated = ":";
+    };
+};
+
+class UDemoNetDriver : public UNetDriver
+{
+public:
+    UE_CLASS("/Script/Engine", "DemoNetDriver");
+    TMap<FString, FRollbackNetStartupActorInfo> RollbackNetStartupActors;
+    float CheckpointSaveMaxMSPerFrame;
+    TArray<FMulticastRecordOptions> MulticastRecordOptions;
+    bool bIsLocalReplay;
+    TArray<class APlayerController*> SpectatorControllers;
+};
+
+class URotatingMovementComponent : public UMovementComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "RotatingMovementComponent");
+    FRotator RotationRate;
+    FVector PivotTranslation;
+    bool bRotationInLocalSpace;
+};
+
+class UBillboardComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "BillboardComponent");
+    class UTexture2D* Sprite;
+    bool bIsScreenSizeScaled;
+    float ScreenSize;
+    float U;
+    float UL;
+    float V;
+    float VL;
+    void SetSprite(class UTexture2D* NewSprite);
+    void SetSpriteAndUV(class UTexture2D* NewSprite, int NewU, int NewUL, int NewV, int NewVL);
+    void SetUV(int NewU, int NewUL, int NewV, int NewVL);
 };
 
 class UForceFeedbackComponent : public USceneComponent
@@ -21649,103 +19991,343 @@ private:
     };
 };
 
-class UInterpTrackInstVectorMaterialParam : public UInterpTrackInst
+class IBlendableInterface
 {
 public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstVectorMaterialParam");
-    TArray<class UMaterialInstanceDynamic*> MaterialInstances;
-    TArray<FVector> ResetVectors;
-    TArray<FPrimitiveMaterialRef> PrimitiveMaterialRefs;
-    class UInterpTrackVectorMaterialParam* InstancedTrack;
+    UE_CLASS("/Script/Engine", "BlendableInterface");
 };
 
-class UForceFeedbackEffect : public UObject
+class UPlatformInterfaceWebResponse : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "ForceFeedbackEffect");
-    TArray<FForceFeedbackChannelDetails> ChannelDetails;
-    UE_READONLY float Duration;
+    UE_CLASS("/Script/Engine", "PlatformInterfaceWebResponse");
+    FString OriginalURL;
+    int ResponseCode;
+    int Tag;
+    FString StringResponse;
+    TArray<uint8> BinaryResponse;
+    void GetHeader(int HeaderIndex, FString& Header, FString& Value);
+    FString GetHeaderValue(FString HeaderName);
+    int GetNumHeaders();
 };
 
-class ULevelStreamingPersistent : public ULevelStreaming
+class USkeleton : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "LevelStreamingPersistent");
+    UE_CLASS("/Script/Engine", "Skeleton");
+    TArray<FBoneNode> BoneTree;
+    TArray<FTransform> RefLocalPoses;
+    FGuid VirtualBoneGuid;
+    TArray<FVirtualBone> VirtualBones;
+    TArray<class USkeletalMeshSocket*> Sockets;
+    FSmartNameContainer SmartNames;
+    TArray<class UBlendProfile*> BlendProfiles;
+    TArray<FAnimSlotGroup> SlotGroups;
+    TArray<class UAssetUserData*> AssetUserData;
 };
 
-class UGameEngine : public UEngine
+class UBlendProfile : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "GameEngine");
-    float MaxDeltaTime;
-    float ServerFlushLogInterval;
-    class UGameInstance* GameInstance;
+    UE_CLASS("/Script/Engine", "BlendProfile");
+    class USkeleton* OwningSkeleton;
+    TArray<FBlendProfileBoneEntry> ProfileEntries;
 };
 
-class USoundNodeOscillator : public USoundNode
+class UTextureLODSettings : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeOscillator");
-    bool bModulateVolume;
-    bool bModulatePitch;
-    float AmplitudeMin;
-    float AmplitudeMax;
-    float FrequencyMin;
-    float FrequencyMax;
-    float OffsetMin;
-    float OffsetMax;
-    float CenterMin;
-    float CenterMax;
+    UE_CLASS("/Script/Engine", "TextureLODSettings");
+    TArray<FTextureLODGroup> TextureLODGroups;
 };
 
-class AGameNetworkManager : public AInfo
+class ABlockingVolume : public AVolume
 {
 public:
-    UE_CLASS("/Script/Engine", "GameNetworkManager");
-    float BadPacketLossThreshold;
-    float SeverePacketLossThreshold;
-    int BadPingThreshold;
-    int SeverePingThreshold;
-    int AdjustedNetSpeed;
-    float LastNetSpeedUpdateTime;
-    int TotalNetBandwidth;
-    int MinDynamicBandwidth;
-    int MaxDynamicBandwidth;
-    bool bIsStandbyCheckingEnabled;
-    bool bHasStandbyCheatTriggered;
-    float StandbyRxCheatTime;
-    float StandbyTxCheatTime;
-    float PercentMissingForRxStandby;
-    float PercentMissingForTxStandby;
-    float PercentForBadPing;
-    float JoinInProgressStandbyWaitTime;
-    float MoveRepSize;
-    float MAXPOSITIONERRORSQUARED;
-    float MAXNEARZEROVELOCITYSQUARED;
-    float CLIENTADJUSTUPDATECOST;
-    float MAXCLIENTUPDATEINTERVAL;
-    float MaxClientForcedUpdateDuration;
-    float ServerForcedUpdateHitchThreshold;
-    float ServerForcedUpdateHitchCooldown;
-    float MaxMoveDeltaTime;
-    float MaxClientSmoothingDeltaTime;
-    float ClientNetSendMoveDeltaTime;
-    float ClientNetSendMoveDeltaTimeThrottled;
-    float ClientNetSendMoveDeltaTimeStationary;
-    int ClientNetSendMoveThrottleAtNetSpeed;
-    int ClientNetSendMoveThrottleOverPlayerCount;
-    bool ClientAuthorativePosition;
-    float ClientErrorUpdateRateLimit;
-    float ClientNetCamUpdateDeltaTime;
-    float ClientNetCamUpdatePositionLimit;
-    bool bMovementTimeDiscrepancyDetection;
-    bool bMovementTimeDiscrepancyResolution;
-    float MovementTimeDiscrepancyMaxTimeMargin;
-    float MovementTimeDiscrepancyMinTimeMargin;
-    float MovementTimeDiscrepancyResolutionRate;
-    float MovementTimeDiscrepancyDriftAllowance;
-    bool bMovementTimeDiscrepancyForceCorrectionsDuringResolution;
-    bool bUseDistanceBasedRelevancy;
+    UE_CLASS("/Script/Engine", "BlockingVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UParticleModuleSourceMovement : public UParticleModuleLocationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSourceMovement");
+    FRawDistributionVector SourceMovementScale;
+};
+
+class UBlueprintMapLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "BlueprintMapLibrary");
+    static void SetMapPropertyByName(class UObject* Object, FName PropertyName, const TMap<int, int>& Value);
+};
+
+class UBlueprintPathsLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "BlueprintPathsLibrary");
+    UE_PURE static FString AutomationDir();
+    UE_PURE static FString AutomationLogDir();
+    UE_PURE static FString AutomationTransientDir();
+    UE_PURE static FString BugItDir();
+    UE_PURE static FString ChangeExtension(FString InPath, FString InNewExtension);
+    UE_PURE static FString CloudDir();
+    static bool CollapseRelativeDirectories(FString InPath, FString& outPath);
+    UE_PURE static FString Combine(const TArray<FString>& InPaths);
+    UE_PURE static FString ConvertFromSandboxPath(FString InPath, FString InSandboxName);
+    UE_PURE static FString ConvertRelativePathToFull(FString InPath, FString InBasePath);
+    UE_PURE static FString ConvertToSandboxPath(FString InPath, FString InSandboxName);
+    static FString CreateTempFilename(FString Path, FString Prefix, FString Extension);
+    UE_PURE static FString DiffDir();
+    UE_PURE static bool DirectoryExists(FString InPath);
+    UE_PURE static FString EngineConfigDir();
+    UE_PURE static FString EngineContentDir();
+    UE_PURE static FString EngineDir();
+    UE_PURE static FString EngineIntermediateDir();
+    UE_PURE static FString EnginePluginsDir();
+    UE_PURE static FString EngineSavedDir();
+    UE_PURE static FString EngineSourceDir();
+    UE_PURE static FString EngineUserDir();
+    UE_PURE static FString EngineVersionAgnosticUserDir();
+    UE_PURE static FString EnterpriseDir();
+    UE_PURE static FString EnterpriseFeaturePackDir();
+    UE_PURE static FString EnterprisePluginsDir();
+    UE_PURE static FString FeaturePackDir();
+    UE_PURE static bool FileExists(FString InPath);
+    UE_PURE static FString GameAgnosticSavedDir();
+    UE_PURE static FString GameDevelopersDir();
+    UE_PURE static FString GameSourceDir();
+    UE_PURE static FString GameUserDeveloperDir();
+    UE_PURE static FString GeneratedConfigDir();
+    UE_PURE static FString GetBaseFilename(FString InPath, bool bRemovePath);
+    UE_PURE static FString GetCleanFilename(FString InPath);
+    UE_PURE static TArray<FString> GetEditorLocalizationPaths();
+    UE_PURE static TArray<FString> GetEngineLocalizationPaths();
+    UE_PURE static FString GetExtension(FString InPath, bool bIncludeDot);
+    UE_PURE static TArray<FString> GetGameLocalizationPaths();
+    UE_PURE static FString GetInvalidFileSystemChars();
+    UE_PURE static FString GetPath(FString InPath);
+    UE_PURE static FString GetProjectFilePath();
+    UE_PURE static TArray<FString> GetPropertyNameLocalizationPaths();
+    UE_PURE static FString GetRelativePathToRoot();
+    UE_PURE static TArray<FString> GetRestrictedFolderNames();
+    UE_PURE static TArray<FString> GetToolTipLocalizationPaths();
+    UE_PURE static bool HasProjectPersistentDownloadDir();
+    UE_PURE static bool IsDrive(FString InPath);
+    UE_PURE static bool IsProjectFilePathSet();
+    UE_PURE static bool IsRelative(FString InPath);
+    UE_PURE static bool IsRestrictedPath(FString InPath);
+    UE_PURE static bool IsSamePath(FString PathA, FString PathB);
+    UE_PURE static FString LaunchDir();
+    static bool MakePathRelativeTo(FString InPath, FString InRelativeTo, FString& outPath);
+    static void MakePlatformFilename(FString InPath, FString& outPath);
+    static void MakeStandardFilename(FString InPath, FString& outPath);
+    UE_PURE static FString MakeValidFileName(FString inString, FString InReplacementChar);
+    static void NormalizeDirectoryName(FString InPath, FString& outPath);
+    static void NormalizeFilename(FString InPath, FString& outPath);
+    UE_PURE static FString ProfilingDir();
+    UE_PURE static FString ProjectConfigDir();
+    UE_PURE static FString ProjectContentDir();
+    UE_PURE static FString ProjectDir();
+    UE_PURE static FString ProjectIntermediateDir();
+    UE_PURE static FString ProjectLogDir();
+    UE_PURE static FString ProjectModsDir();
+    UE_PURE static FString ProjectPersistentDownloadDir();
+    UE_PURE static FString ProjectPluginsDir();
+    UE_PURE static FString ProjectSavedDir();
+    UE_PURE static FString ProjectUserDir();
+    static void RemoveDuplicateSlashes(FString InPath, FString& outPath);
+    UE_PURE static FString RootDir();
+    UE_PURE static FString SandboxesDir();
+    UE_PURE static FString ScreenShotDir();
+    UE_PURE static FString SetExtension(FString InPath, FString InNewExtension);
+    static void SetProjectFilePath(FString NewGameProjectFilePath);
+    UE_PURE static FString ShaderWorkingDir();
+    UE_PURE static bool ShouldSaveToUserDir();
+    UE_PURE static FString SourceConfigDir();
+    static void Split(FString InPath, FString& PathPart, FString& FilenamePart, FString& ExtensionPart);
+    static void ValidatePath(FString InPath, bool& bDidSucceed, FText& OutReason);
+    UE_PURE static FString VideoCaptureDir();
+};
+
+class UInheritableComponentHandler : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InheritableComponentHandler");
+    TArray<FComponentOverrideRecord> Records;
+    TArray<class UActorComponent*> UnnecessaryComponents;
+};
+
+class UReplayNetConnection : public UNetConnection
+{
+public:
+    UE_CLASS("/Script/Engine", "ReplayNetConnection");
+};
+
+class UPlatformGameInstance : public UGameInstance
+{
+public:
+    UE_CLASS("/Script/Engine", "PlatformGameInstance");
+    TMulticastInlineDelegate<void()> ApplicationWillDeactivateDelegate;
+    TMulticastInlineDelegate<void()> ApplicationHasReactivatedDelegate;
+    TMulticastInlineDelegate<void()> ApplicationWillEnterBackgroundDelegate;
+    TMulticastInlineDelegate<void()> ApplicationHasEnteredForegroundDelegate;
+    TMulticastInlineDelegate<void()> ApplicationWillTerminateDelegate;
+    TMulticastInlineDelegate<void()> ApplicationShouldUnloadResourcesDelegate;
+    TMulticastInlineDelegate<void(TArray<FString> StartupArguments)> ApplicationReceivedStartupArgumentsDelegate;
+    TMulticastInlineDelegate<void(TArray<uint8> inArray)> ApplicationRegisteredForRemoteNotificationsDelegate;
+    TMulticastInlineDelegate<void(int inInt)> ApplicationRegisteredForUserNotificationsDelegate;
+    TMulticastInlineDelegate<void(FString inString)> ApplicationFailedToRegisterForRemoteNotificationsDelegate;
+    TMulticastInlineDelegate<void(FString inString, EApplicationState inAppState)> ApplicationReceivedRemoteNotificationDelegate;
+    TMulticastInlineDelegate<void(FString inString, int inInt, EApplicationState inAppState)> ApplicationReceivedLocalNotificationDelegate;
+    TMulticastInlineDelegate<void(EScreenOrientation inScreenOrientation)> ApplicationReceivedScreenOrientationChangedNotificationDelegate;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00000000 /Script/CoreUObject.Object Game";
+        static constexpr const char* ApplicationWillDeactivateDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationHasReactivatedDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationWillEnterBackgroundDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationHasEnteredForegroundDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationWillTerminateDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationShouldUnloadResourcesDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationReceivedStartupArgumentsDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationRegisteredForRemoteNotificationsDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationRegisteredForUserNotificationsDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationFailedToRegisterForRemoteNotificationsDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationReceivedRemoteNotificationDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationReceivedLocalNotificationDelegate__UeDispatcher = "Assignable";
+        static constexpr const char* ApplicationReceivedScreenOrientationChangedNotificationDelegate__UeDispatcher = "Assignable";
+    };
+};
+
+class UHapticFeedbackEffect_Buffer : public UHapticFeedbackEffect_Base
+{
+public:
+    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Buffer");
+    TArray<uint8> Amplitudes;
+    int SampleRate;
+};
+
+class UBlueprintPlatformLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "BlueprintPlatformLibrary");
+    static void CancelLocalNotification(FString ActivationEvent);
+    static void CancelLocalNotificationById(int NotificationId);
+    static void ClearAllLocalNotifications();
+    UE_PURE static TEnum<EScreenOrientation> GetDeviceOrientation();
+    static void GetLaunchNotification(bool& NotificationLaunchedApp, FString& ActivationEvent, int& FireDate);
+    static int ScheduleLocalNotificationAtTime(const FDateTime& FireDateTime, bool LocalTime, const FText& Title, const FText& Body, const FText& Action, FString ActivationEvent);
+    static int ScheduleLocalNotificationBadgeAtTime(const FDateTime& FireDateTime, bool LocalTime, FString ActivationEvent);
+    static void ScheduleLocalNotificationBadgeFromNow(int inSecondsFromNow, FString ActivationEvent);
+    static int ScheduleLocalNotificationFromNow(int inSecondsFromNow, const FText& Title, const FText& Body, const FText& Action, FString ActivationEvent);
+};
+
+class UPhysicsSpringComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsSpringComponent");
+    float SpringStiffness;
+    float SpringDamping;
+    float SpringLengthAtRest;
+    float SpringRadius;
+    TEnum<ECollisionChannel> SpringChannel;
+    bool bIgnoreSelf;
+    UE_READONLY float SpringCompression;
+    UE_PURE float GetNormalizedCompressionScalar() const;
+    UE_PURE FVector GetSpringCurrentEndPoint() const;
+    UE_PURE FVector GetSpringDirection() const;
+    UE_PURE FVector GetSpringRestingPoint() const;
+};
+
+class UBlueprintSetLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "BlueprintSetLibrary");
+    static void SetSetPropertyByName(class UObject* Object, FName PropertyName, const TSet<int>& Value);
+};
+
+class UBoneMaskFilter : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "BoneMaskFilter");
+    TArray<FInputBlendPose> BlendPoses;
+};
+
+class UInterpTrackFloatProp : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFloatProp");
+    FName PropertyName;
+};
+
+class UBookMark : public UBookmarkBase
+{
+public:
+    UE_CLASS("/Script/Engine", "BookMark");
+    FVector Location;
+    FRotator Rotation;
+    TArray<FString> HiddenLevels;
+};
+
+class UParticleModuleSpawn : public UParticleModuleSpawnBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSpawn");
+    FRawDistributionFloat Rate;
+    FRawDistributionFloat RateScale;
+    TEnum<EParticleBurstMethod> ParticleBurstMethod;
+    TArray<FParticleBurst> BurstList;
+    FRawDistributionFloat BurstScale;
+    bool bApplyGlobalSpawnRateScale;
+};
+
+class UBoundsCopyComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "BoundsCopyComponent");
+    TSoftObjectPtr<class AActor> BoundsSourceActor;
+    bool bUseCollidingComponentsForSourceBounds;
+    bool bKeepOwnBoundsScale;
+    bool bUseCollidingComponentsForOwnBounds;
+    FTransform PostTransform;
+    bool bCopyXBounds;
+    bool bCopyYBounds;
+    bool bCopyZBounds;
+};
+
+class UParticleModuleMeshRotation : public UParticleModuleRotationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotation");
+    FRawDistributionVector StartRotation;
+    bool bInheritParent;
+};
+
+class ABoxReflectionCapture : public AReflectionCapture
+{
+public:
+    UE_CLASS("/Script/Engine", "BoxReflectionCapture");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CaptureComponent__UeSubobject = "NewReflectionComponent /Script/Engine.BoxReflectionCaptureComponent";
+    };
+};
+
+class UBoxReflectionCaptureComponent : public UReflectionCaptureComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "BoxReflectionCaptureComponent");
+    float BoxTransitionDistance;
+    class UBoxComponent* PreviewInfluenceBox;
+    class UBoxComponent* PreviewCaptureBox;
 };
 
 class UGameplayStatics : public UBlueprintFunctionLibrary
@@ -21969,773 +20551,42 @@ public:
     static void UnRetainAllSoundsInSoundClass(class USoundClass* InSoundClass);
 };
 
-class UMaterialExpressionArcsine : public UMaterialExpression
+class UBreakpoint : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArcsine");
-    FExpressionInput Input;
+    UE_CLASS("/Script/Engine", "Breakpoint");
+    bool bEnabled;
+    class UEdGraphNode* Node;
+    bool bStepOnce;
+    bool bStepOnce_WasPreviouslyDisabled;
+    bool bStepOnce_RemoveAfterHit;
 };
 
-class IVisualLoggerDebugSnapshotInterface
+class UThumbnailInfo : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "VisualLoggerDebugSnapshotInterface");
+    UE_CLASS("/Script/Engine", "ThumbnailInfo");
 };
 
-class ASpotLight : public ALight
+class UBrushBuilder : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SpotLight");
-    UE_READONLY class USpotLightComponent* SpotLightComponent;
-    void SetInnerConeAngle(float NewInnerConeAngle);
-    void SetOuterConeAngle(float NewOuterConeAngle);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-        static constexpr const char* SpotLightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-    };
+    UE_CLASS("/Script/Engine", "BrushBuilder");
+    FString BitmapFilename;
+    FString ToolTip;
+    bool NotifyBadParams;
+    TArray<FVector> Vertices;
+    TArray<FBuilderPoly> Polys;
+    FName Layer;
+    bool MergeCoplanars;
 };
 
-class UMaterialExpressionActorPositionWS : public UMaterialExpression
+class UBrushComponent : public UPrimitiveComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionActorPositionWS");
-};
-
-class AGeneratedMeshAreaLight : public ASpotLight
-{
-public:
-    UE_CLASS("/Script/Engine", "GeneratedMeshAreaLight");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-        static constexpr const char* SpotLightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
-    };
-};
-
-class UTextureRenderTarget2DArray : public UTextureRenderTarget
-{
-public:
-    UE_CLASS("/Script/Engine", "TextureRenderTarget2DArray");
-    int SizeX;
-    int SizeY;
-    int Slices;
-    FLinearColor ClearColor;
-    TEnum<EPixelFormat> OverrideFormat;
-    UE_READONLY bool bHDR;
-    bool bForceLinearGamma;
-};
-
-class UHapticFeedbackEffect_Base : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Base");
-};
-
-class UHapticFeedbackEffect_Buffer : public UHapticFeedbackEffect_Base
-{
-public:
-    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Buffer");
-    TArray<uint8> Amplitudes;
-    int SampleRate;
-};
-
-class UMaterialExpressionArctangent2Fast : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent2Fast");
-    FExpressionInput Y;
-    FExpressionInput X;
-};
-
-class UHapticFeedbackEffect_Curve : public UHapticFeedbackEffect_Base
-{
-public:
-    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Curve");
-    FHapticFeedbackDetails_Curve HapticDetails;
-};
-
-class UMaterialExpressionDepthFade : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDepthFade");
-    FExpressionInput InOpacity;
-    FExpressionInput FadeDistance;
-    float OpacityDefault;
-    float FadeDistanceDefault;
-};
-
-class UHapticFeedbackEffect_SoundWave : public UHapticFeedbackEffect_Base
-{
-public:
-    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_SoundWave");
-    class USoundWave* SoundWave;
-};
-
-class UHealthSnapshotBlueprintLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "HealthSnapshotBlueprintLibrary");
-    static void LogPerformanceSnapshot(FString SnapshotTitle, bool bResetStats);
-    static void StartPerformanceSnapshots();
-    static void StopPerformanceSnapshots();
-};
-
-class USoundNodeQualityLevel : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeQualityLevel");
-    int CookedQualityLevelIndex;
-};
-
-class UHLODProxy : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "HLODProxy");
-    TArray<FHLODProxyMesh> ProxyMeshes;
-    TMap<class UHLODProxyDesc*, FHLODProxyMesh> HLODActors;
-};
-
-class USoundNodeParamCrossFade : public USoundNodeDistanceCrossFade
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeParamCrossFade");
-    FName ParamName;
-};
-
-class UMaterialExpressionArccosine : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArccosine");
-    FExpressionInput Input;
-};
-
-class UHLODProxyDesc : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "HLODProxyDesc");
-};
-
-class ASkyAtmosphere : public AInfo
-{
-public:
-    UE_CLASS("/Script/Engine", "SkyAtmosphere");
-    UE_READONLY class USkyAtmosphereComponent* SkyAtmosphereComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "SkyAtmosphereComponent /Script/Engine.SkyAtmosphereComponent";
-        static constexpr const char* SkyAtmosphereComponent__UeSubobject = "SkyAtmosphereComponent /Script/Engine.SkyAtmosphereComponent";
-    };
-};
-
-class UImportanceSamplingLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "ImportanceSamplingLibrary");
-    static void BreakImportanceTexture(const FImportanceTexture& ImportanceTexture, class UTexture2D*& Texture, EImportanceWeight& WeightingFunc);
-    static void ImportanceSample(const FImportanceTexture& Texture, const FVector2D& Rand, int Samples, float Intensity, FVector2D& SamplePosition, FLinearColor& SampleColor, float& SampleIntensity, float& SampleSize);
-    UE_PURE static FImportanceTexture MakeImportanceTexture(class UTexture2D* Texture, TEnum<EImportanceWeight> WeightingFunc);
-    UE_PURE static FVector2D NextSobolCell2D(int Index_0, int NumCells, FVector2D PreviousValue);
-    UE_PURE static FVector NextSobolCell3D(int Index_0, int NumCells, FVector PreviousValue);
-    UE_PURE static float NextSobolFloat(int Index_0, int Dimension, float PreviousValue);
-    static FVector2D RandomSobolCell2D(int Index_0, int NumCells, FVector2D Cell, FVector2D Seed);
-    static FVector RandomSobolCell3D(int Index_0, int NumCells, FVector Cell, FVector Seed);
-    static float RandomSobolFloat(int Index_0, int Dimension, float Seed);
-};
-
-class IImportantToggleSettingInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "ImportantToggleSettingInterface");
-};
-
-class UMaterialExpressionBreakMaterialAttributes : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionBreakMaterialAttributes");
-    FMaterialAttributesInput MaterialAttributes;
-};
-
-class UInGameAdManager : public UPlatformInterfaceBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InGameAdManager");
-    bool bShouldPauseWhileAdOpen;
-    TArray<TDelegate<void()>> ClickedBannerDelegates;
-    TArray<TDelegate<void()>> ClosedAdDelegates;
-};
-
-class UMaterialExpressionMaterialLayerOutput : public UMaterialExpressionFunctionOutput
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialLayerOutput");
-};
-
-class UInputActionDelegateBinding : public UInputDelegateBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "InputActionDelegateBinding");
-    TArray<FBlueprintInputActionDelegateBinding> InputActionDelegateBindings;
-};
-
-class UInputAxisDelegateBinding : public UInputDelegateBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "InputAxisDelegateBinding");
-    TArray<FBlueprintInputAxisDelegateBinding> InputAxisDelegateBindings;
-};
-
-class UInputComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "InputComponent");
-    TArray<FCachedKeyToActionInfo> CachedKeyToActionInfo;
-    UE_PURE float GetControllerAnalogKeyState(FKey Key) const;
-    void GetControllerAnalogStickState(TEnum<EControllerAnalogStick> WhichStick, float& StickX, float& StickY) const;
-    UE_PURE float GetControllerKeyTimeDown(FKey Key) const;
-    void GetControllerMouseDelta(float& DeltaX, float& DeltaY) const;
-    UE_PURE FVector GetControllerVectorKeyState(FKey Key) const;
-    void GetTouchState(int FingerIndex, float& LocationX, float& LocationY, bool& bIsCurrentlyPressed) const;
-    UE_PURE bool IsControllerKeyDown(FKey Key) const;
-    UE_PURE bool WasControllerKeyJustPressed(FKey Key) const;
-    UE_PURE bool WasControllerKeyJustReleased(FKey Key) const;
-};
-
-class UMaterialExpressionTextureSampleParameter : public UMaterialExpressionTextureSample
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameter");
-    FName ParameterName;
-    FGuid ExpressionGUID;
-    FName Group;
-};
-
-class UInputTouchDelegateBinding : public UInputDelegateBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "InputTouchDelegateBinding");
-    TArray<FBlueprintInputTouchDelegateBinding> InputTouchDelegateBindings;
-};
-
-class UInputVectorAxisDelegateBinding : public UInputAxisKeyDelegateBinding
-{
-public:
-    UE_CLASS("/Script/Engine", "InputVectorAxisDelegateBinding");
-};
-
-class UMaterialExpressionNamedRerouteUsage : public UMaterialExpressionNamedRerouteBase
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteUsage");
-    class UMaterialExpressionNamedRerouteDeclaration* Declaration;
-    FGuid DeclarationGuid;
-};
-
-class IInterface_ActorSubobject
-{
-public:
-    UE_CLASS("/Script/Engine", "Interface_ActorSubobject");
-};
-
-class IInterface_AssetUserData
-{
-public:
-    UE_CLASS("/Script/Engine", "Interface_AssetUserData");
-};
-
-class UMaterialExpressionCameraPositionWS : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCameraPositionWS");
-};
-
-class IBoneReferenceSkeletonProvider
-{
-public:
-    UE_CLASS("/Script/Engine", "BoneReferenceSkeletonProvider");
-};
-
-class IInterface_CollisionDataProvider
-{
-public:
-    UE_CLASS("/Script/Engine", "Interface_CollisionDataProvider");
-};
-
-class UMaterialExpressionObjectOrientation : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionObjectOrientation");
-};
-
-class IInterface_PostProcessVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "Interface_PostProcessVolume");
-};
-
-class USoundGroups : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundGroups");
-    TArray<FSoundGroup> SoundGroupProfiles;
-};
-
-class IInterface_PreviewMeshProvider
-{
-public:
-    UE_CLASS("/Script/Engine", "Interface_PreviewMeshProvider");
-};
-
-class UMaterialExpressionArctangent : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent");
-    FExpressionInput Input;
-};
-
-class UInterpCurveEdSetup : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpCurveEdSetup");
-    TArray<FCurveEdTab> Tabs;
-    int ActiveTab;
-};
-
-class USubsurfaceProfile : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SubsurfaceProfile");
-    FSubsurfaceProfileStruct Settings;
-};
-
-class UInterpData : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpData");
-    UE_READONLY float InterpLength;
-    float PathBuildTime;
-    UE_READONLY TArray<class UInterpGroup*> InterpGroups;
-    class UInterpCurveEdSetup* CurveEdSetup;
-    float EdSectionStart;
-    float EdSectionEnd;
-    bool bShouldBakeAndPrune;
-    class UInterpGroupDirector* CachedDirectorGroup;
-    TArray<FName> AllEventNames;
-};
-
-class UMaterialExpressionCrossProduct : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCrossProduct");
-    FExpressionInput A;
-    FExpressionInput B;
-};
-
-class USoundClass : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundClass");
-    UE_READONLY FSoundClassProperties Properties;
-    UE_READONLY TArray<class USoundClass*> ChildClasses;
-    UE_READONLY TArray<FPassiveSoundMixModifier> PassiveSoundMixModifiers;
-    UE_READONLY class USoundClass* ParentClass;
-};
-
-class UInterpFilter_Classes : public UInterpFilter
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpFilter_Classes");
-};
-
-class UVoiceChannel : public UChannel
-{
-public:
-    UE_CLASS("/Script/Engine", "VoiceChannel");
-};
-
-class UInterpGroup : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroup");
-    UE_READONLY TArray<class UInterpTrack*> InterpTracks;
-    FName GroupName;
-    FColor GroupColor;
-    bool bCollapsed;
-    bool bVisible;
-    bool bIsFolder;
-    bool bIsParented;
-    bool bIsSelected;
-};
-
-class UInterpGroupCamera : public UInterpGroup
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroupCamera");
-    class UCameraAnim* CameraAnimInst;
-    float CompressTolerance;
-};
-
-class UMaterialExpressionDDX : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDDX");
-    FExpressionInput Value;
-};
-
-class UInterpGroupDirector : public UInterpGroup
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroupDirector");
-};
-
-class UIntSerialization : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "IntSerialization");
-    uint16 UnsignedInt16Variable;
-    uint32 UnsignedInt32Variable;
-    uint64 UnsignedInt64Variable;
-    int8 SignedInt8Variable;
-    int16 SignedInt16Variable;
-    int64 SignedInt64Variable;
-    uint8 UnsignedInt8Variable;
-    int SignedInt32Variable;
-};
-
-class UInterpGroupInst : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroupInst");
-    class UInterpGroup* Group;
-    class AActor* GroupActor;
-    TArray<class UInterpTrackInst*> TrackInst;
-};
-
-class UInterpGroupInstCamera : public UInterpGroupInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroupInstCamera");
-};
-
-class UInterpGroupInstDirector : public UInterpGroupInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpGroupInstDirector");
-};
-
-class UMaterialExpressionDecalMipmapLevel : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDecalMipmapLevel");
-    FExpressionInput TextureSize;
-    float ConstWidth;
-    float ConstHeight;
-};
-
-class UInterpToMovementComponent : public UMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpToMovementComponent");
-    float Duration;
-    bool bPauseOnImpact;
-    bool bSweep;
-    TEnum<ETeleportType> TeleportType;
-    TEnum<EInterpToBehaviourType> BehaviourType;
-    bool bCheckIfStillInWorld;
-    bool bForceSubStepping;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnInterpToReverse;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnInterpToStop;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnWaitBeginDelegate;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnWaitEndDelegate;
-    TMulticastInlineDelegate<void(FHitResult ImpactResult, float Time)> OnResetDelegate;
-    float MaxSimulationTimeStep;
-    int MaxSimulationIterations;
-    TArray<FInterpControlPoint> ControlPoints;
-    void AddControlPointPosition(FVector Pos, bool bPositionIsRelative);
-    void FinaliseControlPoints();
-    void ResetControlPoints();
-    void RestartMovement(float InitialDirection);
-    void StopSimulating(const FHitResult& HitResult);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnInterpToReverse__UeDispatcher = "Assignable";
-        static constexpr const char* OnInterpToStop__UeDispatcher = "Assignable";
-        static constexpr const char* OnWaitBeginDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* OnWaitEndDelegate__UeDispatcher = "Assignable";
-        static constexpr const char* OnResetDelegate__UeDispatcher = "Assignable";
-    };
-};
-
-class UMaterialExpressionConstantBiasScale : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionConstantBiasScale");
-    FExpressionInput Input;
-    float Bias;
-    float Scale;
-};
-
-class USoundNodeSoundClass : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeSoundClass");
-    class USoundClass* SoundClassOverride;
-};
-
-class UMaterialExpressionVectorParameter : public UMaterialExpressionParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionVectorParameter");
-    FLinearColor DefaultValue;
-    bool bUseCustomPrimitiveData;
-    uint8 PrimitiveDataIndex;
-};
-
-class UInterpTrackAudioMaster : public UInterpTrackVectorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackAudioMaster");
-};
-
-class UMaterialExpressionDecalDerivative : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDecalDerivative");
-};
-
-class UInterpTrackDirector : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackDirector");
-    TArray<FDirectorTrackCut> CutTrack;
-    bool bSimulateCameraCutsOnClients;
-};
-
-class UInterpTrackEvent : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackEvent");
-    TArray<FEventTrackKey> EventTrack;
-    bool bFireEventsWhenForwards;
-    bool bFireEventsWhenBackwards;
-    bool bFireEventsWhenJumpingForwards;
-    bool bUseCustomEventName;
-};
-
-class UInterpTrackFade : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFade");
-    bool bPersistFade;
-    bool bFadeAudio;
-    FLinearColor FadeColor;
-};
-
-class UMaterialBillboardComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialBillboardComponent");
-    UE_READONLY TArray<FMaterialSpriteElement> Elements;
-    void AddElement(class UMaterialInterface* Material, class UCurveFloat* DistanceToOpacityCurve, bool bSizeIsInScreenSpace, float BaseSizeX, float BaseSizeY, class UCurveFloat* DistanceToSizeCurve);
-    void SetElements(const TArray<FMaterialSpriteElement>& NewElements);
-};
-
-class UHierarchicalLODSetup : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "HierarchicalLODSetup");
-    TArray<FHierarchicalSimplification> HierarchicalLODSetup;
-    TSoftObjectPtr<class UMaterialInterface> OverrideBaseMaterial;
-};
-
-class UInterpTrackFloatAnimBPParam : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFloatAnimBPParam");
-    class UClass* AnimBlueprintClass;
-    TSubclassOf<class UAnimInstance> AnimClass;
-    FName ParamName;
-};
-
-class UInterpTrackFloatParticleParam : public UInterpTrackFloatBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackFloatParticleParam");
-    FName ParamName;
-};
-
-class UInterpTrackInstAudioMaster : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstAudioMaster");
-};
-
-class UMaterialExpressionTextureSampleParameter2D : public UMaterialExpressionTextureSampleParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameter2D");
-};
-
-class UMaterialExpressionAntialiasedTextureMask : public UMaterialExpressionTextureSampleParameter2D
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionAntialiasedTextureMask");
-    float Threshold;
-    TEnum<ETextureColorChannel> Channel;
-};
-
-class USoundfieldEndpointSubmix : public USoundSubmixBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundfieldEndpointSubmix");
-    FName SoundfieldEndpointType;
-    TSubclassOf<class UAudioEndpointSettingsBase> EndpointSettingsClass;
-    class USoundfieldEndpointSettingsBase* EndpointSettings;
-    TSubclassOf<class USoundfieldEncodingSettingsBase> EncodingSettingsClass;
-    class USoundfieldEncodingSettingsBase* EncodingSettings;
-    TArray<class USoundfieldEffectBase*> SoundfieldEffectChain;
-};
-
-class UInterpTrackInstBoolProp : public UInterpTrackInstProperty
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstBoolProp");
-    bool ResetBool;
-};
-
-class UVectorFieldStatic : public UVectorField
-{
-public:
-    UE_CLASS("/Script/Engine", "VectorFieldStatic");
-    int SizeX;
-    int SizeY;
-    int SizeZ;
-    bool bAllowCPUAccess;
-};
-
-class UInterpTrackInstColorScale : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstColorScale");
-};
-
-class UInterpTrackInstDirector : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstDirector");
-    class AActor* OldViewTarget;
-};
-
-class UInterpTrackInstFade : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstFade");
-};
-
-class UInterpTrackInstFloatMaterialParam : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstFloatMaterialParam");
-    TArray<class UMaterialInstanceDynamic*> MaterialInstances;
-    TArray<float> ResetFloats;
-    TArray<FPrimitiveMaterialRef> PrimitiveMaterialRefs;
-    class UInterpTrackFloatMaterialParam* InstancedTrack;
-};
-
-class UInterpTrackInstFloatProp : public UInterpTrackInstProperty
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstFloatProp");
-    float ResetFloat;
-};
-
-class UInterpTrackInstMove : public UInterpTrackInst
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstMove");
-    FVector ResetLocation;
-    FRotator ResetRotation;
-};
-
-class UInterpTrackInstVectorProp : public UInterpTrackInstProperty
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackInstVectorProp");
-    FVector ResetVector;
-};
-
-class UInterpTrackMove : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackMove");
-    UE_READONLY FInterpCurveVector PosTrack;
-    FInterpCurveVector EulerTrack;
-    FInterpLookupTrack LookupTrack;
-    FName LookAtGroupName;
-    float LinCurveTension;
-    float AngCurveTension;
-    bool bUseQuatInterpolation;
-    bool bShowArrowAtKeys;
-    bool bDisableMovement;
-    bool bShowTranslationOnCurveEd;
-    bool bShowRotationOnCurveEd;
-    bool bHide3DTrack;
-    TEnum<EInterpTrackMoveRotMode> RotMode;
-};
-
-class UInterpTrackParticleReplay : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackParticleReplay");
-    TArray<FParticleReplayTrackKey> TrackKeys;
-};
-
-class UInterpTrackSound : public UInterpTrackVectorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackSound");
-    TArray<FSoundTrackKey> Sounds;
-    bool bPlayOnReverse;
-    bool bContinueSoundOnMatineeEnd;
-    bool bSuppressSubtitles;
-    bool bTreatAsDialogue;
-    bool bAttach;
-};
-
-class UInterpTrackVectorMaterialParam : public UInterpTrackVectorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackVectorMaterialParam");
-    TArray<class UMaterialInterface*> TargetMaterials;
-    FName ParamName;
-};
-
-class UInterpTrackVisibility : public UInterpTrack
-{
-public:
-    UE_CLASS("/Script/Engine", "InterpTrackVisibility");
-    TArray<FVisibilityTrackKey> VisibilityTrack;
-    bool bFireEventsWhenForwards;
-    bool bFireEventsWhenBackwards;
-    bool bFireEventsWhenJumpingForwards;
-};
-
-class AKillZVolume : public APhysicsVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "KillZVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
+    UE_CLASS("/Script/Engine", "BrushComponent");
+    class UModel* Brush;
+    class UBodySetup* BrushBodySetup;
 };
 
 class UKismetInputLibrary : public UBlueprintFunctionLibrary
@@ -22793,20 +20644,56 @@ public:
     UE_PURE static bool PointerEvent_IsTouchEvent(const FPointerEvent& Input);
 };
 
-class UKismetMaterialLibrary : public UBlueprintFunctionLibrary
+class UPlatformInterfaceBase : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "KismetMaterialLibrary");
-    static class UMaterialInstanceDynamic* CreateDynamicMaterialInstance(class UObject* WorldContextObject, class UMaterialInterface* Parent, FName OptionalName, TEnum<EMIDCreationFlags> CreationFlags);
-    static class UMaterialInstanceDynamic* CreateDynamicMaterialInstance(class UMaterialInterface* Parent, FName OptionalName, TEnum<EMIDCreationFlags> CreationFlags);
-    static float GetScalarParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName);
-    static float GetScalarParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName);
-    static FLinearColor GetVectorParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName);
-    static FLinearColor GetVectorParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName);
-    static void SetScalarParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName, float ParameterValue);
-    static void SetScalarParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName, float ParameterValue);
-    static void SetVectorParameterValue(class UObject* WorldContextObject, class UMaterialParameterCollection* Collection, FName ParameterName, const FLinearColor& ParameterValue);
-    static void SetVectorParameterValue(class UMaterialParameterCollection* Collection, FName ParameterName, const FLinearColor& ParameterValue);
+    UE_CLASS("/Script/Engine", "PlatformInterfaceBase");
+    TArray<FDelegateArray> AllDelegates;
+};
+
+class UTwitterIntegrationBase : public UPlatformInterfaceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "TwitterIntegrationBase");
+    bool AuthorizeAccounts();
+    bool CanShowTweetUI();
+    FString GetAccountName(int AccountIndex);
+    int GetNumAccounts();
+    void Init();
+    bool ShowTweetUI(FString InitialMessage, FString URL, FString Picture);
+    bool TwitterRequest(FString URL, const TArray<FString>& ParamKeysAndValues, TEnum<ETwitterRequestMethod> RequestMethod, int AccountIndex);
+};
+
+class ABrushShape : public ABrush
+{
+public:
+    UE_CLASS("/Script/Engine", "BrushShape");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class ACameraBlockingVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraBlockingVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UTextureLightProfile : public UTexture2D
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureLightProfile");
+    float Brightness;
+    float TextureMultiplier;
 };
 
 class UKismetNodeHelperLibrary : public UBlueprintFunctionLibrary
@@ -22828,76 +20715,41 @@ public:
     static void MarkBit(int& Data, int Index_0);
 };
 
-class UKismetStringLibrary : public UBlueprintFunctionLibrary
+class USlateBrushAsset : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "KismetStringLibrary");
-    UE_PURE static FString BuildString_Bool(FString AppendTo, FString Prefix, bool InBool, FString Suffix);
-    UE_PURE static FString BuildString_Color(FString AppendTo, FString Prefix, FLinearColor InColor, FString Suffix);
-    UE_PURE static FString BuildString_Float(FString AppendTo, FString Prefix, float InFloat, FString Suffix);
-    UE_PURE static FString BuildString_Int(FString AppendTo, FString Prefix, int inInt, FString Suffix);
-    UE_PURE static FString BuildString_IntVector(FString AppendTo, FString Prefix, FIntVector InIntVector, FString Suffix);
-    UE_PURE static FString BuildString_Name(FString AppendTo, FString Prefix, FName InName, FString Suffix);
-    UE_PURE static FString BuildString_Object(FString AppendTo, FString Prefix, class UObject* InObj, FString Suffix);
-    UE_PURE static FString BuildString_Rotator(FString AppendTo, FString Prefix, FRotator InRot, FString Suffix);
-    UE_PURE static FString BuildString_Vector(FString AppendTo, FString Prefix, FVector InVector, FString Suffix);
-    UE_PURE static FString BuildString_Vector2d(FString AppendTo, FString Prefix, FVector2D InVector2D, FString Suffix);
-    UE_PURE static FString Concat_StrStr(FString A, FString B);
-    UE_PURE static bool Contains(FString SearchIn, FString Substring, bool bUseCase, bool bSearchFromEnd);
-    UE_PURE static FString Conv_BoolToString(bool InBool);
-    UE_PURE static FString Conv_ByteToString(uint8 InByte);
-    UE_PURE static FString Conv_ColorToString(FLinearColor InColor);
-    UE_PURE static FString Conv_FloatToString(float InFloat);
-    UE_PURE static FString Conv_IntPointToString(FIntPoint InIntPoint);
-    UE_PURE static FString Conv_IntToString(int inInt);
-    UE_PURE static FString Conv_IntVectorToString(FIntVector InIntVec);
-    UE_PURE static FString Conv_MatrixToString(const FMatrix& InMatrix);
-    UE_PURE static FString Conv_NameToString(FName InName);
-    UE_PURE static FString Conv_ObjectToString(class UObject* InObj);
-    UE_PURE static FString Conv_RotatorToString(FRotator InRot);
-    static void Conv_StringToColor(FString inString, FLinearColor& OutConvertedColor, bool& OutIsValid);
-    UE_PURE static float Conv_StringToFloat(FString inString);
-    UE_PURE static int Conv_StringToInt(FString inString);
-    UE_PURE static FName Conv_StringToName(FString inString);
-    static void Conv_StringToRotator(FString inString, FRotator& OutConvertedRotator, bool& OutIsValid);
-    static void Conv_StringToVector(FString inString, FVector& OutConvertedVector, bool& OutIsValid);
-    static void Conv_StringToVector2D(FString inString, FVector2D& OutConvertedVector2D, bool& OutIsValid);
-    UE_PURE static FString Conv_TransformToString(const FTransform& InTrans);
-    UE_PURE static FString Conv_Vector2dToString(FVector2D InVec);
-    UE_PURE static FString Conv_VectorToString(FVector InVec);
-    static int CullArray(FString SourceString, TArray<FString>& inArray);
-    UE_PURE static bool EndsWith(FString SourceString, FString InSuffix, TEnum<ESearchCase> SearchCase);
-    UE_PURE static bool EqualEqual_StriStri(FString A, FString B);
-    UE_PURE static bool EqualEqual_StrStr(FString A, FString B);
-    UE_PURE static int FindSubstring(FString SearchIn, FString Substring, bool bUseCase, bool bSearchFromEnd, int StartPosition);
-    UE_PURE static TArray<FString> GetCharacterArrayFromString(FString SourceString);
-    UE_PURE static int GetCharacterAsNumber(FString SourceString, int Index_0);
-    UE_PURE static FString GetSubstring(FString SourceString, int StartIndex, int Length);
-    UE_PURE static bool isEmpty(FString inString);
-    UE_PURE static bool IsNumeric(FString SourceString);
-    UE_PURE static FString JoinStringArray(const TArray<FString>& SourceArray, FString Separator);
-    UE_PURE static FString Left(FString SourceString, int Count);
-    UE_PURE static FString LeftChop(FString SourceString, int Count);
-    UE_PURE static FString LeftPad(FString SourceString, int ChCount);
-    UE_PURE static int Len(FString S);
-    UE_PURE static bool MatchesWildcard(FString SourceString, FString Wildcard, TEnum<ESearchCase> SearchCase);
-    UE_PURE static FString Mid(FString SourceString, int Start, int Count);
-    UE_PURE static bool NotEqual_StriStri(FString A, FString B);
-    UE_PURE static bool NotEqual_StrStr(FString A, FString B);
-    UE_PURE static TArray<FString> ParseIntoArray(FString SourceString, FString Delimiter, bool CullEmptyStrings);
-    UE_PURE static FString Replace(FString SourceString, FString from, FString to, TEnum<ESearchCase> SearchCase);
-    static int ReplaceInline(FString& SourceString, FString SearchText, FString ReplacementText, TEnum<ESearchCase> SearchCase);
-    UE_PURE static FString Reverse(FString SourceString);
-    UE_PURE static FString Right(FString SourceString, int Count);
-    UE_PURE static FString RightChop(FString SourceString, int Count);
-    UE_PURE static FString RightPad(FString SourceString, int ChCount);
-    static bool Split(FString SourceString, FString InStr, FString& LeftS, FString& RightS, TEnum<ESearchCase> SearchCase, TEnum<ESearchDir> SearchDir);
-    UE_PURE static bool StartsWith(FString SourceString, FString InPrefix, TEnum<ESearchCase> SearchCase);
-    UE_PURE static FString TimeSecondsToString(float InSeconds);
-    UE_PURE static FString ToLower(FString SourceString);
-    UE_PURE static FString ToUpper(FString SourceString);
-    UE_PURE static FString Trim(FString SourceString);
-    UE_PURE static FString TrimTrailing(FString SourceString);
+    UE_CLASS("/Script/Engine", "SlateBrushAsset");
+    FSlateBrush Brush;
+};
+
+class UCameraShakeSourceComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraShakeSourceComponent");
+    TEnum<ECameraShakeAttenuation> Attenuation;
+    float InnerAttenuationRadius;
+    float OuterAttenuationRadius;
+    TSubclassOf<class UCameraShakeBase> CameraShake;
+    bool bAutoStart;
+    void Start();
+    void StartCameraShake(TSubclassOf<class UCameraShakeBase> InCameraShake, float Scale, TEnum<ECameraShakePlaySpace> PlaySpace, FRotator UserPlaySpaceRot);
+    void StopAllCameraShakes(bool bImmediately);
+    void StopAllCameraShakesOfType(TSubclassOf<class UCameraShakeBase> InCameraShake, bool bImmediately);
+    UE_PURE float GetAttenuationFactor(const FVector& Location) const;
+};
+
+class UCameraAnim : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraAnim");
+    class UInterpGroup* CameraInterpGroup;
+    float AnimLength;
+    FBox BoundingBox;
+    bool bRelativeToInitialTransform;
+    bool bRelativeToInitialFOV;
+    float BaseFOV;
+    FPostProcessSettings BasePostProcessSettings;
+    float BasePostProcessBlendWeight;
 };
 
 class UKismetSystemLibrary : public UBlueprintFunctionLibrary
@@ -23237,6 +21089,1912 @@ public:
     static void UnregisterForRemoteNotifications();
 };
 
+class USoundNodeAssetReferencer : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeAssetReferencer");
+};
+
+class UCameraAnimInst : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CameraAnimInst");
+    class UCameraAnim* CamAnim;
+    class UInterpGroupInst* InterpGroupInst;
+    float PlayRate;
+    class UInterpTrackMove* MoveTrack;
+    class UInterpTrackInstMove* MoveInst;
+    TEnum<ECameraShakePlaySpace> PlaySpace;
+    void SetDuration(float NewDuration);
+    void SetScale(float NewDuration);
+    void Stop(bool bImmediate);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* InterpGroupInst__UeSubobject = "InterpGroupInst0 /Script/Engine.InterpGroupInst";
+    };
+};
+
+class IInterface_PostProcessVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "Interface_PostProcessVolume");
+};
+
+class UCanvas : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Canvas");
+    float OrgX;
+    float OrgY;
+    float ClipX;
+    float ClipY;
+    FColor DrawColor;
+    bool bCenterX;
+    bool bCenterY;
+    bool bNoSmooth;
+    int SizeX;
+    int SizeY;
+    FPlane ColorModulate;
+    class UTexture2D* DefaultTexture;
+    class UTexture2D* GradientTexture0;
+    class UReporterGraph* ReporterGraph;
+    void K2_Deproject(FVector2D ScreenPosition, FVector& WorldOrigin, FVector& WorldDirection);
+    void K2_DrawBorder(class UTexture* BorderTexture, class UTexture* BackgroundTexture, class UTexture* LeftBorderTexture, class UTexture* RightBorderTexture, class UTexture* TopBorderTexture, class UTexture* BottomBorderTexture, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, FLinearColor RenderColor, FVector2D BorderScale, FVector2D BackgroundScale, float Rotation, FVector2D PivotPoint, FVector2D CornerSize);
+    void K2_DrawBox(FVector2D ScreenPosition, FVector2D ScreenSize, float Thickness, FLinearColor RenderColor);
+    void K2_DrawLine(FVector2D ScreenPositionA, FVector2D ScreenPositionB, float Thickness, FLinearColor RenderColor);
+    void K2_DrawMaterial(class UMaterialInterface* RenderMaterial, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, float Rotation, FVector2D PivotPoint);
+    void K2_DrawMaterialTriangle(class UMaterialInterface* RenderMaterial, TArray<FCanvasUVTri> Triangles);
+    void K2_DrawPolygon(class UTexture* RenderTexture, FVector2D ScreenPosition, FVector2D Radius, int NumberOfSides, FLinearColor RenderColor);
+    void K2_DrawText(class UFont* RenderFont, FString RenderText, FVector2D ScreenPosition, FVector2D Scale, FLinearColor RenderColor, float Kerning, FLinearColor ShadowColor, FVector2D ShadowOffset, bool bCentreX, bool bCentreY, bool bOutlined, FLinearColor OutlineColor);
+    void K2_DrawTexture(class UTexture* RenderTexture, FVector2D ScreenPosition, FVector2D ScreenSize, FVector2D CoordinatePosition, FVector2D CoordinateSize, FLinearColor RenderColor, TEnum<EBlendMode> BlendMode, float Rotation, FVector2D PivotPoint);
+    void K2_DrawTriangle(class UTexture* RenderTexture, TArray<FCanvasUVTri> Triangles);
+    FVector K2_Project(FVector WorldLocation);
+    FVector2D K2_StrLen(class UFont* RenderFont, FString RenderText);
+    FVector2D K2_TextSize(class UFont* RenderFont, FString RenderText, FVector2D Scale);
+};
+
+class AWindDirectionalSource : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "WindDirectionalSource");
+    UE_READONLY class UWindDirectionalSourceComponent* Component;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Component__UeSubobject = "WindDirectionalSourceComponent0 /Script/Engine.WindDirectionalSourceComponent";
+        static constexpr const char* RootComponent__UeSubobject = "WindDirectionalSourceComponent0 /Script/Engine.WindDirectionalSourceComponent";
+    };
+};
+
+class UTextureRenderTarget : public UTexture
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureRenderTarget");
+    float TargetGamma;
+};
+
+class UTextureRenderTarget2D : public UTextureRenderTarget
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureRenderTarget2D");
+    UE_READONLY int SizeX;
+    UE_READONLY int SizeY;
+    UE_READONLY FLinearColor ClearColor;
+    TEnum<ETextureAddress> AddressX;
+    TEnum<ETextureAddress> AddressY;
+    bool bForceLinearGamma;
+    bool bHDR;
+    UE_READONLY bool bGPUSharedFlag;
+    UE_READONLY TEnum<ETextureRenderTargetFormat> RenderTargetFormat;
+    UE_READONLY bool bAutoGenerateMips;
+    UE_READONLY TEnum<ETextureFilter> MipsSamplerFilter;
+    UE_READONLY TEnum<ETextureAddress> MipsAddressU;
+    UE_READONLY TEnum<ETextureAddress> MipsAddressV;
+    TEnum<EPixelFormat> OverrideFormat;
+};
+
+class ULevel : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Level");
+    class UWorld* OwningWorld;
+    class UModel* Model;
+    TArray<class UModelComponent*> ModelComponents;
+    class ULevelActorContainer* ActorCluster;
+    int NumTextureStreamingUnbuiltComponents;
+    int NumTextureStreamingDirtyResources;
+    class ALevelScriptActor* LevelScriptActor;
+    class ANavigationObjectBase* NavListStart;
+    class ANavigationObjectBase* NavListEnd;
+    TArray<class UNavigationDataChunk*> NavDataChunks;
+    float LightmapTotalSize;
+    float ShadowmapTotalSize;
+    TArray<FVector> StaticNavigableGeometry;
+    TArray<FGuid> StreamingTextureGuids;
+    FGuid LevelBuildDataId;
+    class UMapBuildDataRegistry* MapBuildData;
+    FIntVector LightBuildLevelOffset;
+    bool bIsLightingScenario;
+    bool bTextureStreamingRotationChanged;
+    bool bStaticComponentsRegisteredInStreamingManager;
+    bool bIsVisible;
+    class AWorldSettings* WorldSettings;
+    TArray<class UAssetUserData*> AssetUserData;
+    TArray<FReplicatedStaticActorDestructionInfo> DestroyedReplicatedStaticActors;
+};
+
+class UParticleModuleOrientationBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleOrientationBase");
+};
+
+class UParticleModuleOrientationAxisLock : public UParticleModuleOrientationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleOrientationAxisLock");
+    TEnum<EParticleAxisLock> LockAxisFlags;
+};
+
+class UCanvasRenderTarget2D : public UTextureRenderTarget2D
+{
+public:
+    UE_CLASS("/Script/Engine", "CanvasRenderTarget2D");
+    TMulticastInlineDelegate<void(class UCanvas* Canvas, int Width, int Height)> OnCanvasRenderTargetUpdate;
+    TWeakObjectPtr<class UWorld> World;
+    bool bShouldClearRenderTargetOnReceiveUpdate;
+    static class UCanvasRenderTarget2D* CreateCanvasRenderTarget2D(class UObject* WorldContextObject, TSubclassOf<class UCanvasRenderTarget2D> CanvasRenderTarget2DClass, int Width, int Height);
+    static class UCanvasRenderTarget2D* CreateCanvasRenderTarget2D(TSubclassOf<class UCanvasRenderTarget2D> CanvasRenderTarget2DClass, int Width, int Height);
+    void GetSize(int& Width, int& Height);
+    void ReceiveUpdate(class UCanvas* Canvas, int Width, int Height);
+    void UpdateResource();
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnCanvasRenderTargetUpdate__UeDispatcher = "Assignable";
+    };
+};
+
+class UInputActionDelegateBinding : public UInputDelegateBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "InputActionDelegateBinding");
+    TArray<FBlueprintInputActionDelegateBinding> InputActionDelegateBindings;
+};
+
+class UTextureRenderTarget2DArray : public UTextureRenderTarget
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureRenderTarget2DArray");
+    int SizeX;
+    int SizeY;
+    int Slices;
+    FLinearColor ClearColor;
+    TEnum<EPixelFormat> OverrideFormat;
+    UE_READONLY bool bHDR;
+    bool bForceLinearGamma;
+};
+
+class UCheatManagerExtension : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CheatManagerExtension");
+};
+
+class UPhysicalAnimationComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicalAnimationComponent");
+    UE_READONLY float StrengthMultiplyer;
+    class USkeletalMeshComponent* SkeletalMeshComponent;
+    void ApplyPhysicalAnimationProfileBelow(FName BodyName, FName ProfileName, bool bIncludeSelf, bool bClearNotFound);
+    void ApplyPhysicalAnimationSettings(FName BodyName, const FPhysicalAnimationData& PhysicalAnimationData);
+    void ApplyPhysicalAnimationSettingsBelow(FName BodyName, const FPhysicalAnimationData& PhysicalAnimationData, bool bIncludeSelf);
+    void SetSkeletalMeshComponent(class USkeletalMeshComponent* InSkeletalMeshComponent);
+    void SetStrengthMultiplyer(float InStrengthMultiplyer);
+    UE_PURE FTransform GetBodyTargetTransform(FName BodyName) const;
+};
+
+class UCheckBoxStyleAsset : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CheckBoxStyleAsset");
+    FCheckBoxStyle CheckBoxStyle;
+};
+
+class UChildActorComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "ChildActorComponent");
+    UE_READONLY TSubclassOf<class AActor> ChildActorClass;
+    UE_READONLY class AActor* ChildActor;
+    class AActor* ChildActorTemplate;
+    void SetChildActorClass(TSubclassOf<class AActor> InClass);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ChildActor__Replicated = ":";
+    };
+};
+
+class UInterpTrackAudioMaster : public UInterpTrackVectorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackAudioMaster");
+};
+
+class UParticleModuleRotationRateBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleRotationRateBase");
+};
+
+class UParticleModuleMeshRotationRateOverLife : public UParticleModuleRotationRateBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotationRateOverLife");
+    FRawDistributionVector RotRate;
+    bool bScaleRotRate;
+};
+
+class UChildConnection : public UNetConnection
+{
+public:
+    UE_CLASS("/Script/Engine", "ChildConnection");
+    class UNetConnection* Parent;
+};
+
+class UInterpGroupCamera : public UInterpGroup
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroupCamera");
+    class UCameraAnim* CameraAnimInst;
+    float CompressTolerance;
+};
+
+class UTexture2DArray : public UTexture
+{
+public:
+    UE_CLASS("/Script/Engine", "Texture2DArray");
+    TEnum<ETextureAddress> AddressX;
+    TEnum<ETextureAddress> AddressY;
+    TEnum<ETextureAddress> AddressZ;
+};
+
+class UReplicationDriver : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ReplicationDriver");
+};
+
+class UCloudStorageBase : public UPlatformInterfaceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "CloudStorageBase");
+    TArray<FString> LocalCloudFiles;
+    bool bSuppressDelegateCalls;
+};
+
+class UComponentDelegateBinding : public UDynamicBlueprintBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "ComponentDelegateBinding");
+    TArray<FBlueprintComponentDelegateBinding> ComponentDelegateBindings;
+};
+
+class UDistributionFloatParameterBase : public UDistributionFloatConstant
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatParameterBase");
+    FName ParameterName;
+    float MinInput;
+    float MaxInput;
+    float MinOutput;
+    float MaxOutput;
+    TEnum<EDistributionParamMode> ParamMode;
+};
+
+class UActorComponentInstanceDataTransientOuter : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ActorComponentInstanceDataTransientOuter");
+};
+
+class UCurveTable : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveTable");
+};
+
+class UCompositeCurveTable : public UCurveTable
+{
+public:
+    UE_CLASS("/Script/Engine", "CompositeCurveTable");
+    UE_READONLY TArray<class UCurveTable*> ParentTables;
+    TArray<class UCurveTable*> OldParentTables;
+};
+
+class UInterpTrackFloatMaterialParam : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFloatMaterialParam");
+    TArray<class UMaterialInterface*> TargetMaterials;
+    FName ParamName;
+};
+
+class UDataTable : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DataTable");
+    class UScriptStruct* RowStruct;
+    bool bStripFromClientBuilds;
+    bool bIgnoreExtraFields;
+    bool bIgnoreMissingFields;
+    FString ImportKeyField;
+};
+
+class UInterpTrackAnimControl : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackAnimControl");
+    FName slotName;
+    TArray<FAnimControlTrackKey> AnimSeqs;
+    bool bSkipAnimNotifiers;
+};
+
+class UCompositeDataTable : public UDataTable
+{
+public:
+    UE_CLASS("/Script/Engine", "CompositeDataTable");
+    UE_READONLY TArray<class UDataTable*> ParentTables;
+    TArray<class UDataTable*> OldParentTables;
+};
+
+class UParticleModuleSubUVBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSubUVBase");
+};
+
+class UEngine : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Engine");
+    class UFont* TinyFont;
+    FSoftObjectPath TinyFontName;
+    class UFont* SmallFont;
+    FSoftObjectPath SmallFontName;
+    class UFont* MediumFont;
+    FSoftObjectPath MediumFontName;
+    class UFont* LargeFont;
+    FSoftObjectPath LargeFontName;
+    class UFont* SubtitleFont;
+    FSoftObjectPath SubtitleFontName;
+    TArray<class UFont*> AdditionalFonts;
+    TArray<FString> AdditionalFontNames;
+    TSubclassOf<class UConsole> ConsoleClass;
+    FSoftClassPath ConsoleClassName;
+    TSubclassOf<class UGameViewportClient> GameViewportClientClass;
+    FSoftClassPath GameViewportClientClassName;
+    TSubclassOf<class ULocalPlayer> LocalPlayerClass;
+    FSoftClassPath LocalPlayerClassName;
+    TSubclassOf<class AWorldSettings> WorldSettingsClass;
+    FSoftClassPath WorldSettingsClassName;
+    FSoftClassPath NavigationSystemClassName;
+    TSubclassOf<class UNavigationSystemBase> NavigationSystemClass;
+    FSoftClassPath NavigationSystemConfigClassName;
+    TSubclassOf<class UNavigationSystemConfig> NavigationSystemConfigClass;
+    FSoftClassPath AvoidanceManagerClassName;
+    TSubclassOf<class UAvoidanceManager> AvoidanceManagerClass;
+    FSoftClassPath AIControllerClassName;
+    TSubclassOf<class UPhysicsCollisionHandler> PhysicsCollisionHandlerClass;
+    FSoftClassPath PhysicsCollisionHandlerClassName;
+    FSoftClassPath GameUserSettingsClassName;
+    TSubclassOf<class UGameUserSettings> GameUserSettingsClass;
+    class UGameUserSettings* GameUserSettings;
+    TSubclassOf<class ALevelScriptActor> LevelScriptActorClass;
+    FSoftClassPath LevelScriptActorClassName;
+    FSoftClassPath DefaultBlueprintBaseClassName;
+    FSoftClassPath GameSingletonClassName;
+    class UObject* GameSingleton;
+    FSoftClassPath AssetManagerClassName;
+    class UAssetManager* AssetManager;
+    class UTexture2D* DefaultTexture;
+    FSoftObjectPath DefaultTextureName;
+    class UTexture* DefaultDiffuseTexture;
+    FSoftObjectPath DefaultDiffuseTextureName;
+    class UTexture2D* DefaultBSPVertexTexture;
+    FSoftObjectPath DefaultBSPVertexTextureName;
+    class UTexture2D* HighFrequencyNoiseTexture;
+    FSoftObjectPath HighFrequencyNoiseTextureName;
+    class UTexture2D* DefaultBokehTexture;
+    FSoftObjectPath DefaultBokehTextureName;
+    class UTexture2D* DefaultBloomKernelTexture;
+    FSoftObjectPath DefaultBloomKernelTextureName;
+    class UMaterial* WireframeMaterial;
+    FString WireframeMaterialName;
+    class UMaterial* DebugMeshMaterial;
+    FSoftObjectPath DebugMeshMaterialName;
+    class UMaterial* EmissiveMeshMaterial;
+    FSoftObjectPath EmissiveMeshMaterialName;
+    class UMaterial* LevelColorationLitMaterial;
+    FString LevelColorationLitMaterialName;
+    class UMaterial* LevelColorationUnlitMaterial;
+    FString LevelColorationUnlitMaterialName;
+    class UMaterial* LightingTexelDensityMaterial;
+    FString LightingTexelDensityName;
+    class UMaterial* ShadedLevelColorationLitMaterial;
+    FString ShadedLevelColorationLitMaterialName;
+    class UMaterial* ShadedLevelColorationUnlitMaterial;
+    FString ShadedLevelColorationUnlitMaterialName;
+    class UMaterial* RemoveSurfaceMaterial;
+    FSoftObjectPath RemoveSurfaceMaterialName;
+    class UMaterial* VertexColorMaterial;
+    FString VertexColorMaterialName;
+    class UMaterial* VertexColorViewModeMaterial_ColorOnly;
+    FString VertexColorViewModeMaterialName_ColorOnly;
+    class UMaterial* VertexColorViewModeMaterial_AlphaAsColor;
+    FString VertexColorViewModeMaterialName_AlphaAsColor;
+    class UMaterial* VertexColorViewModeMaterial_RedOnly;
+    FString VertexColorViewModeMaterialName_RedOnly;
+    class UMaterial* VertexColorViewModeMaterial_GreenOnly;
+    FString VertexColorViewModeMaterialName_GreenOnly;
+    class UMaterial* VertexColorViewModeMaterial_BlueOnly;
+    FString VertexColorViewModeMaterialName_BlueOnly;
+    FSoftObjectPath DebugEditorMaterialName;
+    class UMaterial* ConstraintLimitMaterial;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialX;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialXAxis;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialY;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialYAxis;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialZ;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialZAxis;
+    class UMaterialInstanceDynamic* ConstraintLimitMaterialPrismatic;
+    class UMaterial* InvalidLightmapSettingsMaterial;
+    FSoftObjectPath InvalidLightmapSettingsMaterialName;
+    class UMaterial* PreviewShadowsIndicatorMaterial;
+    FSoftObjectPath PreviewShadowsIndicatorMaterialName;
+    class UMaterial* ArrowMaterial;
+    class UMaterialInstanceDynamic* ArrowMaterialYellow;
+    FSoftObjectPath ArrowMaterialName;
+    FLinearColor LightingOnlyBrightness;
+    TArray<FLinearColor> ShaderComplexityColors;
+    TArray<FLinearColor> QuadComplexityColors;
+    TArray<FLinearColor> LightComplexityColors;
+    TArray<FLinearColor> StationaryLightOverlapColors;
+    TArray<FLinearColor> LODColorationColors;
+    TArray<FLinearColor> HLODColorationColors;
+    TArray<FLinearColor> StreamingAccuracyColors;
+    float MaxPixelShaderAdditiveComplexityCount;
+    float MaxES3PixelShaderAdditiveComplexityCount;
+    float MinLightMapDensity;
+    float IdealLightMapDensity;
+    float MaxLightMapDensity;
+    bool bRenderLightMapDensityGrayscale;
+    float RenderLightMapDensityGrayscaleScale;
+    float RenderLightMapDensityColorScale;
+    FLinearColor LightMapDensityVertexMappedColor;
+    FLinearColor LightMapDensitySelectedColor;
+    TArray<FStatColorMapping> StatColorMappings;
+    class UPhysicalMaterial* DefaultPhysMaterial;
+    FSoftObjectPath DefaultPhysMaterialName;
+    TArray<FGameNameRedirect> ActiveGameNameRedirects;
+    TArray<FClassRedirect> ActiveClassRedirects;
+    TArray<FPluginRedirect> ActivePluginRedirects;
+    TArray<FStructRedirect> ActiveStructRedirects;
+    class UTexture2D* PreIntegratedSkinBRDFTexture;
+    FSoftObjectPath PreIntegratedSkinBRDFTextureName;
+    class UTexture2D* BlueNoiseTexture;
+    FSoftObjectPath BlueNoiseTextureName;
+    class UTexture2D* MiniFontTexture;
+    FSoftObjectPath MiniFontTextureName;
+    class UTexture* WeightMapPlaceholderTexture;
+    FSoftObjectPath WeightMapPlaceholderTextureName;
+    class UTexture2D* LightMapDensityTexture;
+    FSoftObjectPath LightMapDensityTextureName;
+    class UGameViewportClient* GameViewport;
+    TArray<FString> DeferredCommands;
+    float NearClipPlane;
+    bool bSubtitlesEnabled;
+    bool bSubtitlesForcedOff;
+    int MaximumLoopIterationCount;
+    bool bCanBlueprintsTickByDefault;
+    bool bOptimizeAnimBlueprintMemberVariableAccess;
+    bool bAllowMultiThreadedAnimationUpdate;
+    bool bEnableEditorPSysRealtimeLOD;
+    bool bSmoothFrameRate;
+    bool bUseFixedFrameRate;
+    float FixedFrameRate;
+    FFloatRange SmoothedFrameRateRange;
+    class UEngineCustomTimeStep* CustomTimeStep;
+    FSoftClassPath CustomTimeStepClassName;
+    class UTimecodeProvider* TimecodeProvider;
+    FSoftClassPath TimecodeProviderClassName;
+    bool bGenerateDefaultTimecode;
+    FFrameRate GenerateDefaultTimecodeFrameRate;
+    float GenerateDefaultTimecodeFrameDelay;
+    bool bCheckForMultiplePawnsSpawnedInAFrame;
+    int NumPawnsAllowedToBeSpawnedInAFrame;
+    bool bShouldGenerateLowQualityLightmaps;
+    FColor C_WorldBox;
+    FColor C_BrushWire;
+    FColor C_AddWire;
+    FColor C_SubtractWire;
+    FColor C_SemiSolidWire;
+    FColor C_NonSolidWire;
+    FColor C_WireBackground;
+    FColor C_ScaleBoxHi;
+    FColor C_VolumeCollision;
+    FColor C_BSPCollision;
+    FColor C_OrthoBackground;
+    FColor C_Volume;
+    FColor C_BrushShape;
+    float StreamingDistanceFactor;
+    FDirectoryPath GameScreenshotSaveDirectory;
+    TEnum<ETransitionType> TransitionType;
+    FString TransitionDescription;
+    FString TransitionGameMode;
+    bool bAllowMatureLanguage;
+    float CameraRotationThreshold;
+    float CameraTranslationThreshold;
+    float PrimitiveProbablyVisibleTime;
+    float MaxOcclusionPixelsFraction;
+    bool bPauseOnLossOfFocus;
+    int MaxParticleResize;
+    int MaxParticleResizeWarn;
+    TArray<FDropNoteInfo> PendingDroppedNotes;
+    float NetClientTicksPerSecond;
+    float DisplayGamma;
+    float MinDesiredFrameRate;
+    FLinearColor DefaultSelectedMaterialColor;
+    FLinearColor SelectedMaterialColor;
+    FLinearColor SelectionOutlineColor;
+    FLinearColor SubduedSelectionOutlineColor;
+    FLinearColor SelectedMaterialColorOverride;
+    bool bIsOverridingSelectedColor;
+    bool bEnableOnScreenDebugMessages;
+    bool bEnableOnScreenDebugMessagesDisplay;
+    bool bSuppressMapWarnings;
+    bool bDisableAILogging;
+    uint32 bEnableVisualLogRecordingOnStart;
+    int ScreenSaverInhibitorSemaphore;
+    bool bLockReadOnlyLevels;
+    FString ParticleEventManagerClassPath;
+    float SelectionHighlightIntensity;
+    float BSPSelectionHighlightIntensity;
+    float SelectionHighlightIntensityBillboards;
+    TArray<FNetDriverDefinition> NetDriverDefinitions;
+    TArray<FString> ServerActors;
+    TArray<FString> RuntimeServerActors;
+    float NetErrorLogInterval;
+    bool bStartedLoadMapMovie;
+    int NextWorldContextHandle;
+};
+
+class UScriptViewportClient : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ScriptViewportClient");
+};
+
+class UInterpTrackInstAnimControl : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstAnimControl");
+    float LastUpdatePosition;
+};
+
+class UShadowMapTexture2D : public UTexture2D
+{
+public:
+    UE_CLASS("/Script/Engine", "ShadowMapTexture2D");
+    TEnum<EShadowMapFlags> ShadowmapFlags;
+};
+
+class UGameViewportClient : public UScriptViewportClient
+{
+public:
+    UE_CLASS("/Script/Engine", "GameViewportClient");
+    class UConsole* ViewportConsole;
+    TArray<FDebugDisplayProperty> DebugProperties;
+    int MaxSplitscreenPlayers;
+    class UWorld* World;
+    class UGameInstance* GameInstance;
+    void SetConsoleTarget(int PlayerIndex);
+    void ShowTitleSafeArea();
+    void SSSwapControllers();
+};
+
+class UConsole : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Console");
+    class ULocalPlayer* ConsoleTargetPlayer;
+    class UTexture2D* DefaultTexture_Black;
+    class UTexture2D* DefaultTexture_White;
+    TArray<FString> HistoryBuffer;
+};
+
+class UVolumeTexture : public UTexture
+{
+public:
+    UE_CLASS("/Script/Engine", "VolumeTexture");
+};
+
+class UControlChannel : public UChannel
+{
+public:
+    UE_CLASS("/Script/Engine", "ControlChannel");
+};
+
+class UStreamingSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "StreamingSettings");
+    bool AsyncLoadingThreadEnabled;
+    bool WarnIfTimeLimitExceeded;
+    float TimeLimitExceededMultiplier;
+    float TimeLimitExceededMinTime;
+    int MinBulkDataSizeForAsyncLoading;
+    bool UseBackgroundLevelStreaming;
+    bool AsyncLoadingUseFullTimeLimit;
+    float AsyncLoadingTimeLimit;
+    float PriorityAsyncLoadingExtraTime;
+    float LevelStreamingActorsUpdateTimeLimit;
+    float PriorityLevelStreamingActorsUpdateExtraTime;
+    int LevelStreamingComponentsRegistrationGranularity;
+    float LevelStreamingUnregisterComponentsTimeLimit;
+    int LevelStreamingComponentsUnregistrationGranularity;
+    bool FlushStreamingOnExit;
+    bool EventDrivenLoaderEnabled;
+};
+
+class UGameEngine : public UEngine
+{
+public:
+    UE_CLASS("/Script/Engine", "GameEngine");
+    float MaxDeltaTime;
+    float ServerFlushLogInterval;
+    class UGameInstance* GameInstance;
+};
+
+class UGarbageCollectionSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "GarbageCollectionSettings");
+    float TimeBetweenPurgingPendingKillObjects;
+    bool FlushStreamingOnGC;
+    bool AllowParallelGC;
+    bool IncrementalBeginDestroyEnabled;
+    bool MultithreadedDestructionEnabled;
+    bool CreateGCClusters;
+    bool AssetClusteringEnabled;
+    bool ActorClusteringEnabled;
+    bool BlueprintClusteringEnabled;
+    bool UseDisregardForGCOnDedicatedServers;
+    int MinGCClusterSize;
+    int NumRetriesBeforeForcingGC;
+    int MaxObjectsNotConsideredByGC;
+    int SizeOfPermanentObjectPool;
+    int MaxObjectsInGame;
+    int MaxObjectsInEditor;
+};
+
+class IVisualLoggerDebugSnapshotInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "VisualLoggerDebugSnapshotInterface");
+};
+
+class UCurveEdPresetCurve : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveEdPresetCurve");
+};
+
+class ASpotLight : public ALight
+{
+public:
+    UE_CLASS("/Script/Engine", "SpotLight");
+    UE_READONLY class USpotLightComponent* SpotLightComponent;
+    void SetInnerConeAngle(float NewInnerConeAngle);
+    void SetOuterConeAngle(float NewOuterConeAngle);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+        static constexpr const char* SpotLightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+    };
+};
+
+class AGeneratedMeshAreaLight : public ASpotLight
+{
+public:
+    UE_CLASS("/Script/Engine", "GeneratedMeshAreaLight");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+        static constexpr const char* SpotLightComponent__UeSubobject = "LightComponent0 /Script/Engine.SpotLightComponent";
+    };
+};
+
+class ARuntimeVirtualTextureVolume : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "RuntimeVirtualTextureVolume");
+    UE_READONLY class URuntimeVirtualTextureComponent* VirtualTextureComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "VirtualTextureComponent /Script/Engine.RuntimeVirtualTextureComponent";
+        static constexpr const char* VirtualTextureComponent__UeSubobject = "VirtualTextureComponent /Script/Engine.RuntimeVirtualTextureComponent";
+    };
+};
+
+class UCurveFloat : public UCurveBase
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveFloat");
+    FRichCurve FloatCurve;
+    bool bIsEventCurve;
+    UE_PURE float GetFloatValue(float InTime) const;
+};
+
+class UInterpGroupInstDirector : public UInterpGroupInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroupInstDirector");
+};
+
+class UCurveLinearColor : public UCurveBase
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveLinearColor");
+    FRichCurve FloatCurves[4];
+    float AdjustHue;
+    float AdjustSaturation;
+    float AdjustBrightness;
+    float AdjustBrightnessCurve;
+    float AdjustVibrance;
+    float AdjustMinAlpha;
+    float AdjustMaxAlpha;
+    UE_PURE FLinearColor GetClampedLinearColorValue(float InTime) const;
+    UE_PURE FLinearColor GetLinearColorValue(float InTime) const;
+    UE_PURE FLinearColor GetUnadjustedLinearColorValue(float InTime) const;
+};
+
+class USoundNodeWavePlayer : public USoundNodeAssetReferencer
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeWavePlayer");
+    TSoftObjectPtr<class USoundWave> SoundWaveAssetPtr;
+    class USoundWave* SoundWave;
+    bool bLooping;
+};
+
+class ATriggerCapsule : public ATriggerBase
+{
+public:
+    UE_CLASS("/Script/Engine", "TriggerCapsule");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.CapsuleComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.CapsuleComponent";
+    };
+};
+
+class UCurveLinearColorAtlas : public UTexture2D
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveLinearColorAtlas");
+    uint32 TextureSize;
+    bool bSquareResolution;
+    uint32 TextureHeight;
+    TArray<class UCurveLinearColor*> GradientCurves;
+    bool GetCurvePosition(class UCurveLinearColor* InCurve, float& Position);
+};
+
+class UHapticFeedbackEffect_SoundWave : public UHapticFeedbackEffect_Base
+{
+public:
+    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_SoundWave");
+    class USoundWave* SoundWave;
+};
+
+class ASphereReflectionCapture : public AReflectionCapture
+{
+public:
+    UE_CLASS("/Script/Engine", "SphereReflectionCapture");
+    class UDrawSphereComponent* DrawCaptureRadius;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CaptureComponent__UeSubobject = "NewReflectionComponent /Script/Engine.SphereReflectionCaptureComponent";
+    };
+};
+
+class ICurveSourceInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "CurveSourceInterface");
+    FName GetBindingName() const;
+    void GetCurves(TArray<FNamedCurveValue>& OutValues) const;
+    float GetCurveValue(FName CurveName) const;
+};
+
+class UParticleModuleTypeDataAnimTrail : public UParticleModuleTypeDataBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataAnimTrail");
+    bool bDeadTrailsOnDeactivate;
+    bool bEnablePreviousTangentRecalculation;
+    bool bTangentRecalculationEveryFrame;
+    float TilingDistance;
+    float DistanceTessellationStepSize;
+    float TangentTessellationStepSize;
+    float WidthTessellationStepSize;
+};
+
+class UDataDrivenConsoleVariableSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "DataDrivenConsoleVariableSettings");
+    TArray<FDataDrivenConsoleVariable> CVarsArray;
+};
+
+class IPreviewCollectionInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "PreviewCollectionInterface");
+};
+
+class ADebugCameraController : public APlayerController
+{
+public:
+    UE_CLASS("/Script/Engine", "DebugCameraController");
+    bool bShowSelectedInfo;
+    bool bIsFrozenRendering;
+    bool bIsOrbitingSelectedActor;
+    bool bOrbitPivotUseCenter;
+    bool bEnableBufferVisualization;
+    bool bEnableBufferVisualizationFullMode;
+    bool bIsBufferVisualizationInputSetup;
+    bool bLastDisplayEnabled;
+    class UDrawFrustumComponent* DrawFrustum;
+    class AActor* SelectedActor;
+    class UPrimitiveComponent* SelectedComponent;
+    FHitResult SelectedHitPoint;
+    class APlayerController* OriginalControllerRef;
+    class UPlayer* OriginalPlayer;
+    UE_READONLY float SpeedScale;
+    UE_READONLY float InitialMaxSpeed;
+    UE_READONLY float InitialAccel;
+    UE_READONLY float InitialDecel;
+    void ReceiveOnActivate(class APlayerController* OriginalPC);
+    void ReceiveOnActorSelected(class AActor* NewSelectedActor, const FVector& SelectHitLocation, const FVector& SelectHitNormal, const FHitResult& Hit);
+    void ReceiveOnDeactivate(class APlayerController* RestoredPC);
+    void SetPawnMovementSpeedScale(float NewSpeedScale);
+    void ShowDebugSelectedInfo();
+    void ToggleDisplay();
+    UE_PURE class AActor* GetSelectedActor() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00800004 /Script/CoreUObject.Object Game";
+        static constexpr const char* RootComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
+        static constexpr const char* TransformComponent__UeSubobject = "TransformComponent0 /Script/Engine.SceneComponent";
+    };
+};
+
+class UDebugCameraControllerSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "DebugCameraControllerSettings");
+    TArray<FDebugCameraControllerSettingsViewModeIndex> CycleViewModes;
+};
+
+class UDecalComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "DecalComponent");
+    UE_READONLY class UMaterialInterface* DecalMaterial;
+    UE_READONLY int SortOrder;
+    UE_READONLY float FadeScreenSize;
+    UE_READONLY float FadeStartDelay;
+    UE_READONLY float FadeDuration;
+    UE_READONLY float FadeInDuration;
+    UE_READONLY float FadeInStartDelay;
+    UE_READONLY bool bDestroyOwnerAfterFade;
+    UE_READONLY FVector DecalSize;
+    class UMaterialInstanceDynamic* CreateDynamicMaterialInstance();
+    void SetDecalMaterial(class UMaterialInterface* NewDecalMaterial);
+    void SetFadeIn(float StartDelay, float Duaration);
+    void SetFadeOut(float StartDelay, float Duration, bool DestroyOwnerAfterFade);
+    void SetFadeScreenSize(float NewFadeScreenSize);
+    void SetSortOrder(int Value);
+    UE_PURE class UMaterialInterface* GetDecalMaterial() const;
+    UE_PURE float GetFadeDuration() const;
+    UE_PURE float GetFadeInDuration() const;
+    UE_PURE float GetFadeInStartDelay() const;
+    UE_PURE float GetFadeStartDelay() const;
+};
+
+class UDemoNetConnection : public UNetConnection
+{
+public:
+    UE_CLASS("/Script/Engine", "DemoNetConnection");
+};
+
+class UDeviceProfile : public UTextureLODSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "DeviceProfile");
+    FString DeviceType;
+    FString BaseProfileName;
+    class UObject* Parent;
+    TArray<FString> CVars;
+};
+
+class UDeviceProfileManager : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "DeviceProfileManager");
+    TArray<class UObject*> Profiles;
+};
+
+class USystemTimeTimecodeProvider : public UTimecodeProvider
+{
+public:
+    UE_CLASS("/Script/Engine", "SystemTimeTimecodeProvider");
+    FFrameRate FrameRate;
+    bool bGenerateFullFrame;
+    bool bUseHighPerformanceClock;
+};
+
+class UDirectionalLightComponent : public ULightComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "DirectionalLightComponent");
+    UE_READONLY float ShadowCascadeBiasDistribution;
+    UE_READONLY bool bEnableLightShaftOcclusion;
+    UE_READONLY float OcclusionMaskDarkness;
+    UE_READONLY float OcclusionDepthRange;
+    UE_READONLY FVector LightShaftOverrideDirection;
+    float WholeSceneDynamicShadowRadius;
+    UE_READONLY float DynamicShadowDistanceMovableLight;
+    UE_READONLY float DynamicShadowDistanceStationaryLight;
+    UE_READONLY int DynamicShadowCascades;
+    UE_READONLY float CascadeDistributionExponent;
+    UE_READONLY float CascadeTransitionFraction;
+    UE_READONLY float ShadowDistanceFadeoutFraction;
+    UE_READONLY bool bUseInsetShadowsForMovableObjects;
+    UE_READONLY int FarShadowCascadeCount;
+    UE_READONLY float FarShadowDistance;
+    UE_READONLY float DistanceFieldShadowDistance;
+    UE_READONLY float LightSourceAngle;
+    UE_READONLY float LightSourceSoftAngle;
+    UE_READONLY float ShadowSourceAngleFactor;
+    UE_READONLY float TraceDistance;
+    UE_READONLY bool bUsedAsAtmosphereSunLight;
+    UE_READONLY int AtmosphereSunLightIndex;
+    UE_READONLY FLinearColor AtmosphereSunDiskColorScale;
+    UE_READONLY bool bPerPixelAtmosphereTransmittance;
+    UE_READONLY bool bCastShadowsOnClouds;
+    UE_READONLY bool bCastShadowsOnAtmosphere;
+    UE_READONLY bool bCastCloudShadows;
+    UE_READONLY float CloudShadowStrength;
+    UE_READONLY float CloudShadowOnAtmosphereStrength;
+    UE_READONLY float CloudShadowOnSurfaceStrength;
+    UE_READONLY float CloudShadowDepthBias;
+    UE_READONLY float CloudShadowExtent;
+    UE_READONLY float CloudShadowMapResolutionScale;
+    UE_READONLY float CloudShadowRaySampleCountScale;
+    UE_READONLY FLinearColor CloudScatteredLuminanceScale;
+    FLightmassDirectionalLightSettings LightmassSettings;
+    UE_READONLY bool bCastModulatedShadows;
+    UE_READONLY FColor ModulatedShadowColor;
+    UE_READONLY float ShadowAmount;
+    void SetAtmosphereSunLight(bool bNewValue);
+    void SetAtmosphereSunLightIndex(int NewValue);
+    void SetCascadeDistributionExponent(float NewValue);
+    void SetCascadeTransitionFraction(float NewValue);
+    void SetDynamicShadowCascades(int NewValue);
+    void SetDynamicShadowDistanceMovableLight(float NewValue);
+    void SetDynamicShadowDistanceStationaryLight(float NewValue);
+    void SetEnableLightShaftOcclusion(bool bNewValue);
+    void SetLightShaftOverrideDirection(FVector NewValue);
+    void SetOcclusionMaskDarkness(float NewValue);
+    void SetShadowAmount(float NewValue);
+    void SetShadowDistanceFadeoutFraction(float NewValue);
+};
+
+class UDistributionFloatConstantCurve : public UDistributionFloat
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatConstantCurve");
+    FInterpCurveFloat ConstantCurve;
+};
+
+class UDistributionFloatParticleParameter : public UDistributionFloatParameterBase
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatParticleParameter");
+};
+
+class USelection : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "Selection");
+};
+
+class UDistributionFloatUniformCurve : public UDistributionFloat
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionFloatUniformCurve");
+    FInterpCurveVector2D ConstantCurve;
+};
+
+class USpringArmComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SpringArmComponent");
+    float TargetArmLength;
+    FVector SocketOffset;
+    FVector TargetOffset;
+    float ProbeSize;
+    TEnum<ECollisionChannel> ProbeChannel;
+    bool bDoCollisionTest;
+    bool bUsePawnControlRotation;
+    bool bInheritPitch;
+    bool bInheritYaw;
+    bool bInheritRoll;
+    bool bEnableCameraLag;
+    bool bEnableCameraRotationLag;
+    bool bUseCameraLagSubstepping;
+    bool bDrawDebugLagMarkers;
+    float CameraLagSpeed;
+    float CameraRotationLagSpeed;
+    float CameraLagMaxTimeStep;
+    float CameraLagMaxDistance;
+    UE_PURE FRotator GetTargetRotation() const;
+    UE_PURE FVector GetUnfixedCameraPosition() const;
+    UE_PURE bool IsCollisionFixApplied() const;
+};
+
+class UDistributionVectorUniform : public UDistributionVector
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVectorUniform");
+    FVector Max;
+    FVector Min;
+    bool bLockAxes;
+    TEnum<EDistributionVectorLockFlags> LockedAxes;
+    TEnum<EDistributionVectorMirrorFlags> MirrorFlags[3];
+    bool bUseExtremes;
+};
+
+class UPhysicsSettings : public UPhysicsSettingsCore
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsSettings");
+    FRigidBodyErrorCorrection PhysicErrorCorrection;
+    TEnum<ESettingsLockedAxis> LockedAxis;
+    TEnum<ESettingsDOF> DefaultDegreesOfFreedom;
+    bool bSuppressFaceRemapTable;
+    bool bSupportUVFromHitResults;
+    bool bDisableActiveActors;
+    bool bDisableKinematicStaticPairs;
+    bool bDisableKinematicKinematicPairs;
+    bool bDisableCCD;
+    bool bEnableEnhancedDeterminism;
+    float AnimPhysicsMinDeltaTime;
+    bool bSimulateAnimPhysicsAfterReset;
+    float MaxPhysicsDeltaTime;
+    bool bSubstepping;
+    bool bSubsteppingAsync;
+    float MaxSubstepDeltaTime;
+    int MaxSubsteps;
+    float SyncSceneSmoothingFactor;
+    float InitialAverageFrameRate;
+    int PhysXTreeRebuildRate;
+    TArray<FPhysicalSurfaceName> PhysicalSurfaces;
+    FBroadphaseSettings DefaultBroadphaseSettings;
+    float MinDeltaVelocityForHitEvents;
+    FChaosPhysicsSettings ChaosSettings;
+};
+
+class UDistributionVectorUniformCurve : public UDistributionVector
+{
+public:
+    UE_CLASS("/Script/Engine", "DistributionVectorUniformCurve");
+    FInterpCurveTwoVectors ConstantCurve;
+    bool bLockAxes1;
+    bool bLockAxes2;
+    TEnum<EDistributionVectorLockFlags> LockedAxes[2];
+    TEnum<EDistributionVectorMirrorFlags> MirrorFlags[3];
+    bool bUseExtremes;
+};
+
+class UDrawSphereComponent : public USphereComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "DrawSphereComponent");
+};
+
+class USpotLightComponent : public UPointLightComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SpotLightComponent");
+    UE_READONLY float InnerConeAngle;
+    UE_READONLY float OuterConeAngle;
+    void SetInnerConeAngle(float NewInnerConeAngle);
+    void SetOuterConeAngle(float NewOuterConeAngle);
+};
+
+class UEdGraph : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EdGraph");
+    TSubclassOf<class UEdGraphSchema> Schema;
+    TArray<class UEdGraphNode*> Nodes;
+    bool bEditable;
+    bool bAllowDeletion;
+    bool bAllowRenaming;
+};
+
+class UGraphNodeContextMenuContext : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "GraphNodeContextMenuContext");
+    class UBlueprint* Blueprint;
+    class UEdGraph* Graph;
+    class UEdGraphNode* Node;
+    bool bIsDebugging;
+};
+
+class UEdGraphPin_Deprecated : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EdGraphPin_Deprecated");
+    FString PinName;
+    FString PinToolTip;
+    TEnum<EEdGraphPinDirection> Direction;
+    FEdGraphPinType PinType;
+    FString DefaultValue;
+    FString AutogeneratedDefaultValue;
+    class UObject* DefaultObject;
+    FText DefaultTextValue;
+    TArray<class UEdGraphPin_Deprecated*> LinkedTo;
+    TArray<class UEdGraphPin_Deprecated*> SubPins;
+    class UEdGraphPin_Deprecated* ParentPin;
+    class UEdGraphPin_Deprecated* ReferencePassThroughConnection;
+};
+
+class UEdGraphSchema : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EdGraphSchema");
+};
+
+class AEmitterCameraLensEffectBase : public AEmitter
+{
+public:
+    UE_CLASS("/Script/Engine", "EmitterCameraLensEffectBase");
+    class UParticleSystem* PS_CameraEffect;
+    class UParticleSystem* PS_CameraEffectNonExtremeContent;
+    class APlayerCameraManager* BaseCamera;
+    FTransform RelativeTransform;
+    float BaseFOV;
+    bool bAllowMultipleInstances;
+    bool bResetWhenRetriggered;
+    TArray<TSubclassOf<class AEmitterCameraLensEffectBase>> EmittersToTreatAsSame;
+    float DistFromCamera;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ParticleSystemComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+        static constexpr const char* RootComponent__UeSubobject = "ParticleSystemComponent0 /Script/Engine.ParticleSystemComponent";
+    };
+};
+
+class UEngineBaseTypes : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EngineBaseTypes");
+};
+
+class UVirtualTexture : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "VirtualTexture");
+};
+
+class UEngineTypes : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "EngineTypes");
+};
+
+class UFontFace : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "FontFace");
+    UE_READONLY FString SourceFilename;
+    TEnum<EFontHinting> Hinting;
+    TEnum<EFontLoadingPolicy> LoadingPolicy;
+    TEnum<EFontLayoutMethod> LayoutMethod;
+};
+
+class USoundNodeLooping : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeLooping");
+    int LoopCount;
+    bool bLoopIndefinitely;
+};
+
+class UForceFeedbackAttenuation : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ForceFeedbackAttenuation");
+    UE_READONLY FForceFeedbackAttenuationSettings Attenuation;
+};
+
+class UForceFeedbackEffect : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ForceFeedbackEffect");
+    TArray<FForceFeedbackChannelDetails> ChannelDetails;
+    UE_READONLY float Duration;
+};
+
+class ATriggerSphere : public ATriggerBase
+{
+public:
+    UE_CLASS("/Script/Engine", "TriggerSphere");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.SphereComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.SphereComponent";
+    };
+};
+
+class AGameNetworkManager : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "GameNetworkManager");
+    float BadPacketLossThreshold;
+    float SeverePacketLossThreshold;
+    int BadPingThreshold;
+    int SeverePingThreshold;
+    int AdjustedNetSpeed;
+    float LastNetSpeedUpdateTime;
+    int TotalNetBandwidth;
+    int MinDynamicBandwidth;
+    int MaxDynamicBandwidth;
+    bool bIsStandbyCheckingEnabled;
+    bool bHasStandbyCheatTriggered;
+    float StandbyRxCheatTime;
+    float StandbyTxCheatTime;
+    float PercentMissingForRxStandby;
+    float PercentMissingForTxStandby;
+    float PercentForBadPing;
+    float JoinInProgressStandbyWaitTime;
+    float MoveRepSize;
+    float MAXPOSITIONERRORSQUARED;
+    float MAXNEARZEROVELOCITYSQUARED;
+    float CLIENTADJUSTUPDATECOST;
+    float MAXCLIENTUPDATEINTERVAL;
+    float MaxClientForcedUpdateDuration;
+    float ServerForcedUpdateHitchThreshold;
+    float ServerForcedUpdateHitchCooldown;
+    float MaxMoveDeltaTime;
+    float MaxClientSmoothingDeltaTime;
+    float ClientNetSendMoveDeltaTime;
+    float ClientNetSendMoveDeltaTimeThrottled;
+    float ClientNetSendMoveDeltaTimeStationary;
+    int ClientNetSendMoveThrottleAtNetSpeed;
+    int ClientNetSendMoveThrottleOverPlayerCount;
+    bool ClientAuthorativePosition;
+    float ClientErrorUpdateRateLimit;
+    float ClientNetCamUpdateDeltaTime;
+    float ClientNetCamUpdatePositionLimit;
+    bool bMovementTimeDiscrepancyDetection;
+    bool bMovementTimeDiscrepancyResolution;
+    float MovementTimeDiscrepancyMaxTimeMargin;
+    float MovementTimeDiscrepancyMinTimeMargin;
+    float MovementTimeDiscrepancyResolutionRate;
+    float MovementTimeDiscrepancyDriftAllowance;
+    bool bMovementTimeDiscrepancyForceCorrectionsDuringResolution;
+    bool bUseDistanceBasedRelevancy;
+};
+
+class UHapticFeedbackEffect_Curve : public UHapticFeedbackEffect_Base
+{
+public:
+    UE_CLASS("/Script/Engine", "HapticFeedbackEffect_Curve");
+    FHapticFeedbackDetails_Curve HapticDetails;
+};
+
+class UHealthSnapshotBlueprintLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "HealthSnapshotBlueprintLibrary");
+    static void LogPerformanceSnapshot(FString SnapshotTitle, bool bResetStats);
+    static void StartPerformanceSnapshots();
+    static void StopPerformanceSnapshots();
+};
+
+class UImportanceSamplingLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "ImportanceSamplingLibrary");
+    static void BreakImportanceTexture(const FImportanceTexture& ImportanceTexture, class UTexture2D*& Texture, EImportanceWeight& WeightingFunc);
+    static void ImportanceSample(const FImportanceTexture& Texture, const FVector2D& Rand, int Samples, float Intensity, FVector2D& SamplePosition, FLinearColor& SampleColor, float& SampleIntensity, float& SampleSize);
+    UE_PURE static FImportanceTexture MakeImportanceTexture(class UTexture2D* Texture, TEnum<EImportanceWeight> WeightingFunc);
+    UE_PURE static FVector2D NextSobolCell2D(int Index_0, int NumCells, FVector2D PreviousValue);
+    UE_PURE static FVector NextSobolCell3D(int Index_0, int NumCells, FVector PreviousValue);
+    UE_PURE static float NextSobolFloat(int Index_0, int Dimension, float PreviousValue);
+    static FVector2D RandomSobolCell2D(int Index_0, int NumCells, FVector2D Cell, FVector2D Seed);
+    static FVector RandomSobolCell3D(int Index_0, int NumCells, FVector Cell, FVector Seed);
+    static float RandomSobolFloat(int Index_0, int Dimension, float Seed);
+};
+
+class UInGameAdManager : public UPlatformInterfaceBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InGameAdManager");
+    bool bShouldPauseWhileAdOpen;
+    TArray<TDelegate<void()>> ClickedBannerDelegates;
+    TArray<TDelegate<void()>> ClosedAdDelegates;
+};
+
+class UInputAxisDelegateBinding : public UInputDelegateBinding
+{
+public:
+    UE_CLASS("/Script/Engine", "InputAxisDelegateBinding");
+    TArray<FBlueprintInputAxisDelegateBinding> InputAxisDelegateBindings;
+};
+
+class UInputComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "InputComponent");
+    TArray<FCachedKeyToActionInfo> CachedKeyToActionInfo;
+    UE_PURE float GetControllerAnalogKeyState(FKey Key) const;
+    void GetControllerAnalogStickState(TEnum<EControllerAnalogStick> WhichStick, float& StickX, float& StickY) const;
+    UE_PURE float GetControllerKeyTimeDown(FKey Key) const;
+    void GetControllerMouseDelta(float& DeltaX, float& DeltaY) const;
+    UE_PURE FVector GetControllerVectorKeyState(FKey Key) const;
+    void GetTouchState(int FingerIndex, float& LocationX, float& LocationY, bool& bIsCurrentlyPressed) const;
+    UE_PURE bool IsControllerKeyDown(FKey Key) const;
+    UE_PURE bool WasControllerKeyJustPressed(FKey Key) const;
+    UE_PURE bool WasControllerKeyJustReleased(FKey Key) const;
+};
+
+class IInterface_ActorSubobject
+{
+public:
+    UE_CLASS("/Script/Engine", "Interface_ActorSubobject");
+};
+
+class IInterface_AssetUserData
+{
+public:
+    UE_CLASS("/Script/Engine", "Interface_AssetUserData");
+};
+
+class UStereoLayerShapeCubemap : public UStereoLayerShape
+{
+public:
+    UE_CLASS("/Script/Engine", "StereoLayerShapeCubemap");
+};
+
+class IInterface_CollisionDataProvider
+{
+public:
+    UE_CLASS("/Script/Engine", "Interface_CollisionDataProvider");
+};
+
+class UInterpData : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpData");
+    UE_READONLY float InterpLength;
+    float PathBuildTime;
+    UE_READONLY TArray<class UInterpGroup*> InterpGroups;
+    class UInterpCurveEdSetup* CurveEdSetup;
+    float EdSectionStart;
+    float EdSectionEnd;
+    bool bShouldBakeAndPrune;
+    class UInterpGroupDirector* CachedDirectorGroup;
+    TArray<FName> AllEventNames;
+};
+
+class UInterpFilter_Classes : public UInterpFilter
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpFilter_Classes");
+};
+
+class UInterpGroupDirector : public UInterpGroup
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroupDirector");
+};
+
+class UInterpGroupInstCamera : public UInterpGroupInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpGroupInstCamera");
+};
+
+class UInterpTrackBoolProp : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackBoolProp");
+    TArray<FBoolTrackKey> BoolTrack;
+    FName PropertyName;
+};
+
+class UInterpTrackEvent : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackEvent");
+    TArray<FEventTrackKey> EventTrack;
+    bool bFireEventsWhenForwards;
+    bool bFireEventsWhenBackwards;
+    bool bFireEventsWhenJumpingForwards;
+    bool bUseCustomEventName;
+};
+
+class UInterpTrackFloatAnimBPParam : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackFloatAnimBPParam");
+    class UClass* AnimBlueprintClass;
+    TSubclassOf<class UAnimInstance> AnimClass;
+    FName ParamName;
+};
+
+class UInterpTrackInstAudioMaster : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstAudioMaster");
+};
+
+class UInterpTrackInstBoolProp : public UInterpTrackInstProperty
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstBoolProp");
+    bool ResetBool;
+};
+
+class UInterpTrackInstColorProp : public UInterpTrackInstProperty
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstColorProp");
+    FColor ResetColor;
+};
+
+class UInterpTrackInstDirector : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstDirector");
+    class AActor* OldViewTarget;
+};
+
+class UInterpTrackInstEvent : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstEvent");
+    float LastUpdatePosition;
+};
+
+class UInterpTrackInstFade : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstFade");
+};
+
+class UInterpTrackInstFloatAnimBPParam : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstFloatAnimBPParam");
+    class UAnimInstance* AnimScriptInstance;
+    float ResetFloat;
+};
+
+class UInterpTrackInstFloatMaterialParam : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstFloatMaterialParam");
+    TArray<class UMaterialInstanceDynamic*> MaterialInstances;
+    TArray<float> ResetFloats;
+    TArray<FPrimitiveMaterialRef> PrimitiveMaterialRefs;
+    class UInterpTrackFloatMaterialParam* InstancedTrack;
+};
+
+class UInterpTrackInstLinearColorProp : public UInterpTrackInstProperty
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstLinearColorProp");
+    FLinearColor ResetColor;
+};
+
+class UInterpTrackInstMove : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstMove");
+    FVector ResetLocation;
+    FRotator ResetRotation;
+};
+
+class UInterpTrackInstParticleReplay : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstParticleReplay");
+    float LastUpdatePosition;
+};
+
+class UInterpTrackInstSlomo : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstSlomo");
+    float OldTimeDilation;
+};
+
+class UInterpTrackInstSound : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstSound");
+    float LastUpdatePosition;
+    class UAudioComponent* PlayAudioComp;
+};
+
+class UMaterialExpressionDeriveNormalZ : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDeriveNormalZ");
+    FExpressionInput InXY;
+};
+
+class UPreviewMeshCollection : public UDataAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "PreviewMeshCollection");
+    class USkeleton* Skeleton;
+    TArray<FPreviewMeshCollectionEntry> SkeletalMeshes;
+};
+
+class UInterpTrackInstToggle : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstToggle");
+    TEnum<ETrackToggleAction> Action;
+    float LastUpdatePosition;
+    bool bSavedActiveState;
+};
+
+class UInterpTrackInstVectorMaterialParam : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstVectorMaterialParam");
+    TArray<class UMaterialInstanceDynamic*> MaterialInstances;
+    TArray<FVector> ResetVectors;
+    TArray<FPrimitiveMaterialRef> PrimitiveMaterialRefs;
+    class UInterpTrackVectorMaterialParam* InstancedTrack;
+};
+
+class UInterpTrackInstVectorProp : public UInterpTrackInstProperty
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstVectorProp");
+    FVector ResetVector;
+};
+
+class UInterpTrackInstVisibility : public UInterpTrackInst
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackInstVisibility");
+    TEnum<EVisibilityTrackAction> Action;
+    float LastUpdatePosition;
+};
+
+class UInterpTrackLinearColorBase : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackLinearColorBase");
+    FInterpCurveLinearColor LinearColorTrack;
+    float CurveTension;
+};
+
+class UInterpTrackLinearColorProp : public UInterpTrackLinearColorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackLinearColorProp");
+    FName PropertyName;
+};
+
+class UInterpTrackMove : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackMove");
+    UE_READONLY FInterpCurveVector PosTrack;
+    FInterpCurveVector EulerTrack;
+    FInterpLookupTrack LookupTrack;
+    FName LookAtGroupName;
+    float LinCurveTension;
+    float AngCurveTension;
+    bool bUseQuatInterpolation;
+    bool bShowArrowAtKeys;
+    bool bDisableMovement;
+    bool bShowTranslationOnCurveEd;
+    bool bShowRotationOnCurveEd;
+    bool bHide3DTrack;
+    TEnum<EInterpTrackMoveRotMode> RotMode;
+};
+
+class UInterpTrackMoveAxis : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackMoveAxis");
+    TEnum<EInterpMoveAxis> MoveAxis;
+    FInterpLookupTrack LookupTrack;
+};
+
+class UInterpTrackSlomo : public UInterpTrackFloatBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackSlomo");
+};
+
+class UInterpTrackSound : public UInterpTrackVectorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackSound");
+    TArray<FSoundTrackKey> Sounds;
+    bool bPlayOnReverse;
+    bool bContinueSoundOnMatineeEnd;
+    bool bSuppressSubtitles;
+    bool bTreatAsDialogue;
+    bool bAttach;
+};
+
+class UInterpTrackToggle : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackToggle");
+    TArray<FToggleTrackKey> ToggleTrack;
+    bool bActivateSystemEachUpdate;
+    bool bActivateWithJustAttachedFlag;
+    bool bFireEventsWhenForwards;
+    bool bFireEventsWhenBackwards;
+    bool bFireEventsWhenJumpingForwards;
+};
+
+class UParticleModuleMeshRotation_Seeded : public UParticleModuleMeshRotation
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotation_Seeded");
+    FParticleRandomSeedInfo RandomSeedInfo;
+};
+
+class UInterpTrackVectorMaterialParam : public UInterpTrackVectorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackVectorMaterialParam");
+    TArray<class UMaterialInterface*> TargetMaterials;
+    FName ParamName;
+};
+
+class UParticleModuleLocationSkelVertSurface : public UParticleModuleLocationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleLocationSkelVertSurface");
+    TEnum<ELocationSkelVertSurfaceSource> SourceType;
+    FVector UniversalOffset;
+    bool bUpdatePositionEachFrame;
+    bool bOrientMeshEmitters;
+    bool bInheritBoneVelocity;
+    float InheritVelocityScale;
+    FName SkelMeshActorParamName;
+    TArray<FName> ValidAssociatedBones;
+    bool bEnforceNormalCheck;
+    FVector NormalToCompare;
+    float NormalCheckToleranceDegrees;
+    float NormalCheckTolerance;
+    TArray<int> ValidMaterialIndices;
+    bool bInheritVertexColor;
+    bool bInheritUV;
+    uint32 InheritUVChannel;
+};
+
+class UInterpTrackVectorProp : public UInterpTrackVectorBase
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackVectorProp");
+    FName PropertyName;
+};
+
+class UInterpTrackVisibility : public UInterpTrack
+{
+public:
+    UE_CLASS("/Script/Engine", "InterpTrackVisibility");
+    TArray<FVisibilityTrackKey> VisibilityTrack;
+    bool bFireEventsWhenForwards;
+    bool bFireEventsWhenBackwards;
+    bool bFireEventsWhenJumpingForwards;
+};
+
+class UIntSerialization : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "IntSerialization");
+    uint16 UnsignedInt16Variable;
+    uint32 UnsignedInt32Variable;
+    uint64 UnsignedInt64Variable;
+    int8 SignedInt8Variable;
+    int16 SignedInt16Variable;
+    int64 SignedInt64Variable;
+    uint8 UnsignedInt8Variable;
+    int SignedInt32Variable;
+};
+
+class UParticleModuleVelocityInheritParent : public UParticleModuleVelocityBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleVelocityInheritParent");
+    FRawDistributionVector Scale;
+};
+
+class UKismetGuidLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetGuidLibrary");
+    UE_PURE static FString Conv_GuidToString(const FGuid& InGuid);
+    UE_PURE static bool EqualEqual_GuidGuid(const FGuid& A, const FGuid& B);
+    static void Invalidate_Guid(FGuid& InGuid);
+    UE_PURE static bool IsValid_Guid(const FGuid& InGuid);
+    static FGuid NewGuid();
+    UE_PURE static bool NotEqual_GuidGuid(const FGuid& A, const FGuid& B);
+    static void Parse_StringToGuid(FString GuidString, FGuid& OutGuid, bool& success);
+};
+
+class UKismetInternationalizationLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetInternationalizationLibrary");
+    static void ClearCurrentAssetGroupCulture(FName AssetGroup, bool SaveToConfig);
+    UE_PURE static FString GetCultureDisplayName(FString Culture, bool Localized);
+    UE_PURE static FString GetCurrentAssetGroupCulture(FName AssetGroup);
+    UE_PURE static FString GetCurrentCulture();
+    UE_PURE static FString GetCurrentLanguage();
+    UE_PURE static FString GetCurrentLocale();
+    UE_PURE static TArray<FString> GetLocalizedCultures(bool IncludeGame, bool IncludeEngine, bool IncludeEditor, bool IncludeAdditional);
+    UE_PURE static FString GetNativeCulture(TEnum<ELocalizedTextSourceCategory> TextCategory);
+    UE_PURE static FString GetSuitableCulture(const TArray<FString>& AvailableCultures, FString CultureToMatch, FString FallbackCulture);
+    static bool SetCurrentAssetGroupCulture(FName AssetGroup, FString Culture, bool SaveToConfig);
+    static bool SetCurrentCulture(FString Culture, bool SaveToConfig);
+    static bool SetCurrentLanguage(FString Culture, bool SaveToConfig);
+    static bool SetCurrentLanguageAndLocale(FString Culture, bool SaveToConfig);
+    static bool SetCurrentLocale(FString Culture, bool SaveToConfig);
+};
+
+class UKismetRenderingLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetRenderingLibrary");
+    static void BeginDrawCanvasToRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, class UCanvas*& Canvas, FVector2D& Size, FDrawToRenderTargetContext& Context);
+    static void BeginDrawCanvasToRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, class UCanvas*& Canvas, FVector2D& Size, FDrawToRenderTargetContext& Context);
+    static void BreakSkinWeightInfo(FSkelMeshSkinWeightInfo InWeight, int& Bone0, uint8& Weight0, int& Bone1, uint8& Weight1, int& Bone2, uint8& Weight2, int& Bone3, uint8& Weight3);
+    static void ClearRenderTarget2D(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, FLinearColor ClearColor);
+    static void ClearRenderTarget2D(class UTextureRenderTarget2D* TextureRenderTarget, FLinearColor ClearColor);
+    static void ConvertRenderTargetToTexture2DEditorOnly(class UObject* WorldContextObject, class UTextureRenderTarget2D* RenderTarget, class UTexture2D* Texture);
+    static void ConvertRenderTargetToTexture2DEditorOnly(class UTextureRenderTarget2D* RenderTarget, class UTexture2D* Texture);
+    static class UTextureRenderTarget2D* CreateRenderTarget2D(class UObject* WorldContextObject, int Width, int Height, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static class UTextureRenderTarget2D* CreateRenderTarget2D(int Width, int Height, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static class UTextureRenderTarget2DArray* CreateRenderTarget2DArray(class UObject* WorldContextObject, int Width, int Height, int Slices, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static class UTextureRenderTarget2DArray* CreateRenderTarget2DArray(int Width, int Height, int Slices, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static class UTextureRenderTargetVolume* CreateRenderTargetVolume(class UObject* WorldContextObject, int Width, int Height, int Depth, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static class UTextureRenderTargetVolume* CreateRenderTargetVolume(int Width, int Height, int Depth, TEnum<ETextureRenderTargetFormat> Format, FLinearColor ClearColor, bool bAutoGenerateMipMaps);
+    static void DrawMaterialToRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, class UMaterialInterface* Material);
+    static void DrawMaterialToRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, class UMaterialInterface* Material);
+    static void EndDrawCanvasToRenderTarget(class UObject* WorldContextObject, const FDrawToRenderTargetContext& Context);
+    static void EndDrawCanvasToRenderTarget(const FDrawToRenderTargetContext& Context);
+    static void ExportRenderTarget(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, FString FilePath, FString Filename);
+    static void ExportRenderTarget(class UTextureRenderTarget2D* TextureRenderTarget, FString FilePath, FString Filename);
+    static void ExportTexture2D(class UObject* WorldContextObject, class UTexture2D* Texture, FString FilePath, FString Filename);
+    static void ExportTexture2D(class UTexture2D* Texture, FString FilePath, FString Filename);
+    static class UTexture2D* ImportBufferAsTexture2D(class UObject* WorldContextObject, const TArray<uint8>& Buffer);
+    static class UTexture2D* ImportBufferAsTexture2D(const TArray<uint8>& Buffer);
+    static class UTexture2D* ImportFileAsTexture2D(class UObject* WorldContextObject, FString Filename);
+    static class UTexture2D* ImportFileAsTexture2D(FString Filename);
+    UE_PURE static FSkelMeshSkinWeightInfo MakeSkinWeightInfo(int Bone0, uint8 Weight0, int Bone1, uint8 Weight1, int Bone2, uint8 Weight2, int Bone3, uint8 Weight3);
+    static FColor ReadRenderTargetPixel(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
+    static FColor ReadRenderTargetPixel(class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
+    static FLinearColor ReadRenderTargetRawPixel(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
+    static FLinearColor ReadRenderTargetRawPixel(class UTextureRenderTarget2D* TextureRenderTarget, int X, int Y);
+    static FLinearColor ReadRenderTargetRawUV(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
+    static FLinearColor ReadRenderTargetRawUV(class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
+    static FColor ReadRenderTargetUV(class UObject* WorldContextObject, class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
+    static FColor ReadRenderTargetUV(class UTextureRenderTarget2D* TextureRenderTarget, float U, float V);
+    static void ReleaseRenderTarget2D(class UTextureRenderTarget2D* TextureRenderTarget);
+    static class UTexture2D* RenderTargetCreateStaticTexture2DEditorOnly(class UTextureRenderTarget2D* RenderTarget, FString Name_0, TEnum<ETextureCompressionSettings> CompressionSettings, TEnum<ETextureMipGenSettings> MipSettings);
+    static void SetCastInsetShadowForAllAttachments(class UPrimitiveComponent* PrimitiveComponent, bool bCastInsetShadow, bool bLightAttachmentsAsGroup);
+};
+
+class UKismetStringTableLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetStringTableLibrary");
+    UE_PURE static TArray<FString> GetKeysFromStringTable(FName TableId);
+    UE_PURE static TArray<FName> GetMetaDataIdsFromStringTableEntry(FName TableId, FString Key);
+    UE_PURE static TArray<FName> GetRegisteredStringTables();
+    UE_PURE static FString GetTableEntryMetaData(FName TableId, FString Key, FName MetadataId);
+    UE_PURE static FString GetTableEntrySourceString(FName TableId, FString Key);
+    UE_PURE static FString GetTableNamespace(FName TableId);
+    UE_PURE static bool IsRegisteredTableEntry(FName TableId, FString Key);
+    UE_PURE static bool IsRegisteredTableId(FName TableId);
+};
+
+class UKismetTextLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "KismetTextLibrary");
+    UE_PURE static FText AsCurrency_Float(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits, FString CurrencyCode);
+    UE_PURE static FText AsCurrency_Integer(int Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits, FString CurrencyCode);
+    UE_PURE static FText AsCurrencyBase(int BaseValue, FString CurrencyCode);
+    UE_PURE static FText AsDate_DateTime(const FDateTime& InDateTime);
+    UE_PURE static FText AsDateTime_DateTime(const FDateTime& In);
+    UE_PURE static FText AsPercent_Float(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits);
+    UE_PURE static FText AsTime_DateTime(const FDateTime& In);
+    UE_PURE static FText AsTimespan_Timespan(const FTimespan& InTimespan);
+    UE_PURE static FText AsTimeZoneDate_DateTime(const FDateTime& InDateTime, FString InTimeZone);
+    UE_PURE static FText AsTimeZoneDateTime_DateTime(const FDateTime& InDateTime, FString InTimeZone);
+    UE_PURE static FText AsTimeZoneTime_DateTime(const FDateTime& InDateTime, FString InTimeZone);
+    UE_PURE static FText Conv_BoolToText(bool InBool);
+    UE_PURE static FText Conv_ByteToText(uint8 Value);
+    UE_PURE static FText Conv_ColorToText(FLinearColor InColor);
+    UE_PURE static FText Conv_FloatToText(float Value, TEnum<ERoundingMode> RoundingMode, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits, int MinimumFractionalDigits, int MaximumFractionalDigits);
+    UE_PURE static FText Conv_Int64ToText(int64 Value, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits);
+    UE_PURE static FText Conv_IntToText(int Value, bool bAlwaysSign, bool bUseGrouping, int MinimumIntegralDigits, int MaximumIntegralDigits);
+    UE_PURE static FText Conv_NameToText(FName InName);
+    UE_PURE static FText Conv_ObjectToText(class UObject* InObj);
+    UE_PURE static FText Conv_RotatorToText(FRotator InRot);
+    UE_PURE static FText Conv_StringToText(FString inString);
+    UE_PURE static FString Conv_TextToString(const FText& InText);
+    UE_PURE static FText Conv_TransformToText(const FTransform& InTrans);
+    UE_PURE static FText Conv_Vector2dToText(FVector2D InVec);
+    UE_PURE static FText Conv_VectorToText(FVector InVec);
+    UE_PURE static bool EqualEqual_IgnoreCase_TextText(const FText& A, const FText& B);
+    UE_PURE static bool EqualEqual_TextText(const FText& A, const FText& B);
+    static bool FindTextInLocalizationTable(FString Namespace, FString Key, FText& OutText);
+    UE_PURE static FText Format(FText InPattern, TArray<FFormatArgumentData> InArgs);
+    UE_PURE static FText GetEmptyText();
+    static void IsPolyglotDataValid(const FPolyglotTextData& PolyglotData, bool& IsValid, FText& errorMessage);
+    UE_PURE static bool NotEqual_IgnoreCase_TextText(const FText& A, const FText& B);
+    UE_PURE static bool NotEqual_TextText(const FText& A, const FText& B);
+    UE_PURE static FText PolyglotDataToText(const FPolyglotTextData& PolyglotData);
+    static bool StringTableIdAndKeyFromText(FText Text, FName& OutTableId, FString& OutKey);
+    UE_PURE static FText TextFromStringTable(FName TableId, FString Key);
+    UE_PURE static bool TextIsCultureInvariant(const FText& InText);
+    UE_PURE static bool TextIsEmpty(const FText& InText);
+    UE_PURE static bool TextIsFromStringTable(const FText& Text);
+    UE_PURE static bool TextIsTransient(const FText& InText);
+    UE_PURE static FText TextToLower(const FText& InText);
+    UE_PURE static FText TextToUpper(const FText& InText);
+    UE_PURE static FText TextTrimPreceding(const FText& InText);
+    UE_PURE static FText TextTrimPrecedingAndTrailing(const FText& InText);
+    UE_PURE static FText TextTrimTrailing(const FText& InText);
+};
+
 class ULayer : public UObject
 {
 public:
@@ -23244,6 +23002,75 @@ public:
     FName LayerName;
     bool bIsVisible;
     TArray<FLayerActorStats> ActorStats;
+};
+
+class ILevelPartitionInterface
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelPartitionInterface");
+};
+
+class UParticleModuleMaterialBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMaterialBase");
+};
+
+class ALevelBounds : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "LevelBounds");
+    class UBoxComponent* BoxComponent;
+    bool bAutoUpdateBounds;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BoxComponent__UeSubobject = "BoxComponent0 /Script/Engine.BoxComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BoxComponent0 /Script/Engine.BoxComponent";
+    };
+};
+
+class UWorld : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "World");
+    class ULevel* PersistentLevel;
+    class UNetDriver* NetDriver;
+    class ULineBatchComponent* LineBatcher;
+    class ULineBatchComponent* PersistentLineBatcher;
+    class ULineBatchComponent* ForegroundLineBatcher;
+    class AGameNetworkManager* NetworkManager;
+    class UPhysicsCollisionHandler* PhysicsCollisionHandler;
+    TArray<class UObject*> ExtraReferencedObjects;
+    TArray<class UObject*> PerModuleDataObjects;
+    TArray<class ULevelStreaming*> StreamingLevels;
+    FStreamingLevelsToConsider StreamingLevelsToConsider;
+    FString StreamingLevelsPrefix;
+    class ULevel* CurrentLevelPendingVisibility;
+    class ULevel* CurrentLevelPendingInvisibility;
+    class UDemoNetDriver* DemoNetDriver;
+    class AParticleEventManager* MyParticleEventManager;
+    class APhysicsVolume* DefaultPhysicsVolume;
+    bool bAreConstraintsDirty;
+    class UNavigationSystemBase* NavigationSystem;
+    class AGameModeBase* AuthorityGameMode;
+    class AGameStateBase* GameState;
+    class UAISystemBase* AISystem;
+    class UAvoidanceManager* AvoidanceManager;
+    TArray<class ULevel*> Levels;
+    TArray<FLevelCollection> LevelCollections;
+    class UGameInstance* OwningGameInstance;
+    TArray<class UMaterialParameterCollectionInstance*> ParameterCollectionInstances;
+    class UCanvas* CanvasForRenderingToTarget;
+    class UCanvas* CanvasForDrawMaterialToRenderTarget;
+    class UPhysicsFieldComponent* PhysicsField;
+    TSet<class UActorComponent*> ComponentsThatNeedPreEndOfFrameSync;
+    TArray<class UActorComponent*> ComponentsThatNeedEndOfFrameUpdate;
+    TArray<class UActorComponent*> ComponentsThatNeedEndOfFrameUpdate_OnGameThread;
+    class UWorldComposition* WorldComposition;
+    FWorldPSCPool PSCPool;
+    void HandleTimelineScrubbed();
+    class AWorldSettings* K2_GetWorldSettings();
 };
 
 class ULevelStreamingDynamic : public ULevelStreaming
@@ -23280,11 +23107,90 @@ public:
     UE_CLASS("/Script/Engine", "LightMapTexture2D");
 };
 
+class UParticleModuleSubUV : public UParticleModuleSubUVBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSubUV");
+    class USubUVAnimation* Animation;
+    FRawDistributionFloat SubImageIndex;
+    bool bUseRealTime;
+};
+
+class ALightmassCharacterIndirectDetailVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "LightmassCharacterIndirectDetailVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UParticleModuleSizeScale : public UParticleModuleSizeBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSizeScale");
+    FRawDistributionVector SizeScale;
+    bool EnableX;
+    bool EnableY;
+    bool EnableZ;
+};
+
+class ALightmassImportanceVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "LightmassImportanceVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class ALightmassPortal : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "LightmassPortal");
+    UE_READONLY class ULightmassPortalComponent* PortalComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* PortalComponent__UeSubobject = "PortalComponent /Script/Engine.LightmassPortalComponent";
+    };
+};
+
+class ULightmassPortalComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "LightmassPortalComponent");
+    class UBoxComponent* PreviewBox;
+};
+
 class ULightmassPrimitiveSettingsObject : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "LightmassPrimitiveSettingsObject");
     FLightmassPrimitiveSettings LightmassSettings;
+};
+
+class UPoseAsset : public UAnimationAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "PoseAsset");
+    FPoseDataContainer PoseContainer;
+    bool bAdditivePose;
+    int BasePoseIndex;
+    FName RetargetSource;
+    TArray<FTransform> RetargetSourceAssetReferencePose;
+};
+
+class ULineBatchComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "LineBatchComponent");
 };
 
 class ULocalPlayer : public UPlayer
@@ -23298,30 +23204,25 @@ public:
     int ControllerId;
 };
 
-class ALODActor : public AActor
+class ULocalPlayerSubsystem : public USubsystem
 {
 public:
-    UE_CLASS("/Script/Engine", "LODActor");
-    class UStaticMeshComponent* StaticMeshComponent;
-    TMap<FHLODInstancingKey, class UInstancedStaticMeshComponent*> InstancedStaticMeshComponents;
-    class UHLODProxy* Proxy;
-    FName Key;
-    float LODDrawDistance;
-    int LODLevel;
-    TArray<class AActor*> SubActors;
-    uint8 CachedNumHLODLevels;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "StaticMeshComponent0 /Script/Engine.StaticMeshComponent";
-        static constexpr const char* StaticMeshComponent__UeSubobject = "StaticMeshComponent0 /Script/Engine.StaticMeshComponent";
-    };
+    UE_CLASS("/Script/Engine", "LocalPlayerSubsystem");
 };
 
-class ILODSyncInterface
+class ULODSyncComponent : public UActorComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "LODSyncInterface");
+    UE_CLASS("/Script/Engine", "LODSyncComponent");
+    int NumLODs;
+    int ForcedLOD;
+    TArray<FComponentSync> ComponentsToSync;
+    TMap<FName, FLODMappingData> CustomLODMapping;
+    int CurrentLOD;
+    int CurrentNumLODs;
+    TArray<class UPrimitiveComponent*> DriveComponents;
+    TArray<class UPrimitiveComponent*> SubComponents;
+    UE_PURE FString GetLODSyncDebugText() const;
 };
 
 class UMaterial : public UMaterialInterface
@@ -23340,6 +23241,7 @@ public:
     UE_READONLY TEnum<EMaterialDomain> MaterialDomain;
     UE_READONLY TEnum<EBlendMode> BlendMode;
     TEnum<EDecalBlendMode> DecalBlendMode;
+    bool bDecalIgnoreSubsurface;
     UE_READONLY TEnum<EMaterialDecalResponse> MaterialDecalResponse;
     TEnum<EMaterialShadingModel> ShadingModel;
     bool bCastDynamicShadowAsMasked;
@@ -23442,11 +23344,33 @@ public:
     FMaterialCachedExpressionData CachedExpressionData;
 };
 
+class UParticleModulePivotOffset : public UParticleModuleLocationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModulePivotOffset");
+    FVector2D PivotOffset;
+};
+
+class UMaterialBillboardComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialBillboardComponent");
+    UE_READONLY TArray<FMaterialSpriteElement> Elements;
+    void AddElement(class UMaterialInterface* Material, class UCurveFloat* DistanceToOpacityCurve, bool bSizeIsInScreenSpace, float BaseSizeX, float BaseSizeY, class UCurveFloat* DistanceToSizeCurve);
+    void SetElements(const TArray<FMaterialSpriteElement>& NewElements);
+};
+
 class UMaterialExpressionAbs : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionAbs");
     FExpressionInput Input;
+};
+
+class UMaterialExpressionActorPositionWS : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionActorPositionWS");
 };
 
 class UMaterialExpressionAdd : public UMaterialExpression
@@ -23459,12 +23383,34 @@ public:
     float ConstB;
 };
 
-class UMaterialExpressionAppendVector : public UMaterialExpression
+class USoundNodeOscillator : public USoundNode
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionAppendVector");
-    FExpressionInput A;
-    FExpressionInput B;
+    UE_CLASS("/Script/Engine", "SoundNodeOscillator");
+    bool bModulateVolume;
+    bool bModulatePitch;
+    float AmplitudeMin;
+    float AmplitudeMax;
+    float FrequencyMin;
+    float FrequencyMax;
+    float OffsetMin;
+    float OffsetMax;
+    float CenterMin;
+    float CenterMax;
+};
+
+class UMaterialExpressionArccosine : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionArccosine");
+    FExpressionInput Input;
+};
+
+class UMaterialExpressionArccosineFast : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionArccosineFast");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionArcsineFast : public UMaterialExpression
@@ -23474,10 +23420,51 @@ public:
     FExpressionInput Input;
 };
 
-class UMaterialExpressionArctangentFast : public UMaterialExpression
+class UMaterialExpressionArctangent : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionArctangentFast");
+    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent");
+    FExpressionInput Input;
+};
+
+class UParticleModuleRotationRateMultiplyLife : public UParticleModuleRotationRateBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleRotationRateMultiplyLife");
+    FRawDistributionFloat LifeMultiplier;
+};
+
+class UMaterialExpressionArctangent2 : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionArctangent2");
+    FExpressionInput Y;
+    FExpressionInput X;
+};
+
+class UMaterialExpressionAtmosphericFogColor : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericFogColor");
+    FExpressionInput WorldPosition;
+};
+
+class ARigidBodyBase : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "RigidBodyBase");
+};
+
+class UMaterialExpressionAtmosphericLightColor : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionAtmosphericLightColor");
+};
+
+class UMaterialExpressionBentNormalCustomOutput : public UMaterialExpressionCustomOutput
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionBentNormalCustomOutput");
     FExpressionInput Input;
 };
 
@@ -23486,6 +23473,27 @@ class UMaterialExpressionBlackBody : public UMaterialExpression
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionBlackBody");
     FExpressionInput Temp;
+};
+
+class ASceneCaptureCube : public ASceneCapture
+{
+public:
+    UE_CLASS("/Script/Engine", "SceneCaptureCube");
+    UE_READONLY class USceneCaptureComponentCube* CaptureComponentCube;
+    void OnInterpToggle(bool bEnable);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CaptureComponentCube__UeSubobject = "NewSceneCaptureComponentCube /Script/Engine.SceneCaptureComponentCube";
+        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
+    };
+};
+
+class UMaterialExpressionBreakMaterialAttributes : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionBreakMaterialAttributes");
+    FMaterialAttributesInput MaterialAttributes;
 };
 
 class UMaterialExpressionBumpOffset : public UMaterialExpression
@@ -23500,6 +23508,29 @@ public:
     uint32 ConstCoordinate;
 };
 
+class UMaterialExpressionCameraVectorWS : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionCameraVectorWS");
+};
+
+class UMaterialExpressionParameter : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionParameter");
+    FName ParameterName;
+    FGuid ExpressionGUID;
+};
+
+class UMaterialExpressionVectorParameter : public UMaterialExpressionParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionVectorParameter");
+    FLinearColor DefaultValue;
+    bool bUseCustomPrimitiveData;
+    uint8 PrimitiveDataIndex;
+};
+
 class UMaterialExpressionChannelMaskParameter : public UMaterialExpressionVectorParameter
 {
 public:
@@ -23507,13 +23538,11 @@ public:
     TEnum<EChannelMaskParameterColor> MaskChannel;
 };
 
-class UMaterialExpressionCollectionParameter : public UMaterialExpression
+class UMaterialExpressionClearCoatNormalCustomOutput : public UMaterialExpressionCustomOutput
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCollectionParameter");
-    class UMaterialParameterCollection* Collection;
-    FName ParameterName;
-    FGuid ParameterId;
+    UE_CLASS("/Script/Engine", "MaterialExpressionClearCoatNormalCustomOutput");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionComponentMask : public UMaterialExpression
@@ -23527,12 +23556,28 @@ public:
     bool A;
 };
 
+class UPhysicalMaterialMask : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicalMaterialMask");
+    int UVChannelIndex;
+    TEnum<ETextureAddress> AddressX;
+    TEnum<ETextureAddress> AddressY;
+};
+
 class UMaterialExpressionConstant2Vector : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionConstant2Vector");
     float R;
     float G;
+};
+
+class UMaterialExpressionConstant3Vector : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionConstant3Vector");
+    FLinearColor Constant;
 };
 
 class UMaterialExpressionConstant4Vector : public UMaterialExpression
@@ -23542,30 +23587,99 @@ public:
     FLinearColor Constant;
 };
 
-class UMaterialExpressionCustom : public UMaterialExpression
+class UMaterialExpressionCosine : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionCustom");
-    FString code;
-    TEnum<ECustomMaterialOutputType> OutputType;
-    FString Description;
-    TArray<FCustomInput> Inputs;
-    TArray<FCustomOutput> AdditionalOutputs;
-    TArray<FCustomDefine> AdditionalDefines;
-    TArray<FString> IncludeFilePaths;
+    UE_CLASS("/Script/Engine", "MaterialExpressionCosine");
+    FExpressionInput Input;
+    float Period;
 };
 
-class UMaterialExpressionDDY : public UMaterialExpression
+class UMaterialExpressionCrossProduct : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionDDY");
-    FExpressionInput Value;
+    UE_CLASS("/Script/Engine", "MaterialExpressionCrossProduct");
+    FExpressionInput A;
+    FExpressionInput B;
+};
+
+class UMaterialExpressionScalarParameter : public UMaterialExpressionParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionScalarParameter");
+    float DefaultValue;
+    bool bUseCustomPrimitiveData;
+    uint8 PrimitiveDataIndex;
+};
+
+class UMaterialExpressionCurveAtlasRowParameter : public UMaterialExpressionScalarParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionCurveAtlasRowParameter");
+    class UCurveLinearColor* Curve;
+    class UCurveLinearColorAtlas* Atlas;
+    FExpressionInput InputTime;
+};
+
+class URadialForceComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "RadialForceComponent");
+    float Radius;
+    TEnum<ERadialImpulseFalloff> Falloff;
+    float ImpulseStrength;
+    bool bImpulseVelChange;
+    bool bIgnoreOwningActor;
+    float ForceStrength;
+    float DestructibleDamage;
+    TArray<EObjectTypeQuery> ObjectTypesToAffect;
+    void AddObjectTypeToAffect(TEnum<EObjectTypeQuery> ObjectType);
+    void FireImpulse();
+    void RemoveObjectTypeToAffect(TEnum<EObjectTypeQuery> ObjectType);
 };
 
 class UMaterialExpressionDecalLifetimeOpacity : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionDecalLifetimeOpacity");
+};
+
+class APrecomputedVisibilityOverrideVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "PrecomputedVisibilityOverrideVolume");
+    TArray<class AActor*> OverrideVisibleActors;
+    TArray<class AActor*> OverrideInvisibleActors;
+    TArray<FName> OverrideInvisibleLevels;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
+class UMaterialExpressionDecalMipmapLevel : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDecalMipmapLevel");
+    FExpressionInput TextureSize;
+    float ConstWidth;
+    float ConstHeight;
+};
+
+class UMaterialExpressionDeltaTime : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDeltaTime");
+};
+
+class UMaterialExpressionDepthOfFieldFunction : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDepthOfFieldFunction");
+    TEnum<EDepthOfFieldFunctionValue> FunctionValue;
+    FExpressionInput Depth;
 };
 
 class UMaterialExpressionDesaturation : public UMaterialExpression
@@ -23577,11 +23691,76 @@ public:
     FLinearColor LuminanceFactors;
 };
 
+class USoundNodeDelay : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeDelay");
+    float DelayMin;
+    float DelayMax;
+};
+
+class UMaterialExpressionDistanceCullFade : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceCullFade");
+};
+
 class UMaterialExpressionDistanceFieldGradient : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionDistanceFieldGradient");
     FExpressionInput Position;
+};
+
+class UMaterialExpressionDistanceFieldsRenderingSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceFieldsRenderingSwitch");
+    FExpressionInput No;
+    FExpressionInput Yes;
+};
+
+class UParticleModuleSpawnPerUnit : public UParticleModuleSpawnBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSpawnPerUnit");
+    float UnitScalar;
+    float MovementTolerance;
+    FRawDistributionFloat SpawnPerUnit;
+    float MaxFrameDistance;
+    bool bIgnoreSpawnRateWhenMoving;
+    bool bIgnoreMovementAlongX;
+    bool bIgnoreMovementAlongY;
+    bool bIgnoreMovementAlongZ;
+};
+
+class UMaterialExpressionDistanceToNearestSurface : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDistanceToNearestSurface");
+    FExpressionInput Position;
+};
+
+class UPrimaryAssetLabel : public UPrimaryDataAsset
+{
+public:
+    UE_CLASS("/Script/Engine", "PrimaryAssetLabel");
+    FPrimaryAssetRules Rules;
+    bool bLabelAssetsInMyDirectory;
+    bool bIsRuntimeLabel;
+    TArray<TSoftObjectPtr<class UObject>> ExplicitAssets;
+    TArray<TSoftClassPtr<class UClass>> ExplicitBlueprints;
+    FCollectionReference AssetCollection;
+};
+
+class UMaterialExpressionDivide : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionDivide");
+    FExpressionInput A;
+    FExpressionInput B;
+    float ConstA;
+    float ConstB;
 };
 
 class UMaterialExpressionDotProduct : public UMaterialExpression
@@ -23601,10 +23780,37 @@ public:
     uint32 ParameterIndex;
 };
 
+class UParticleModuleParameterBase : public UParticleModule
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleParameterBase");
+};
+
 class UMaterialExpressionEyeAdaptation : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionEyeAdaptation");
+};
+
+class UPhysicsThrusterComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsThrusterComponent");
+    float ThrustStrength;
+};
+
+class UMaterialExpressionFeatureLevelSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionFeatureLevelSwitch");
+    FExpressionInput Default;
+};
+
+class UMaterialExpressionFloor : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionFloor");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionFmod : public UMaterialExpression
@@ -23613,6 +23819,23 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionFmod");
     FExpressionInput A;
     FExpressionInput B;
+};
+
+class UMaterialExpressionFontSample : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionFontSample");
+    class UFont* Font;
+    int FontTexturePage;
+};
+
+class UMaterialExpressionFontSampleParameter : public UMaterialExpressionFontSample
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionFontSampleParameter");
+    FName ParameterName;
+    FGuid ExpressionGUID;
+    FName Group;
 };
 
 class UMaterialExpressionFrac : public UMaterialExpression
@@ -23633,19 +23856,6 @@ public:
     FExpressionInput Normal;
 };
 
-class AVectorFieldVolume : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "VectorFieldVolume");
-    UE_READONLY class UVectorFieldComponent* VectorFieldComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "VectorFieldComponent0 /Script/Engine.VectorFieldComponent";
-        static constexpr const char* VectorFieldComponent__UeSubobject = "VectorFieldComponent0 /Script/Engine.VectorFieldComponent";
-    };
-};
-
 class UMaterialExpressionFunctionInput : public UMaterialExpression
 {
 public:
@@ -23661,6 +23871,18 @@ public:
     bool bCompilingFunctionPreview;
 };
 
+class UMaterialExpressionFunctionOutput : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionFunctionOutput");
+    FName OutputName;
+    FString Description;
+    int SortPriority;
+    FExpressionInput A;
+    bool bLastPreviewed;
+    FGuid ID;
+};
+
 class UMaterialExpressionGetMaterialAttributes : public UMaterialExpression
 {
 public:
@@ -23669,20 +23891,57 @@ public:
     TArray<FGuid> AttributeGetTypes;
 };
 
-class UMaterialExpressionGIReplace : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionGIReplace");
-    FExpressionInput Default;
-    FExpressionInput StaticIndirect;
-    FExpressionInput DynamicIndirect;
-};
-
 class UMaterialExpressionHairAttributes : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionHairAttributes");
     bool bUseTangentSpace;
+};
+
+class UTimelineTemplate : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "TimelineTemplate");
+    float TimelineLength;
+    TEnum<ETimelineLengthMode> LengthMode;
+    bool bAutoPlay;
+    bool bLoop;
+    bool bReplicated;
+    bool bIgnoreTimeDilation;
+    TArray<FTTEventTrack> EventTracks;
+    TArray<FTTFloatTrack> FloatTracks;
+    TArray<FTTVectorTrack> VectorTracks;
+    TArray<FTTLinearColorTrack> LinearColorTracks;
+    TArray<FBPVariableMetaDataEntry> MetaDataArray;
+    FGuid TimelineGuid;
+    TEnum<ETickingGroup> TimelineTickGroup;
+    FName VariableName;
+    FName DirectionPropertyName;
+    FName UpdateFunctionName;
+    FName FinishedFunctionName;
+};
+
+class UMaterialExpressionHairColor : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionHairColor");
+    FExpressionInput Melanin;
+    FExpressionInput Redness;
+    FExpressionInput DyeColor;
+};
+
+class UMaterialExpressionIf : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionIf");
+    FExpressionInput A;
+    FExpressionInput B;
+    FExpressionInput AGreaterThanB;
+    FExpressionInput AEqualsB;
+    FExpressionInput ALessThanB;
+    float EqualsThreshold;
+    float ConstB;
+    float ConstAEqualsB;
 };
 
 class UMaterialExpressionInverseLinearInterpolate : public UMaterialExpression
@@ -23704,6 +23963,14 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionLightmapUVs");
 };
 
+class UMaterialExpressionLightmassReplace : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionLightmassReplace");
+    FExpressionInput Realtime;
+    FExpressionInput Lightmass;
+};
+
 class UMaterialExpressionLightVector : public UMaterialExpression
 {
 public:
@@ -23722,49 +23989,23 @@ public:
     float ConstAlpha;
 };
 
-class USkyLightComponent : public ULightComponentBase
-{
-public:
-    UE_CLASS("/Script/Engine", "SkyLightComponent");
-    UE_READONLY bool bRealTimeCapture;
-    UE_READONLY TEnum<ESkyLightSourceType> SourceType;
-    UE_READONLY class UTextureCube* Cubemap;
-    UE_READONLY float SourceCubemapAngle;
-    UE_READONLY int CubemapResolution;
-    UE_READONLY float SkyDistanceThreshold;
-    UE_READONLY bool bCaptureEmissiveOnly;
-    UE_READONLY bool bLowerHemisphereIsBlack;
-    UE_READONLY FLinearColor LowerHemisphereColor;
-    UE_READONLY float OcclusionMaxDistance;
-    UE_READONLY float Contrast;
-    UE_READONLY float OcclusionExponent;
-    UE_READONLY float MinOcclusion;
-    UE_READONLY FColor OcclusionTint;
-    UE_READONLY bool bCloudAmbientOcclusion;
-    UE_READONLY float CloudAmbientOcclusionStrength;
-    UE_READONLY float CloudAmbientOcclusionExtent;
-    UE_READONLY float CloudAmbientOcclusionMapResolutionScale;
-    UE_READONLY float CloudAmbientOcclusionApertureScale;
-    UE_READONLY TEnum<EOcclusionCombineMode> OcclusionCombineMode;
-    class UTextureCube* BlendDestinationCubemap;
-    void RecaptureSky();
-    void SetCubemap(class UTextureCube* NewCubemap);
-    void SetCubemapBlend(class UTextureCube* SourceCubemap, class UTextureCube* DestinationCubemap, float InBlendFraction);
-    void SetIndirectLightingIntensity(float NewIntensity);
-    void SetIntensity(float NewIntensity);
-    void SetLightColor(FLinearColor NewLightColor);
-    void SetLowerHemisphereColor(const FLinearColor& InLowerHemisphereColor);
-    void SetMinOcclusion(float InMinOcclusion);
-    void SetOcclusionContrast(float InOcclusionContrast);
-    void SetOcclusionExponent(float InOcclusionExponent);
-    void SetOcclusionTint(const FColor& InTint);
-    void SetVolumetricScatteringIntensity(float NewIntensity);
-};
-
 class UMaterialExpressionLogarithm10 : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionLogarithm10");
+    FExpressionInput X;
+};
+
+class USmokeTestCommandlet : public UCommandlet
+{
+public:
+    UE_CLASS("/Script/Engine", "SmokeTestCommandlet");
+};
+
+class UMaterialExpressionLogarithm2 : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionLogarithm2");
     FExpressionInput X;
 };
 
@@ -23802,6 +24043,48 @@ public:
     FExpressionInput Coordinates;
 };
 
+class UMaterialExpressionMaterialAttributeLayers : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialAttributeLayers");
+    FName ParameterName;
+    FGuid ExpressionGUID;
+    FMaterialAttributesInput Input;
+    FMaterialLayersFunctions DefaultLayers;
+    TArray<class UMaterialExpressionMaterialFunctionCall*> LayerCallers;
+    int NumActiveLayerCallers;
+    TArray<class UMaterialExpressionMaterialFunctionCall*> BlendCallers;
+    int NumActiveBlendCallers;
+    bool bIsLayerGraphBuilt;
+};
+
+class ASplineMeshActor : public AActor
+{
+public:
+    UE_CLASS("/Script/Engine", "SplineMeshActor");
+    UE_READONLY class USplineMeshComponent* SplineMeshComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SplineMeshComponent0 /Script/Engine.SplineMeshComponent";
+        static constexpr const char* SplineMeshComponent__UeSubobject = "SplineMeshComponent0 /Script/Engine.SplineMeshComponent";
+    };
+};
+
+class UMaterialExpressionMaterialFunctionCall : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialFunctionCall");
+    class UMaterialFunctionInterface* MaterialFunction;
+    FMaterialParameterInfo FunctionParameterInfo;
+};
+
+class UMaterialExpressionMaterialLayerOutput : public UMaterialExpressionFunctionOutput
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionMaterialLayerOutput");
+};
+
 class UMaterialExpressionMaterialProxyReplace : public UMaterialExpression
 {
 public:
@@ -23818,6 +24101,73 @@ public:
     FExpressionInput B;
     float ConstA;
     float ConstB;
+};
+
+class UParticleModuleMeshMaterial : public UParticleModuleMaterialBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMeshMaterial");
+    TArray<class UMaterialInterface*> MeshMaterials;
+};
+
+class UMaterialExpressionMin : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionMin");
+    FExpressionInput A;
+    FExpressionInput B;
+    float ConstA;
+    float ConstB;
+};
+
+class UMaterialExpressionMultiply : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionMultiply");
+    FExpressionInput A;
+    FExpressionInput B;
+    float ConstA;
+    float ConstB;
+};
+
+class UMaterialExpressionRerouteBase : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionRerouteBase");
+};
+
+class UMaterialExpressionNamedRerouteBase : public UMaterialExpressionRerouteBase
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteBase");
+};
+
+class UReporterBase : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "ReporterBase");
+};
+
+class UMaterialExpressionNamedRerouteDeclaration : public UMaterialExpressionNamedRerouteBase
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteDeclaration");
+    FExpressionInput Input;
+    FName Name_0;
+    FGuid VariableGuid;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Name_0__UeName = "Name";
+    };
+};
+
+class UMaterialExpressionNamedRerouteUsage : public UMaterialExpressionNamedRerouteBase
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionNamedRerouteUsage");
+    class UMaterialExpressionNamedRerouteDeclaration* Declaration;
+    FGuid DeclarationGuid;
 };
 
 class UMaterialExpressionNoise : public UMaterialExpression
@@ -23845,23 +24195,44 @@ public:
     FExpressionInput VectorInput;
 };
 
+class UMaterialExpressionObjectBounds : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionObjectBounds");
+};
+
+class UMaterialExpressionObjectOrientation : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionObjectOrientation");
+};
+
 class UMaterialExpressionObjectPositionWS : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionObjectPositionWS");
 };
 
-class USkeletalMeshSimplificationSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "SkeletalMeshSimplificationSettings");
-    FName SkeletalMeshReductionModuleName;
-};
-
 class UMaterialExpressionObjectRadius : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionObjectRadius");
+};
+
+class UParticleModuleSubUVMovie : public UParticleModuleSubUV
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSubUVMovie");
+    bool bUseEmitterTime;
+    FRawDistributionFloat FrameRate;
+    int StartingFrame;
+};
+
+class UMaterialExpressionOneMinus : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionOneMinus");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionPanner : public UMaterialExpression
@@ -23889,6 +24260,31 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionParticleDirection");
 };
 
+class AVolumetricCloud : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "VolumetricCloud");
+    UE_READONLY class UVolumetricCloudComponent* VolumetricCloudComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "VolumetricCloudComponent /Script/Engine.VolumetricCloudComponent";
+        static constexpr const char* VolumetricCloudComponent__UeSubobject = "VolumetricCloudComponent /Script/Engine.VolumetricCloudComponent";
+    };
+};
+
+class UMaterialExpressionParticleMacroUV : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionParticleMacroUV");
+};
+
+class UMaterialExpressionParticleMotionBlurFade : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionParticleMotionBlurFade");
+};
+
 class UMaterialExpressionParticlePositionWS : public UMaterialExpression
 {
 public:
@@ -23899,6 +24295,12 @@ class UMaterialExpressionParticleRadius : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionParticleRadius");
+};
+
+class UMaterialExpressionParticleRandom : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionParticleRandom");
 };
 
 class UMaterialExpressionParticleRelativeTime : public UMaterialExpression
@@ -23913,17 +24315,17 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionParticleSize");
 };
 
-class USoundNodeSwitch : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeSwitch");
-    FName IntParameterName;
-};
-
 class UMaterialExpressionParticleSpeed : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionParticleSpeed");
+};
+
+class UMaterialExpressionParticleSubUV : public UMaterialExpressionTextureSample
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionParticleSubUV");
+    bool bBlend;
 };
 
 class UMaterialExpressionParticleSubUVProperties : public UMaterialExpression
@@ -23932,10 +24334,43 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionParticleSubUVProperties");
 };
 
+class UMaterialExpressionPerInstanceCustomData : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPerInstanceCustomData");
+    FExpressionInput DefaultValue;
+    float ConstDefaultValue;
+    uint32 DataIndex;
+};
+
 class UMaterialExpressionPerInstanceFadeAmount : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionPerInstanceFadeAmount");
+};
+
+class ATriggerBox : public ATriggerBase
+{
+public:
+    UE_CLASS("/Script/Engine", "TriggerBox");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* CollisionComponent__UeSubobject = "CollisionComp /Script/Engine.BoxComponent";
+        static constexpr const char* RootComponent__UeSubobject = "CollisionComp /Script/Engine.BoxComponent";
+    };
+};
+
+class UMaterialExpressionPerInstanceRandom : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPerInstanceRandom");
+};
+
+class UMaterialExpressionPixelDepth : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPixelDepth");
 };
 
 class UMaterialExpressionPixelNormalWS : public UMaterialExpression
@@ -23944,11 +24379,11 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionPixelNormalWS");
 };
 
-class USoundNodeMixer : public USoundNode
+class UProxyLODMeshSimplificationSettings : public UDeveloperSettings
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeMixer");
-    TArray<float> InputVolume;
+    UE_CLASS("/Script/Engine", "ProxyLODMeshSimplificationSettings");
+    FName ProxyLODMeshReductionModuleName;
 };
 
 class UMaterialExpressionPower : public UMaterialExpression
@@ -23960,16 +24395,53 @@ public:
     float ConstExponent;
 };
 
+class USoundNodeParamCrossFade : public USoundNodeDistanceCrossFade
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeParamCrossFade");
+    FName ParamName;
+};
+
+class UMaterialExpressionPrecomputedAOMask : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPrecomputedAOMask");
+};
+
+class UMaterialExpressionPreSkinnedLocalBounds : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPreSkinnedLocalBounds");
+};
+
 class UMaterialExpressionPreSkinnedNormal : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionPreSkinnedNormal");
 };
 
-class UMaterialExpressionPreSkinnedPosition : public UMaterialExpression
+class USoundCue : public USoundBase
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionPreSkinnedPosition");
+    UE_CLASS("/Script/Engine", "SoundCue");
+    bool bPrimeOnLoad;
+    class USoundNode* FirstNode;
+    UE_READONLY float VolumeMultiplier;
+    UE_READONLY float PitchMultiplier;
+    FSoundAttenuationSettings AttenuationOverrides;
+    float SubtitlePriority;
+    bool bOverrideAttenuation;
+    bool bExcludeFromRandomNodeBranchCulling;
+    int CookedQualityIndex;
+    bool bHasPlayWhenSilent;
+};
+
+class UMaterialExpressionPreviousFrameSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionPreviousFrameSwitch");
+    FExpressionInput CurrentFrame;
+    FExpressionInput PreviousFrame;
 };
 
 class UMaterialExpressionQualitySwitch : public UMaterialExpression
@@ -23986,6 +24458,22 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionRayTracingQualitySwitch");
     FExpressionInput Normal;
     FExpressionInput RayTraced;
+};
+
+class UMaterialExpressionReflectionCapturePassSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionReflectionCapturePassSwitch");
+    FExpressionInput Default;
+    FExpressionInput Reflection;
+};
+
+class UMaterialExpressionReflectionVectorWS : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionReflectionVectorWS");
+    FExpressionInput CustomWorldNormal;
+    bool bNormalizeCustomWorldNormal;
 };
 
 class UMaterialExpressionReroute : public UMaterialExpressionRerouteBase
@@ -24006,6 +24494,13 @@ public:
     float Period;
 };
 
+class UParticleModuleMeshRotationRate : public UParticleModuleRotationRateBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotationRate");
+    FRawDistributionVector StartRotationRate;
+};
+
 class UMaterialExpressionRotator : public UMaterialExpression
 {
 public:
@@ -24016,6 +24511,29 @@ public:
     float CenterY;
     float Speed;
     uint32 ConstCoordinate;
+};
+
+class APhysicsConstraintActor : public ARigidBodyBase
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsConstraintActor");
+    UE_READONLY class UPhysicsConstraintComponent* ConstraintComp;
+    class AActor* ConstraintActor1;
+    class AActor* ConstraintActor2;
+    bool bDisableCollision;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* ConstraintComp__UeSubobject = "MyConstraintComp /Script/Engine.PhysicsConstraintComponent";
+        static constexpr const char* RootComponent__UeSubobject = "MyConstraintComp /Script/Engine.PhysicsConstraintComponent";
+    };
+};
+
+class UMaterialExpressionRound : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionRound");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionRuntimeVirtualTextureOutput : public UMaterialExpressionCustomOutput
@@ -24039,24 +24557,44 @@ public:
     FExpressionInput VirtualTextureOutput;
 };
 
-class USoundNodeEnveloper : public USoundNode
+class UMaterialExpressionRuntimeVirtualTextureSample : public UMaterialExpression
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeEnveloper");
-    float LoopStart;
-    float LoopEnd;
-    float DurationAfterLoop;
-    int LoopCount;
-    bool bLoopIndefinitely;
-    bool bLoop;
-    class UDistributionFloatConstantCurve* VolumeInterpCurve;
-    class UDistributionFloatConstantCurve* PitchInterpCurve;
-    FRuntimeFloatCurve VolumeCurve;
-    FRuntimeFloatCurve PitchCurve;
-    float PitchMin;
-    float PitchMax;
-    float VolumeMin;
-    float VolumeMax;
+    UE_CLASS("/Script/Engine", "MaterialExpressionRuntimeVirtualTextureSample");
+    FExpressionInput Coordinates;
+    FExpressionInput WorldPosition;
+    FExpressionInput MipValue;
+    class URuntimeVirtualTexture* VirtualTexture;
+    TEnum<ERuntimeVirtualTextureMaterialType> MaterialType;
+    bool bSinglePhysicalSpace;
+    bool bAdaptive;
+    TEnum<ERuntimeVirtualTextureMipValueMode> MipValueMode;
+    TEnum<ERuntimeVirtualTextureTextureAddressMode> TextureAddressMode;
+};
+
+class UMaterialExpressionRuntimeVirtualTextureSampleParameter : public UMaterialExpressionRuntimeVirtualTextureSample
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionRuntimeVirtualTextureSampleParameter");
+    FName ParameterName;
+    FGuid ExpressionGUID;
+    FName Group;
+};
+
+class UMaterialExpressionSamplePhysicsVectorField : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSamplePhysicsVectorField");
+    FExpressionInput WorldPosition;
+    TEnum<EFieldVectorType> FieldTarget;
+};
+
+class UMaterialExpressionSamplePhysicsScalarField : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSamplePhysicsScalarField");
+    FExpressionInput WorldPosition;
+    TEnum<EFieldScalarType> FieldTarget;
 };
 
 class UMaterialExpressionSamplePhysicsIntegerField : public UMaterialExpression
@@ -24065,6 +24603,13 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionSamplePhysicsIntegerField");
     FExpressionInput WorldPosition;
     TEnum<EFieldIntegerType> FieldTarget;
+};
+
+class UMaterialExpressionSaturate : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSaturate");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionSceneColor : public UMaterialExpression
@@ -24087,15 +24632,6 @@ public:
     FVector2D ConstInput;
 };
 
-class UTextPropertyTestObject : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "TextPropertyTestObject");
-    FText DefaultedText;
-    FText UndefaultedText;
-    FText TransientText;
-};
-
 class UMaterialExpressionSceneDepthWithoutWater : public UMaterialExpression
 {
 public:
@@ -24104,6 +24640,19 @@ public:
     FExpressionInput Input;
     FVector2D ConstInput;
     float FallbackDepth;
+};
+
+class UTexture2DDynamic : public UTexture
+{
+public:
+    UE_CLASS("/Script/Engine", "Texture2DDynamic");
+    TEnum<EPixelFormat> Format;
+};
+
+class UMaterialExpressionSceneTexelSize : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSceneTexelSize");
 };
 
 class UMaterialExpressionSceneTexture : public UMaterialExpression
@@ -24121,11 +24670,46 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionScreenPosition");
 };
 
+class UMaterialExpressionSetMaterialAttributes : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSetMaterialAttributes");
+    TArray<FExpressionInput> Inputs;
+    TArray<FGuid> AttributeSetTypes;
+};
+
+class UWorldComposition : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "WorldComposition");
+    TArray<class ULevelStreaming*> TilesStreaming;
+    double TilesStreamingTimeThreshold;
+    bool bLoadAllTilesDuringCinematic;
+    bool bRebaseOriginIn3DSpace;
+    float RebaseOriginDistance;
+};
+
+class UMaterialExpressionShaderStageSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionShaderStageSwitch");
+    FExpressionInput PixelShader;
+    FExpressionInput VertexShader;
+};
+
 class UMaterialExpressionShadingModel : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionShadingModel");
     TEnum<EMaterialShadingModel> ShadingModel;
+};
+
+class UMaterialExpressionShadingPathSwitch : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionShadingPathSwitch");
+    FExpressionInput Default;
+    FExpressionInput Inputs[3];
 };
 
 class UMaterialExpressionShadowReplace : public UMaterialExpression
@@ -24136,12 +24720,25 @@ public:
     FExpressionInput Shadow;
 };
 
-class UMaterialExpressionSine : public UMaterialExpression
+class UPhysicsAsset : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionSine");
+    UE_CLASS("/Script/Engine", "PhysicsAsset");
+    TArray<int> BoundsBodies;
+    TArray<class USkeletalBodySetup*> SkeletalBodySetups;
+    TArray<class UPhysicsConstraintTemplate*> ConstraintSetup;
+    FSolverIterations SolverIterations;
+    TEnum<EPhysicsAssetSolverType> SolverType;
+    bool bNotForDedicatedServer;
+    class UThumbnailInfo* ThumbnailInfo;
+    TArray<class UBodySetup*> BodySetup;
+};
+
+class UMaterialExpressionSign : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSign");
     FExpressionInput Input;
-    float Period;
 };
 
 class UMaterialExpressionSingleLayerWaterMaterialOutput : public UMaterialExpressionCustomOutput
@@ -24154,10 +24751,32 @@ public:
     FExpressionInput ColorScaleBehindWater;
 };
 
+class UReporterGraph : public UReporterBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ReporterGraph");
+};
+
 class UMaterialExpressionSkinningVertexOffsets : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionSkinningVertexOffsets");
+};
+
+class UEndpointSubmix : public USoundSubmixBase
+{
+public:
+    UE_CLASS("/Script/Engine", "EndpointSubmix");
+    FName EndpointType;
+    TSubclassOf<class UAudioEndpointSettingsBase> EndpointSettingsClass;
+    class UAudioEndpointSettingsBase* EndpointSettings;
+};
+
+class UMaterialExpressionSkyAtmosphereLightDirection : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSkyAtmosphereLightDirection");
+    int LightIndex;
 };
 
 class UMaterialExpressionSkyAtmosphereLightIlluminance : public UMaterialExpression
@@ -24182,6 +24801,12 @@ public:
     FExpressionInput WorldPosition;
 };
 
+class UMaterialExpressionSkyAtmosphereDistantLightScatteredLuminance : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance");
+};
+
 class UMaterialExpressionSkyAtmosphereViewLuminance : public UMaterialExpression
 {
 public:
@@ -24198,6 +24823,51 @@ public:
     float ConstMin;
     float ConstMax;
     float ConstValue;
+};
+
+class UMaterialExpressionSobol : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSobol");
+    FExpressionInput Cell;
+    FExpressionInput Index_0;
+    FExpressionInput Seed;
+    uint32 ConstIndex;
+    FVector2D ConstSeed;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Index_0__UeName = "Index";
+    };
+};
+
+class ARectLight : public ALight
+{
+public:
+    UE_CLASS("/Script/Engine", "RectLight");
+    UE_READONLY class URectLightComponent* RectLightComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
+        static constexpr const char* RectLightComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
+        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
+    };
+};
+
+class UMaterialExpressionSpeedTree : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionSpeedTree");
+    FExpressionInput GeometryInput;
+    FExpressionInput WindInput;
+    FExpressionInput LODInput;
+    FExpressionInput ExtraBendWS;
+    TEnum<ESpeedTreeGeometryType> GeometryType;
+    TEnum<ESpeedTreeWindType> WindType;
+    TEnum<ESpeedTreeLODType> LODType;
+    float BillboardThreshold;
+    bool bAccurateWindVelocities;
 };
 
 class UMaterialExpressionSphereMask : public UMaterialExpression
@@ -24227,6 +24897,20 @@ public:
     FExpressionInput Input;
 };
 
+class UMaterialExpressionStaticBool : public UMaterialExpression
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionStaticBool");
+    bool Value;
+};
+
+class UMaterialExpressionStaticBoolParameter : public UMaterialExpressionParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionStaticBoolParameter");
+    bool DefaultValue;
+};
+
 class UMaterialExpressionStaticComponentMaskParameter : public UMaterialExpressionParameter
 {
 public:
@@ -24237,17 +24921,6 @@ public:
     bool DefaultA;
 };
 
-class UStaticMeshSocket : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "StaticMeshSocket");
-    UE_READONLY FName SocketName;
-    FVector RelativeLocation;
-    FRotator RelativeRotation;
-    FVector RelativeScale;
-    FString Tag;
-};
-
 class UMaterialExpressionStaticSwitch : public UMaterialExpression
 {
 public:
@@ -24256,6 +24929,12 @@ public:
     FExpressionInput A;
     FExpressionInput B;
     FExpressionInput Value;
+};
+
+class UMaterialExpressionStaticSwitchParameter : public UMaterialExpressionStaticBoolParameter
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionStaticSwitchParameter");
 };
 
 class UMaterialExpressionStep : public UMaterialExpression
@@ -24278,18 +24957,25 @@ public:
     float ConstB;
 };
 
-class URuntimeVirtualTextureStreamingProxy : public UTexture2D
-{
-public:
-    UE_CLASS("/Script/Engine", "RuntimeVirtualTextureStreamingProxy");
-};
-
 class UMaterialExpressionTangent : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionTangent");
     FExpressionInput Input;
     float Period;
+};
+
+class UVisualLoggerAutomationTests : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "VisualLoggerAutomationTests");
+};
+
+class UMaterialExpressionTangentOutput : public UMaterialExpressionCustomOutput
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionTangentOutput");
+    FExpressionInput Input;
 };
 
 class UMaterialExpressionTemporalSobol : public UMaterialExpression
@@ -24305,17 +24991,6 @@ private:
     {
         static constexpr const char* Index_0__UeName = "Index";
     };
-};
-
-class UMaterialExpressionTextureCoordinate : public UMaterialExpression
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureCoordinate");
-    int CoordinateIndex;
-    float UTiling;
-    float VTiling;
-    bool UnMirrorU;
-    bool UnMirrorV;
 };
 
 class UMaterialExpressionTextureObject : public UMaterialExpressionTextureBase
@@ -24344,36 +25019,10 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameter2DArray");
 };
 
-class UMaterialExpressionTextureSampleParameterCube : public UMaterialExpressionTextureSampleParameter
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameterCube");
-};
-
-class UMaterialExpressionTextureSampleParameterSubUV : public UMaterialExpressionTextureSampleParameter2D
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameterSubUV");
-    bool bBlend;
-};
-
 class UMaterialExpressionTextureSampleParameterVolume : public UMaterialExpressionTextureSampleParameter
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionTextureSampleParameterVolume");
-};
-
-class USoundNodeRandom : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeRandom");
-    TArray<float> Weights;
-    TArray<bool> HasBeenUsed;
-    int NumRandomUsed;
-    int PreselectAtLevelLoad;
-    bool bShouldExcludeFromBranchCulling;
-    bool bSoundCueExcludedFromBranchCulling;
-    bool bRandomizeWithoutReplacement;
 };
 
 class UMaterialExpressionThinTranslucentMaterialOutput : public UMaterialExpressionCustomOutput
@@ -24383,14 +25032,12 @@ public:
     FExpressionInput TransmittanceColor;
 };
 
-class UViewportStatsSubsystem : public UWorldSubsystem
+class USoundEffectSourcePresetChain : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "ViewportStatsSubsystem");
-    int AddDisplayDelegate(TDelegate<void(FText& OutText, FLinearColor& OutColor)> Delegate);
-    void AddTimedDisplay(FText Text, FLinearColor Color, float Duration);
-    void RemoveDisplayDelegate(int IndexToRemove);
-    static UViewportStatsSubsystem* Get(class UObject* WorldContextObject = nullptr);
+    UE_CLASS("/Script/Engine", "SoundEffectSourcePresetChain");
+    TArray<FSourceEffectChainEntry> Chain;
+    bool bPlayEffectChainTails;
 };
 
 class UMaterialExpressionTime : public UMaterialExpression
@@ -24400,6 +25047,17 @@ public:
     bool bIgnorePause;
     bool bOverride_Period;
     float Period;
+};
+
+class UTextureRenderTargetCube : public UTextureRenderTarget
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureRenderTargetCube");
+    int SizeX;
+    FLinearColor ClearColor;
+    TEnum<EPixelFormat> OverrideFormat;
+    UE_READONLY bool bHDR;
+    bool bForceLinearGamma;
 };
 
 class UMaterialExpressionTransform : public UMaterialExpression
@@ -24420,20 +25078,6 @@ public:
     TEnum<EMaterialPositionTransformSource> TransformType;
 };
 
-class USoundMix : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundMix");
-    bool bApplyEQ;
-    float EQPriority;
-    FAudioEQEffect EQSettings;
-    UE_READONLY TArray<FSoundClassAdjuster> SoundClassEffects;
-    float InitialDelay;
-    float FadeInTime;
-    float Duration;
-    float FadeOutTime;
-};
-
 class UMaterialExpressionTruncate : public UMaterialExpression
 {
 public:
@@ -24441,17 +25085,11 @@ public:
     FExpressionInput Input;
 };
 
-class UTextureRenderTargetVolume : public UTextureRenderTarget
+class UParticleModuleSize : public UParticleModuleSizeBase
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureRenderTargetVolume");
-    int SizeX;
-    int SizeY;
-    int SizeZ;
-    FLinearColor ClearColor;
-    TEnum<EPixelFormat> OverrideFormat;
-    UE_READONLY bool bHDR;
-    bool bForceLinearGamma;
+    UE_CLASS("/Script/Engine", "ParticleModuleSize");
+    FRawDistributionVector StartSize;
 };
 
 class UMaterialExpressionTwoSidedSign : public UMaterialExpression
@@ -24484,10 +25122,77 @@ public:
     FExpressionInput Input;
 };
 
+class UPhysicsConstraintComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PhysicsConstraintComponent");
+    class AActor* ConstraintActor1;
+    FConstrainComponentPropName ComponentName1;
+    class AActor* ConstraintActor2;
+    FConstrainComponentPropName ComponentName2;
+    class UPhysicsConstraintTemplate* ConstraintSetup;
+    TMulticastInlineDelegate<void(int ConstraintIndex)> OnConstraintBroken;
+    FConstraintInstance ConstraintInstance;
+    void BreakConstraint();
+    void GetConstraintForce(FVector& OutLinearForce, FVector& OutAngularForce);
+    bool IsBroken();
+    void SetAngularBreakable(bool bAngularBreakable, float AngularBreakThreshold);
+    void SetAngularDriveMode(TEnum<EAngularDriveMode> DriveMode);
+    void SetAngularDriveParams(float PositionStrength, float VelocityStrength, float InForceLimit);
+    void SetAngularOrientationDrive(bool bEnableSwingDrive, bool bEnableTwistDrive);
+    void SetAngularOrientationTarget(const FRotator& InPosTarget);
+    void SetAngularPlasticity(bool bAngularPlasticity, float AngularPlasticityThreshold);
+    void SetAngularSwing1Limit(TEnum<EAngularConstraintMotion> MotionType, float Swing1LimitAngle);
+    void SetAngularSwing2Limit(TEnum<EAngularConstraintMotion> MotionType, float Swing2LimitAngle);
+    void SetAngularTwistLimit(TEnum<EAngularConstraintMotion> ConstraintType, float TwistLimitAngle);
+    void SetAngularVelocityDrive(bool bEnableSwingDrive, bool bEnableTwistDrive);
+    void SetAngularVelocityDriveSLERP(bool bEnableSLERP);
+    void SetAngularVelocityDriveTwistAndSwing(bool bEnableTwistDrive, bool bEnableSwingDrive);
+    void SetAngularVelocityTarget(const FVector& InVelTarget);
+    void SetConstrainedComponents(class UPrimitiveComponent* Component1, FName BoneName1, class UPrimitiveComponent* Component2, FName BoneName2);
+    void SetConstraintReferenceFrame(TEnum<EConstraintFrame> Frame, const FTransform& RefFrame);
+    void SetConstraintReferenceOrientation(TEnum<EConstraintFrame> Frame, const FVector& PriAxis, const FVector& SecAxis);
+    void SetConstraintReferencePosition(TEnum<EConstraintFrame> Frame, const FVector& RefPosition);
+    void SetDisableCollision(bool bDisableCollision);
+    void SetLinearBreakable(bool bLinearBreakable, float LinearBreakThreshold);
+    void SetLinearDriveParams(float PositionStrength, float VelocityStrength, float InForceLimit);
+    void SetLinearPlasticity(bool bLinearPlasticity, float LinearPlasticityThreshold);
+    void SetLinearPositionDrive(bool bEnableDriveX, bool bEnableDriveY, bool bEnableDriveZ);
+    void SetLinearPositionTarget(const FVector& InPosTarget);
+    void SetLinearVelocityDrive(bool bEnableDriveX, bool bEnableDriveY, bool bEnableDriveZ);
+    void SetLinearVelocityTarget(const FVector& InVelTarget);
+    void SetLinearXLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
+    void SetLinearYLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
+    void SetLinearZLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
+    void SetOrientationDriveSLERP(bool bEnableSLERP);
+    void SetOrientationDriveTwistAndSwing(bool bEnableTwistDrive, bool bEnableSwingDrive);
+    UE_PURE float GetCurrentSwing1() const;
+    UE_PURE float GetCurrentSwing2() const;
+    UE_PURE float GetCurrentTwist() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* OnConstraintBroken__UeDispatcher = "Assignable";
+    };
+};
+
 class UMaterialExpressionVertexNormalWS : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionVertexNormalWS");
+};
+
+class ASkyAtmosphere : public AInfo
+{
+public:
+    UE_CLASS("/Script/Engine", "SkyAtmosphere");
+    UE_READONLY class USkyAtmosphereComponent* SkyAtmosphereComponent;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SkyAtmosphereComponent /Script/Engine.SkyAtmosphereComponent";
+        static constexpr const char* SkyAtmosphereComponent__UeSubobject = "SkyAtmosphereComponent /Script/Engine.SkyAtmosphereComponent";
+    };
 };
 
 class UMaterialExpressionVertexTangentWS : public UMaterialExpression
@@ -24509,13 +25214,6 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionViewSize");
 };
 
-class USlateBrushAsset : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SlateBrushAsset");
-    FSlateBrush Brush;
-};
-
 class UMaterialExpressionVirtualTextureFeatureSwitch : public UMaterialExpression
 {
 public:
@@ -24530,19 +25228,35 @@ public:
     UE_CLASS("/Script/Engine", "MaterialExpressionVolumetricAdvancedMaterialInput");
 };
 
+class UMaterialExpressionVolumetricAdvancedMaterialOutput : public UMaterialExpressionCustomOutput
+{
+public:
+    UE_CLASS("/Script/Engine", "MaterialExpressionVolumetricAdvancedMaterialOutput");
+    FExpressionInput PhaseG;
+    FExpressionInput PhaseG2;
+    FExpressionInput PhaseBlend;
+    FExpressionInput MultiScatteringContribution;
+    FExpressionInput MultiScatteringOcclusion;
+    FExpressionInput MultiScatteringEccentricity;
+    FExpressionInput ConservativeDensity;
+    float ConstPhaseG;
+    float ConstPhaseG2;
+    float ConstPhaseBlend;
+    bool PerSamplePhaseEvaluation;
+    uint32 MultiScatteringApproximationOctaveCount;
+    float ConstMultiScatteringContribution;
+    float ConstMultiScatteringOcclusion;
+    float ConstMultiScatteringEccentricity;
+    bool bGroundContribution;
+    bool bGrayScaleMaterial;
+    bool bRayMarchVolumeShadow;
+};
+
 class UMaterialExpressionWorldPosition : public UMaterialExpression
 {
 public:
     UE_CLASS("/Script/Engine", "MaterialExpressionWorldPosition");
     TEnum<EWorldPositionIncludedOffsets> WorldPositionShaderOffset;
-};
-
-class UMaterialFunctionInterface : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "MaterialFunctionInterface");
-    FGuid StateId;
-    TEnum<EMaterialFunctionUsage> MaterialFunctionUsage;
 };
 
 class UMaterialFunction : public UMaterialFunctionInterface
@@ -24643,80 +25357,17 @@ public:
     class UMaterialParameterCollection* Collection;
 };
 
-class AMatineeActor : public AActor
+class USkeletalMeshLODSettings : public UDataAsset
 {
 public:
-    UE_CLASS("/Script/Engine", "MatineeActor");
-    class UInterpData* MatineeData;
-    FName MatineeControllerName;
-    float PlayRate;
-    bool bPlayOnLevelLoad;
-    bool bForceStartPos;
-    float ForceStartPosition;
-    bool bLooping;
-    bool bRewindOnPlay;
-    bool bNoResetOnRewind;
-    bool bRewindIfAlreadyPlaying;
-    bool bDisableRadioFilter;
-    bool bClientSideOnly;
-    bool bSkipUpdateIfNotVisible;
-    bool bIsSkippable;
-    int PreferredSplitScreenNum;
-    bool bDisableMovementInput;
-    bool bDisableLookAtInput;
-    bool bHidePlayer;
-    bool bHideHud;
-    TArray<FInterpGroupActorInfo> GroupActorInfos;
-    bool bShouldShowGore;
-    TArray<class UInterpGroupInst*> GroupInst;
-    TArray<FCameraCutInfo> CameraCuts;
-    UE_READONLY bool bIsPlaying;
-    bool bReversePlayback;
-    bool bPaused;
-    bool bPendingStop;
-    UE_READONLY float InterpPosition;
-    uint8 ReplicationForceIsPlaying;
-    TMulticastInlineDelegate<void()> OnPlay;
-    TMulticastInlineDelegate<void()> OnStop;
-    TMulticastInlineDelegate<void()> OnPause;
-    void ChangePlaybackDirection();
-    void EnableGroupByName(FString GroupName, bool bEnable);
-    void Pause();
-    void Play();
-    void Reverse();
-    void SetLoopingState(bool bNewLooping);
-    void SetPosition(float NewPosition, bool bJump);
-    void Stop();
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* MatineeData__Replicated = ":";
-        static constexpr const char* PlayRate__Replicated = ":";
-        static constexpr const char* bLooping__Replicated = ":";
-        static constexpr const char* GroupActorInfos__Replicated = ":";
-        static constexpr const char* bIsPlaying__Replicated = ":";
-        static constexpr const char* bReversePlayback__Replicated = ":";
-        static constexpr const char* bPaused__Replicated = ":";
-        static constexpr const char* bPendingStop__Replicated = ":";
-        static constexpr const char* InterpPosition__Replicated = ":";
-        static constexpr const char* ReplicationForceIsPlaying__Replicated = ":";
-        static constexpr const char* OnPlay__UeDispatcher = "Assignable";
-        static constexpr const char* OnStop__UeDispatcher = "Assignable";
-        static constexpr const char* OnPause__UeDispatcher = "Assignable";
-        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
-    };
-};
-
-class AMatineeActorCameraAnim : public AMatineeActor
-{
-public:
-    UE_CLASS("/Script/Engine", "MatineeActorCameraAnim");
-    class UCameraAnim* CameraAnim;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
-    };
+    UE_CLASS("/Script/Engine", "SkeletalMeshLODSettings");
+    FPerPlatformInt MinLOD;
+    FPerPlatformBool DisableBelowMinLodStripping;
+    bool bOverrideLODStreamingSettings;
+    FPerPlatformBool bSupportLODStreaming;
+    FPerPlatformInt MaxNumStreamedLODs;
+    FPerPlatformInt MaxNumOptionalLODs;
+    TArray<FSkeletalMeshLODGroupSettings> LODGroups;
 };
 
 class IMatineeAnimInterface
@@ -24743,18 +25394,16 @@ private:
     };
 };
 
-class USkeletalMeshSocket : public UObject
+class USoundfieldEndpointSubmix : public USoundSubmixBase
 {
 public:
-    UE_CLASS("/Script/Engine", "SkeletalMeshSocket");
-    UE_READONLY FName SocketName;
-    UE_READONLY FName BoneName;
-    UE_READONLY FVector RelativeLocation;
-    UE_READONLY FRotator RelativeRotation;
-    UE_READONLY FVector RelativeScale;
-    UE_READONLY bool bForceAlwaysAnimated;
-    void InitializeSocketFromLocation(class USkeletalMeshComponent* SkelComp, FVector WorldLocation, FVector WorldNormal);
-    UE_PURE FVector GetSocketLocation(class USkeletalMeshComponent* SkelComp) const;
+    UE_CLASS("/Script/Engine", "SoundfieldEndpointSubmix");
+    FName SoundfieldEndpointType;
+    TSubclassOf<class UAudioEndpointSettingsBase> EndpointSettingsClass;
+    class USoundfieldEndpointSettingsBase* EndpointSettings;
+    TSubclassOf<class USoundfieldEncodingSettingsBase> EncodingSettingsClass;
+    class USoundfieldEncodingSettingsBase* EncodingSettings;
+    TArray<class USoundfieldEffectBase*> SoundfieldEffectChain;
 };
 
 class UMeshSimplificationSettings : public UDeveloperSettings
@@ -24762,15 +25411,6 @@ class UMeshSimplificationSettings : public UDeveloperSettings
 public:
     UE_CLASS("/Script/Engine", "MeshSimplificationSettings");
     FName MeshReductionModuleName;
-};
-
-class UMeshVertexPainterKismetLibrary : public UBlueprintFunctionLibrary
-{
-public:
-    UE_CLASS("/Script/Engine", "MeshVertexPainterKismetLibrary");
-    static void PaintVerticesLerpAlongAxis(class UStaticMeshComponent* StaticMeshComponent, const FLinearColor& StartColor, const FLinearColor& EndColor, TEnum<EVertexPaintAxis> Axis, bool bConvertToSRGB);
-    static void PaintVerticesSingleColor(class UStaticMeshComponent* StaticMeshComponent, const FLinearColor& FillColor, bool bConvertToSRGB);
-    static void RemovePaintedVertices(class UStaticMeshComponent* StaticMeshComponent);
 };
 
 class UMicroTransactionBase : public UPlatformInterfaceBase
@@ -24789,11 +25429,12 @@ public:
     class UBodySetup* ModelBodySetup;
 };
 
-class UVOIPStatics : public UBlueprintFunctionLibrary
+class UParticleModuleVelocityOverLifetime : public UParticleModuleVelocityBase
 {
 public:
-    UE_CLASS("/Script/Engine", "VOIPStatics");
-    static void SetMicThreshold(float InThreshold);
+    UE_CLASS("/Script/Engine", "ParticleModuleVelocityOverLifetime");
+    FRawDistributionVector VelOverLife;
+    bool Absolute;
 };
 
 class UMorphTarget : public UObject
@@ -24822,10 +25463,33 @@ public:
     bool bIsDynamicObstacle;
 };
 
+class URectLightComponent : public ULocalLightComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "RectLightComponent");
+    UE_READONLY float SourceWidth;
+    UE_READONLY float SourceHeight;
+    UE_READONLY float BarnDoorAngle;
+    UE_READONLY float BarnDoorLength;
+    UE_READONLY class UTexture* SourceTexture;
+    void SetBarnDoorAngle(float NewValue);
+    void SetBarnDoorLength(float NewValue);
+    void SetSourceHeight(float NewValue);
+    void SetSourceTexture(class UTexture* bNewValue);
+    void SetSourceWidth(float bNewValue);
+};
+
 class INavEdgeProviderInterface
 {
 public:
     UE_CLASS("/Script/Engine", "NavEdgeProviderInterface");
+};
+
+class USoundNodeSwitch : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeSwitch");
+    FName IntParameterName;
 };
 
 class UNavigationDataChunk : public UObject
@@ -24845,6 +25509,16 @@ class UNavigationSystemBase : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "NavigationSystemBase");
+};
+
+class UNavigationSystemConfig : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "NavigationSystemConfig");
+    FSoftClassPath NavigationSystemClass;
+    FNavAgentSelector SupportedAgentsMask;
+    FName DefaultAgentName;
+    bool bIsOverriden;
 };
 
 class UNullNavSysConfig : public UNavigationSystemConfig
@@ -24867,10 +25541,24 @@ public:
     UE_CLASS("/Script/Engine", "NavPathObserverInterface");
 };
 
+class UParticleModuleSizeScaleBySpeed : public UParticleModuleSizeBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleSizeScaleBySpeed");
+    FVector2D SpeedScale;
+    FVector2D MaxScale;
+};
+
 class INavRelevantInterface
 {
 public:
     UE_CLASS("/Script/Engine", "NavRelevantInterface");
+};
+
+class USimulatedClientNetConnection : public UNetConnection
+{
+public:
+    UE_CLASS("/Script/Engine", "SimulatedClientNetConnection");
 };
 
 class UNetPushModelHelpers : public UBlueprintFunctionLibrary
@@ -24957,6 +25645,16 @@ public:
     UE_CLASS("/Script/Engine", "PackageMapClient");
 };
 
+class UViewportStatsSubsystem : public UWorldSubsystem
+{
+public:
+    UE_CLASS("/Script/Engine", "ViewportStatsSubsystem");
+    int AddDisplayDelegate(TDelegate<void(FText& OutText, FLinearColor& OutColor)> Delegate);
+    void AddTimedDisplay(FText Text, FLinearColor Color, float Duration);
+    void RemoveDisplayDelegate(int IndexToRemove);
+    static UViewportStatsSubsystem* Get(class UObject* WorldContextObject = nullptr);
+};
+
 class APainCausingVolume : public APhysicsVolume
 {
 public:
@@ -24997,10 +25695,10 @@ public:
     uint32 DetailModeBitmask;
 };
 
-class UVirtualTexture : public UObject
+class AParticleEventManager : public AActor
 {
 public:
-    UE_CLASS("/Script/Engine", "VirtualTexture");
+    UE_CLASS("/Script/Engine", "ParticleEventManager");
 };
 
 class UParticleLODLevel : public UObject
@@ -25021,6 +25719,19 @@ public:
     TArray<class UParticleModuleEventReceiverBase*> EventReceiverModules;
     bool ConvertedModules;
     int PeakActiveParticles;
+};
+
+class UTextureRenderTargetVolume : public UTextureRenderTarget
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureRenderTargetVolume");
+    int SizeX;
+    int SizeY;
+    int SizeZ;
+    FLinearColor ClearColor;
+    TEnum<EPixelFormat> OverrideFormat;
+    UE_READONLY bool bHDR;
+    bool bForceLinearGamma;
 };
 
 class UParticleSystem : public UFXSystemAsset
@@ -25066,19 +25777,20 @@ public:
     bool ContainsEmitterType(class UClass* TypeData);
 };
 
-class UParticleModuleAccelerationConstant : public UParticleModuleAccelerationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationConstant");
-    FVector Acceleration;
-};
-
 class UParticleModuleAccelerationDrag : public UParticleModuleAccelerationBase
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleAccelerationDrag");
     class UDistributionFloat* DragCoefficient;
     FRawDistributionFloat DragCoefficientRaw;
+};
+
+class UParticleModuleAccelerationDragScaleOverLife : public UParticleModuleAccelerationBase
+{
+public:
+    UE_CLASS("/Script/Engine", "ParticleModuleAccelerationDragScaleOverLife");
+    class UDistributionFloat* DragScale;
+    FRawDistributionFloat DragScaleRaw;
 };
 
 class UParticleModuleAccelerationOverLifetime : public UParticleModuleAccelerationBase
@@ -25088,10 +25800,58 @@ public:
     FRawDistributionVector AccelOverLife;
 };
 
+class USkyLightComponent : public ULightComponentBase
+{
+public:
+    UE_CLASS("/Script/Engine", "SkyLightComponent");
+    UE_READONLY bool bRealTimeCapture;
+    UE_READONLY TEnum<ESkyLightSourceType> SourceType;
+    UE_READONLY class UTextureCube* Cubemap;
+    UE_READONLY float SourceCubemapAngle;
+    UE_READONLY int CubemapResolution;
+    UE_READONLY float SkyDistanceThreshold;
+    UE_READONLY bool bCaptureEmissiveOnly;
+    UE_READONLY bool bLowerHemisphereIsBlack;
+    UE_READONLY FLinearColor LowerHemisphereColor;
+    UE_READONLY float OcclusionMaxDistance;
+    UE_READONLY float Contrast;
+    UE_READONLY float OcclusionExponent;
+    UE_READONLY float MinOcclusion;
+    UE_READONLY FColor OcclusionTint;
+    UE_READONLY bool bCloudAmbientOcclusion;
+    UE_READONLY float CloudAmbientOcclusionStrength;
+    UE_READONLY float CloudAmbientOcclusionExtent;
+    UE_READONLY float CloudAmbientOcclusionMapResolutionScale;
+    UE_READONLY float CloudAmbientOcclusionApertureScale;
+    UE_READONLY TEnum<EOcclusionCombineMode> OcclusionCombineMode;
+    class UTextureCube* BlendDestinationCubemap;
+    void RecaptureSky();
+    void SetCubemap(class UTextureCube* NewCubemap);
+    void SetCubemapBlend(class UTextureCube* SourceCubemap, class UTextureCube* DestinationCubemap, float InBlendFraction);
+    void SetIndirectLightingIntensity(float NewIntensity);
+    void SetIntensity(float NewIntensity);
+    void SetLightColor(FLinearColor NewLightColor);
+    void SetLowerHemisphereColor(const FLinearColor& InLowerHemisphereColor);
+    void SetMinOcclusion(float InMinOcclusion);
+    void SetOcclusionContrast(float InOcclusionContrast);
+    void SetOcclusionExponent(float InOcclusionExponent);
+    void SetOcclusionTint(const FColor& InTint);
+    void SetVolumetricScatteringIntensity(float NewIntensity);
+};
+
 class UParticleModuleAttractorBase : public UParticleModule
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleAttractorBase");
+};
+
+class UTextPropertyTestObject : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "TextPropertyTestObject");
+    FText DefaultedText;
+    FText UndefaultedText;
+    FText TransientText;
 };
 
 class UParticleModuleAttractorLine : public UParticleModuleAttractorBase
@@ -25119,12 +25879,6 @@ public:
     int LastSelIndex;
 };
 
-class ISlateTextureAtlasInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "SlateTextureAtlasInterface");
-};
-
 class UParticleModuleAttractorPoint : public UParticleModuleAttractorBase
 {
 public:
@@ -25144,17 +25898,55 @@ public:
     bool Negative_Z;
 };
 
-class ATextRenderActor : public AActor
+class UParticleModuleRequired : public UParticleModule
 {
 public:
-    UE_CLASS("/Script/Engine", "TextRenderActor");
-    UE_READONLY class UTextRenderComponent* TextRender;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "NewTextRenderComponent /Script/Engine.TextRenderComponent";
-        static constexpr const char* TextRender__UeSubobject = "NewTextRenderComponent /Script/Engine.TextRenderComponent";
-    };
+    UE_CLASS("/Script/Engine", "ParticleModuleRequired");
+    class UMaterialInterface* Material;
+    float MinFacingCameraBlendDistance;
+    float MaxFacingCameraBlendDistance;
+    FVector EmitterOrigin;
+    FRotator EmitterRotation;
+    TEnum<EParticleScreenAlignment> ScreenAlignment;
+    bool bUseLocalSpace;
+    bool bKillOnDeactivate;
+    bool bKillOnCompleted;
+    TEnum<EParticleSortMode> SortMode;
+    bool bUseLegacyEmitterTime;
+    bool bRemoveHMDRoll;
+    bool bEmitterDurationUseRange;
+    float EmitterDuration;
+    FRawDistributionFloat SpawnRate;
+    TArray<FParticleBurst> BurstList;
+    float EmitterDelay;
+    float EmitterDelayLow;
+    bool bDelayFirstLoopOnly;
+    TEnum<EParticleSubUVInterpMethod> InterpolationMethod;
+    bool bScaleUV;
+    bool bEmitterDelayUseRange;
+    TEnum<EParticleBurstMethod> ParticleBurstMethod;
+    bool bOverrideSystemMacroUV;
+    bool bUseMaxDrawCount;
+    TEnum<EOpacitySourceMode> OpacitySourceMode;
+    TEnum<EEmitterNormalsMode> EmitterNormalsMode;
+    bool bOrbitModuleAffectsVelocityAlignment;
+    int SubImages_Horizontal;
+    int SubImages_Vertical;
+    float RandomImageTime;
+    int RandomImageChanges;
+    FVector MacroUVPosition;
+    float MacroUVRadius;
+    TEnum<EParticleUVFlipMode> UVFlippingMode;
+    TEnum<ESubUVBoundingVertexCount> BoundingMode;
+    bool bDurationRecalcEachLoop;
+    FVector NormalsSphereCenter;
+    float AlphaThreshold;
+    int EmitterLoops;
+    class UTexture2D* CutoutTexture;
+    int MaxDrawCount;
+    float EmitterDurationLow;
+    FVector NormalsCylinderDirection;
+    TArray<FName> NamedMaterialOverrides;
 };
 
 class UParticleModuleAttractorPointGravity : public UParticleModuleAttractorBase
@@ -25211,6 +26003,20 @@ public:
     float FrequencyDistance;
     bool bApplyNoiseScale;
     FRawDistributionFloat NoiseScale;
+};
+
+class UPawnNoiseEmitterComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "PawnNoiseEmitterComponent");
+    bool bAIPerceptionSystemCompatibilityMode;
+    FVector LastRemoteNoisePosition;
+    float NoiseLifetime;
+    float LastRemoteNoiseVolume;
+    float LastRemoteNoiseTime;
+    float LastLocalNoiseVolume;
+    float LastLocalNoiseTime;
+    UE_AUTHORITY_ONLY void MakeNoise(class AActor* NoiseMaker, float Loudness, const FVector& NoiseLocation);
 };
 
 class UParticleModuleBeamSource : public UParticleModuleBeamBase
@@ -25305,21 +26111,6 @@ public:
     TEnum<EParticleCollisionMode> CollisionMode;
 };
 
-class UParticleModuleColorBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleColorBase");
-};
-
-class UParticleModuleColor : public UParticleModuleColorBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleColor");
-    FRawDistributionVector StartColor;
-    FRawDistributionFloat StartAlpha;
-    bool bClampAlpha;
-};
-
 class UParticleModuleColor_Seeded : public UParticleModuleColor
 {
 public:
@@ -25345,10 +26136,28 @@ public:
     bool bEmitterTime;
 };
 
+class USkeletalMeshSimplificationSettings : public UDeveloperSettings
+{
+public:
+    UE_CLASS("/Script/Engine", "SkeletalMeshSimplificationSettings");
+    FName SkeletalMeshReductionModuleName;
+};
+
 class UParticleModuleEventBase : public UParticleModule
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleEventBase");
+};
+
+class USubsystemBlueprintLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "SubsystemBlueprintLibrary");
+    UE_PURE static class UEngineSubsystem* GetEngineSubsystem(TSubclassOf<class UEngineSubsystem> Class_0);
+    UE_PURE static class UGameInstanceSubsystem* GetGameInstanceSubsystem(class UObject* contextObject, TSubclassOf<class UGameInstanceSubsystem> Class_0);
+    UE_PURE static class ULocalPlayerSubsystem* GetLocalPlayerSubsystem(class UObject* contextObject, TSubclassOf<class ULocalPlayerSubsystem> Class_0);
+    UE_PURE static class ULocalPlayerSubsystem* GetLocalPlayerSubSystemFromPlayerController(class APlayerController* PlayerController, TSubclassOf<class ULocalPlayerSubsystem> Class_0);
+    UE_PURE static class UWorldSubsystem* GetWorldSubsystem(class UObject* contextObject, TSubclassOf<class UWorldSubsystem> Class_0);
 };
 
 class UParticleModuleEventGenerator : public UParticleModuleEventBase
@@ -25366,54 +26175,6 @@ public:
     FName EventName;
 };
 
-class USkyAtmosphereComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SkyAtmosphereComponent");
-    UE_READONLY TEnum<ESkyAtmosphereTransformMode> TransformMode;
-    UE_READONLY float BottomRadius;
-    UE_READONLY FColor GroundAlbedo;
-    UE_READONLY float AtmosphereHeight;
-    UE_READONLY float MultiScatteringFactor;
-    UE_READONLY float TraceSampleCountScale;
-    UE_READONLY float RayleighScatteringScale;
-    UE_READONLY FLinearColor RayleighScattering;
-    UE_READONLY float RayleighExponentialDistribution;
-    UE_READONLY float MieScatteringScale;
-    UE_READONLY FLinearColor MieScattering;
-    UE_READONLY float MieAbsorptionScale;
-    UE_READONLY FLinearColor MieAbsorption;
-    UE_READONLY float MieAnisotropy;
-    UE_READONLY float MieExponentialDistribution;
-    UE_READONLY float OtherAbsorptionScale;
-    UE_READONLY FLinearColor OtherAbsorption;
-    UE_READONLY FTentDistribution OtherTentDistribution;
-    UE_READONLY FLinearColor SkyLuminanceFactor;
-    UE_READONLY float AerialPespectiveViewDistanceScale;
-    UE_READONLY float HeightFogContribution;
-    UE_READONLY float TransmittanceMinLightElevationAngle;
-    UE_READONLY float AerialPerspectiveStartDepth;
-    FGuid bStaticLightingBuiltGUID;
-    FLinearColor GetAtmosphereTransmitanceOnGroundAtPlanetTop(class UDirectionalLightComponent* DirectionalLight);
-    void OverrideAtmosphereLightDirection(int AtmosphereLightIndex, const FVector& LightDirection);
-    void SetAerialPespectiveViewDistanceScale(float NewValue);
-    void SetAtmosphereHeight(float NewValue);
-    void SetHeightFogContribution(float NewValue);
-    void SetMieAbsorption(FLinearColor NewValue);
-    void SetMieAbsorptionScale(float NewValue);
-    void SetMieAnisotropy(float NewValue);
-    void SetMieExponentialDistribution(float NewValue);
-    void SetMieScattering(FLinearColor NewValue);
-    void SetMieScatteringScale(float NewValue);
-    void SetMultiScatteringFactor(float NewValue);
-    void SetOtherAbsorption(FLinearColor NewValue);
-    void SetOtherAbsorptionScale(float NewValue);
-    void SetRayleighExponentialDistribution(float NewValue);
-    void SetRayleighScattering(FLinearColor NewValue);
-    void SetRayleighScatteringScale(float NewValue);
-    void SetSkyLuminanceFactor(FLinearColor NewValue);
-};
-
 class UParticleModuleEventReceiverKillParticles : public UParticleModuleEventReceiverBase
 {
 public:
@@ -25421,16 +26182,11 @@ public:
     bool bStopSpawning;
 };
 
-class USubUVAnimation : public UObject
+class UVOIPStatics : public UBlueprintFunctionLibrary
 {
 public:
-    UE_CLASS("/Script/Engine", "SubUVAnimation");
-    class UTexture2D* SubUVTexture;
-    int SubImages_Horizontal;
-    int SubImages_Vertical;
-    TEnum<ESubUVBoundingVertexCount> BoundingMode;
-    TEnum<EOpacitySourceMode> OpacitySourceMode;
-    float AlphaThreshold;
+    UE_CLASS("/Script/Engine", "VOIPStatics");
+    static void SetMicThreshold(float InThreshold);
 };
 
 class UParticleModuleEventReceiverSpawn : public UParticleModuleEventReceiverBase
@@ -25446,27 +26202,21 @@ public:
     bool bBanPhysicalMaterials;
 };
 
-class UParticleModuleKillBase : public UParticleModule
+class USCS_Node : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "ParticleModuleKillBase");
-};
-
-class UVolumeTexture : public UTexture
-{
-public:
-    UE_CLASS("/Script/Engine", "VolumeTexture");
-};
-
-class UParticleModuleKillBox : public UParticleModuleKillBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleKillBox");
-    FRawDistributionVector LowerLeftCorner;
-    FRawDistributionVector UpperRightCorner;
-    bool bAbsolute;
-    bool bKillInside;
-    bool bAxisAlignedAndFixedSize;
+    UE_CLASS("/Script/Engine", "SCS_Node");
+    class UClass* ComponentClass;
+    class UActorComponent* ComponentTemplate;
+    FBlueprintCookedComponentInstancingData CookedComponentInstancingData;
+    FName AttachToName;
+    FName ParentComponentOrVariableName;
+    FName ParentComponentOwnerClassName;
+    bool bIsParentComponentNative;
+    TArray<class USCS_Node*> ChildNodes;
+    TArray<FBPVariableMetaDataEntry> MetaDataArray;
+    FGuid VariableGuid;
+    FName InternalVariableName;
 };
 
 class UParticleModuleKillHeight : public UParticleModuleKillBase
@@ -25477,12 +26227,6 @@ public:
     bool bAbsolute;
     bool bFloor;
     bool bApplyPSysScale;
-};
-
-class UParticleModuleLifetimeBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLifetimeBase");
 };
 
 class UParticleModuleLifetime : public UParticleModuleLifetimeBase
@@ -25499,10 +26243,23 @@ public:
     FParticleRandomSeedInfo RandomSeedInfo;
 };
 
+class USoundNodeWaveParam : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeWaveParam");
+    FName WaveParameterName;
+};
+
 class UParticleModuleLightBase : public UParticleModule
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleLightBase");
+};
+
+class URuntimeVirtualTextureStreamingProxy : public UTexture2D
+{
+public:
+    UE_CLASS("/Script/Engine", "RuntimeVirtualTextureStreamingProxy");
 };
 
 class UParticleModuleLight : public UParticleModuleLightBase
@@ -25530,28 +26287,11 @@ public:
     FParticleRandomSeedInfo RandomSeedInfo;
 };
 
-class USoundNodeAssetReferencer : public USoundNode
+class UParticleModuleVectorFieldRotationRate : public UParticleModuleVectorFieldBase
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeAssetReferencer");
-};
-
-class USoundNodeWavePlayer : public USoundNodeAssetReferencer
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeWavePlayer");
-    TSoftObjectPtr<class USoundWave> SoundWaveAssetPtr;
-    class USoundWave* SoundWave;
-    bool bLooping;
-};
-
-class UVirtualTexture2D : public UTexture2D
-{
-public:
-    UE_CLASS("/Script/Engine", "VirtualTexture2D");
-    FVirtualTextureBuildSettings Settings;
-    bool bContinuousUpdate;
-    bool bSinglePhysicalSpace;
+    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldRotationRate");
+    FVector RotationRate;
 };
 
 class UParticleModuleLocation_Seeded : public UParticleModuleLocation
@@ -25587,6 +26327,18 @@ public:
     FRawDistributionVector Direction;
 };
 
+class APrecomputedVisibilityVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/Engine", "PrecomputedVisibilityVolume");
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
 class UParticleModuleLocationEmitter : public UParticleModuleLocationBase
 {
 public:
@@ -25606,22 +26358,6 @@ public:
     FName EmitterName;
 };
 
-class UParticleModuleLocationPrimitiveBase : public UParticleModuleLocationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationPrimitiveBase");
-    bool Positive_X;
-    bool Positive_Y;
-    bool Positive_Z;
-    bool Negative_X;
-    bool Negative_Y;
-    bool Negative_Z;
-    bool SurfaceOnly;
-    bool Velocity;
-    FRawDistributionFloat VelocityScale;
-    FRawDistributionVector StartLocation;
-};
-
 class UParticleModuleLocationPrimitiveCylinder : public UParticleModuleLocationPrimitiveBase
 {
 public:
@@ -25637,13 +26373,6 @@ class UParticleModuleLocationPrimitiveCylinder_Seeded : public UParticleModuleLo
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleLocationPrimitiveCylinder_Seeded");
     FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class UParticleModuleLocationPrimitiveSphere : public UParticleModuleLocationPrimitiveBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationPrimitiveSphere");
-    FRawDistributionFloat StartRadius;
 };
 
 class UParticleModuleLocationPrimitiveSphere_Seeded : public UParticleModuleLocationPrimitiveSphere
@@ -25663,48 +26392,6 @@ public:
     FRawDistributionFloat Thickness;
 };
 
-class UParticleModuleLocationSkelVertSurface : public UParticleModuleLocationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleLocationSkelVertSurface");
-    TEnum<ELocationSkelVertSurfaceSource> SourceType;
-    FVector UniversalOffset;
-    bool bUpdatePositionEachFrame;
-    bool bOrientMeshEmitters;
-    bool bInheritBoneVelocity;
-    float InheritVelocityScale;
-    FName SkelMeshActorParamName;
-    TArray<FName> ValidAssociatedBones;
-    bool bEnforceNormalCheck;
-    FVector NormalToCompare;
-    float NormalCheckToleranceDegrees;
-    float NormalCheckTolerance;
-    TArray<int> ValidMaterialIndices;
-    bool bInheritVertexColor;
-    bool bInheritUV;
-    uint32 InheritUVChannel;
-};
-
-class UParticleModuleMaterialBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMaterialBase");
-};
-
-class UParticleModuleMeshMaterial : public UParticleModuleMaterialBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMeshMaterial");
-    TArray<class UMaterialInterface*> MeshMaterials;
-};
-
-class UParticleModuleMeshRotationRate : public UParticleModuleRotationRateBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotationRate");
-    FRawDistributionVector StartRotationRate;
-};
-
 class UParticleModuleMeshRotationRate_Seeded : public UParticleModuleMeshRotationRate
 {
 public:
@@ -25719,61 +26406,6 @@ public:
     FRawDistributionVector LifeMultiplier;
 };
 
-class UParticleModuleMeshRotationRateOverLife : public UParticleModuleRotationRateBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleMeshRotationRateOverLife");
-    FRawDistributionVector RotRate;
-    bool bScaleRotRate;
-};
-
-class UParticleModuleOrbitBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleOrbitBase");
-    bool bUseEmitterTime;
-};
-
-class UParticleModuleOrbit : public UParticleModuleOrbitBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleOrbit");
-    TEnum<EOrbitChainMode> ChainMode;
-    FRawDistributionVector OffsetAmount;
-    FOrbitOptions OffsetOptions;
-    FRawDistributionVector RotationAmount;
-    FOrbitOptions RotationOptions;
-    FRawDistributionVector RotationRateAmount;
-    FOrbitOptions RotationRateOptions;
-};
-
-class USoundNodeLooping : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeLooping");
-    int LoopCount;
-    bool bLoopIndefinitely;
-};
-
-class UParticleModuleOrientationBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleOrientationBase");
-};
-
-class UParticleModuleOrientationAxisLock : public UParticleModuleOrientationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleOrientationAxisLock");
-    TEnum<EParticleAxisLock> LockAxisFlags;
-};
-
-class UParticleModuleParameterBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleParameterBase");
-};
-
 class UParticleModuleParameterDynamic : public UParticleModuleParameterBase
 {
 public:
@@ -25783,124 +26415,11 @@ public:
     bool bUsesVelocity;
 };
 
-class UTextRenderComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "TextRenderComponent");
-    UE_READONLY FText Text;
-    UE_READONLY class UMaterialInterface* TextMaterial;
-    UE_READONLY class UFont* Font;
-    UE_READONLY TEnum<EHorizTextAligment> HorizontalAlignment;
-    UE_READONLY TEnum<EVerticalTextAligment> VerticalAlignment;
-    UE_READONLY FColor TextRenderColor;
-    UE_READONLY float XScale;
-    UE_READONLY float YScale;
-    UE_READONLY float WorldSize;
-    float InvDefaultSize;
-    UE_READONLY float HorizSpacingAdjust;
-    UE_READONLY float VertSpacingAdjust;
-    UE_READONLY bool bAlwaysRenderAsText;
-    void K2_SetText(const FText& Value);
-    void SetFont(class UFont* Value);
-    void SetHorizontalAlignment(TEnum<EHorizTextAligment> Value);
-    void SetHorizSpacingAdjust(float Value);
-    void SetText(FString Value);
-    void SetTextMaterial(class UMaterialInterface* Material);
-    void SetTextRenderColor(FColor Value);
-    void SetVerticalAlignment(TEnum<EVerticalTextAligment> Value);
-    void SetVertSpacingAdjust(float Value);
-    void SetWorldSize(float Value);
-    void SetXScale(float Value);
-    void SetYScale(float Value);
-    UE_PURE FVector GetTextLocalSize() const;
-    UE_PURE FVector GetTextWorldSize() const;
-};
-
 class UParticleModuleParameterDynamic_Seeded : public UParticleModuleParameterDynamic
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleParameterDynamic_Seeded");
     FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class UParticleModulePivotOffset : public UParticleModuleLocationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModulePivotOffset");
-    FVector2D PivotOffset;
-};
-
-class UParticleModuleRequired : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRequired");
-    class UMaterialInterface* Material;
-    float MinFacingCameraBlendDistance;
-    float MaxFacingCameraBlendDistance;
-    FVector EmitterOrigin;
-    FRotator EmitterRotation;
-    TEnum<EParticleScreenAlignment> ScreenAlignment;
-    bool bUseLocalSpace;
-    bool bKillOnDeactivate;
-    bool bKillOnCompleted;
-    TEnum<EParticleSortMode> SortMode;
-    bool bUseLegacyEmitterTime;
-    bool bRemoveHMDRoll;
-    bool bEmitterDurationUseRange;
-    float EmitterDuration;
-    FRawDistributionFloat SpawnRate;
-    TArray<FParticleBurst> BurstList;
-    float EmitterDelay;
-    float EmitterDelayLow;
-    bool bDelayFirstLoopOnly;
-    TEnum<EParticleSubUVInterpMethod> InterpolationMethod;
-    bool bScaleUV;
-    bool bEmitterDelayUseRange;
-    TEnum<EParticleBurstMethod> ParticleBurstMethod;
-    bool bOverrideSystemMacroUV;
-    bool bUseMaxDrawCount;
-    TEnum<EOpacitySourceMode> OpacitySourceMode;
-    TEnum<EEmitterNormalsMode> EmitterNormalsMode;
-    bool bOrbitModuleAffectsVelocityAlignment;
-    int SubImages_Horizontal;
-    int SubImages_Vertical;
-    float RandomImageTime;
-    int RandomImageChanges;
-    FVector MacroUVPosition;
-    float MacroUVRadius;
-    TEnum<EParticleUVFlipMode> UVFlippingMode;
-    TEnum<ESubUVBoundingVertexCount> BoundingMode;
-    bool bDurationRecalcEachLoop;
-    FVector NormalsSphereCenter;
-    float AlphaThreshold;
-    int EmitterLoops;
-    class UTexture2D* CutoutTexture;
-    int MaxDrawCount;
-    float EmitterDurationLow;
-    FVector NormalsCylinderDirection;
-    TArray<FName> NamedMaterialOverrides;
-};
-
-class UParticleModuleRotation : public UParticleModuleRotationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotation");
-    FRawDistributionFloat StartRotation;
-};
-
-class UParticleModuleRotation_Seeded : public UParticleModuleRotation
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotation_Seeded");
-    FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class UParticleModuleRotationOverLifetime : public UParticleModuleRotationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleRotationOverLifetime");
-    FRawDistributionFloat RotationOverLife;
-    bool Scale;
 };
 
 class UParticleModuleRotationRate : public UParticleModuleRotationRateBase
@@ -25917,122 +26436,11 @@ public:
     FParticleRandomSeedInfo RandomSeedInfo;
 };
 
-class UParticleModuleSizeBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSizeBase");
-};
-
-class UParticleModuleSize : public UParticleModuleSizeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSize");
-    FRawDistributionVector StartSize;
-};
-
 class UParticleModuleSize_Seeded : public UParticleModuleSize
 {
 public:
     UE_CLASS("/Script/Engine", "ParticleModuleSize_Seeded");
     FParticleRandomSeedInfo RandomSeedInfo;
-};
-
-class UParticleModuleSizeMultiplyLife : public UParticleModuleSizeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSizeMultiplyLife");
-    FRawDistributionVector LifeMultiplier;
-    bool MultiplyX;
-    bool MultiplyY;
-    bool MultiplyZ;
-};
-
-class UParticleModuleSizeScale : public UParticleModuleSizeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSizeScale");
-    FRawDistributionVector SizeScale;
-    bool EnableX;
-    bool EnableY;
-    bool EnableZ;
-};
-
-class UParticleModuleSizeScaleBySpeed : public UParticleModuleSizeBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSizeScaleBySpeed");
-    FVector2D SpeedScale;
-    FVector2D MaxScale;
-};
-
-class UParticleModuleSourceMovement : public UParticleModuleLocationBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSourceMovement");
-    FRawDistributionVector SourceMovementScale;
-};
-
-class UParticleModuleSpawnBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSpawnBase");
-    bool bProcessSpawnRate;
-    bool bProcessBurstList;
-};
-
-class UParticleModuleSpawn : public UParticleModuleSpawnBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSpawn");
-    FRawDistributionFloat Rate;
-    FRawDistributionFloat RateScale;
-    TEnum<EParticleBurstMethod> ParticleBurstMethod;
-    TArray<FParticleBurst> BurstList;
-    FRawDistributionFloat BurstScale;
-    bool bApplyGlobalSpawnRateScale;
-};
-
-class UParticleModuleSpawnPerUnit : public UParticleModuleSpawnBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSpawnPerUnit");
-    float UnitScalar;
-    float MovementTolerance;
-    FRawDistributionFloat SpawnPerUnit;
-    float MaxFrameDistance;
-    bool bIgnoreSpawnRateWhenMoving;
-    bool bIgnoreMovementAlongX;
-    bool bIgnoreMovementAlongY;
-    bool bIgnoreMovementAlongZ;
-};
-
-class UParticleModuleSubUVMovie : public UParticleModuleSubUV
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleSubUVMovie");
-    bool bUseEmitterTime;
-    FRawDistributionFloat FrameRate;
-    int StartingFrame;
-};
-
-class UParticleModuleTrailBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTrailBase");
-};
-
-class UParticleModuleTrailSource : public UParticleModuleTrailBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTrailSource");
-    TEnum<ETrail2SourceMethod> SourceMethod;
-    FName SourceName;
-    FRawDistributionFloat SourceStrength;
-    bool bLockSourceStength;
-    int SourceOffsetCount;
-    TArray<FVector> SourceOffsetDefaults;
-    TEnum<EParticleSourceSelectionMethod> SelectionMethod;
-    bool bInheritRotation;
 };
 
 class UParticleModuleTypeDataGpu : public UParticleModuleTypeDataBase
@@ -26043,35 +26451,6 @@ public:
     FGPUSpriteResourceData ResourceData;
     float CameraMotionBlurAmount;
     bool bClearExistingParticlesOnInit;
-};
-
-class UParticleModuleTypeDataMesh : public UParticleModuleTypeDataBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataMesh");
-    class UStaticMesh* Mesh;
-    float LODSizeScale;
-    bool bUseStaticMeshLODs;
-    bool CastShadows;
-    bool DoCollisions;
-    TEnum<EMeshScreenAlignment> MeshAlignment;
-    bool bOverrideMaterial;
-    bool bOverrideDefaultMotionBlurSettings;
-    bool bEnableMotionBlur;
-    FRawDistributionVector RollPitchYawRange;
-    TEnum<EParticleAxisLock> AxisLockOption;
-    bool bCameraFacing;
-    TEnum<EMeshCameraFacingUpAxis> CameraFacingUpAxisOption;
-    TEnum<EMeshCameraFacingOptions> CameraFacingOption;
-    bool bApplyParticleRotationAsSpin;
-    bool bFaceCameraDirectionRatherThanPosition;
-    bool bCollisionsConsiderPartilceSize;
-};
-
-class UStereoLayerShapeCubemap : public UStereoLayerShape
-{
-public:
-    UE_CLASS("/Script/Engine", "StereoLayerShapeCubemap");
 };
 
 class UParticleModuleTypeDataRibbon : public UParticleModuleTypeDataBase
@@ -26100,57 +26479,13 @@ public:
     float TangentTessellationScalar;
 };
 
-class UParticleModuleTypeDataAnimTrail : public UParticleModuleTypeDataBase
+class UParticleModuleVectorFieldGlobal : public UParticleModuleVectorFieldBase
 {
 public:
-    UE_CLASS("/Script/Engine", "ParticleModuleTypeDataAnimTrail");
-    bool bDeadTrailsOnDeactivate;
-    bool bEnablePreviousTangentRecalculation;
-    bool bTangentRecalculationEveryFrame;
-    float TilingDistance;
-    float DistanceTessellationStepSize;
-    float TangentTessellationStepSize;
-    float WidthTessellationStepSize;
-};
-
-class UVirtualTextureBuilder : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "VirtualTextureBuilder");
-    UE_READONLY class UVirtualTexture2D* Texture;
-    uint64 BuildHash;
-};
-
-class UParticleModuleVectorFieldLocal : public UParticleModuleVectorFieldBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldLocal");
-    class UVectorField* VectorField;
-    FVector RelativeTranslation;
-    FRotator RelativeRotation;
-    FVector RelativeScale3D;
-    float Intensity;
-    float Tightness;
-    bool bIgnoreComponentTransform;
-    bool bTileX;
-    bool bTileY;
-    bool bTileZ;
-    bool bUseFixDT;
-};
-
-class UParticleModuleVectorFieldRotation : public UParticleModuleVectorFieldBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldRotation");
-    FVector MinInitialRotation;
-    FVector MaxInitialRotation;
-};
-
-class UParticleModuleVectorFieldRotationRate : public UParticleModuleVectorFieldBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldRotationRate");
-    FVector RotationRate;
+    UE_CLASS("/Script/Engine", "ParticleModuleVectorFieldGlobal");
+    bool bOverrideGlobalVectorFieldTightness;
+    float GlobalVectorFieldScale;
+    float GlobalVectorFieldTightness;
 };
 
 class UParticleModuleVectorFieldScale : public UParticleModuleVectorFieldBase
@@ -26169,14 +26504,6 @@ public:
     FRawDistributionFloat VectorFieldScaleOverLifeRaw;
 };
 
-class UParticleModuleVelocityBase : public UParticleModule
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVelocityBase");
-    bool bInWorldSpace;
-    bool bApplyOwnerScale;
-};
-
 class UParticleModuleVelocity : public UParticleModuleVelocityBase
 {
 public:
@@ -26192,38 +26519,6 @@ public:
     FParticleRandomSeedInfo RandomSeedInfo;
 };
 
-class USoundNodeModulatorContinuous : public USoundNode
-{
-public:
-    UE_CLASS("/Script/Engine", "SoundNodeModulatorContinuous");
-    FModulatorContinuousParams PitchModulationParams;
-    FModulatorContinuousParams VolumeModulationParams;
-};
-
-class UParticleModuleVelocityCone : public UParticleModuleVelocityBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVelocityCone");
-    FRawDistributionFloat Angle;
-    FRawDistributionFloat Velocity;
-    FVector Direction;
-};
-
-class UParticleModuleVelocityInheritParent : public UParticleModuleVelocityBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVelocityInheritParent");
-    FRawDistributionVector Scale;
-};
-
-class UParticleModuleVelocityOverLifetime : public UParticleModuleVelocityBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ParticleModuleVelocityOverLifetime");
-    FRawDistributionVector VelOverLife;
-    bool Absolute;
-};
-
 class UParticleSpriteEmitter : public UParticleEmitter
 {
 public:
@@ -26237,71 +26532,6 @@ public:
     int ClipIDNumber;
 };
 
-class IPathFollowingAgentInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "PathFollowingAgentInterface");
-};
-
-class UPawnNoiseEmitterComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PawnNoiseEmitterComponent");
-    bool bAIPerceptionSystemCompatibilityMode;
-    FVector LastRemoteNoisePosition;
-    float NoiseLifetime;
-    float LastRemoteNoiseVolume;
-    float LastRemoteNoiseTime;
-    float LastLocalNoiseVolume;
-    float LastLocalNoiseTime;
-    UE_AUTHORITY_ONLY void MakeNoise(class AActor* NoiseMaker, float Loudness, const FVector& NoiseLocation);
-};
-
-class UPhysicalAnimationComponent : public UActorComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicalAnimationComponent");
-    UE_READONLY float StrengthMultiplyer;
-    class USkeletalMeshComponent* SkeletalMeshComponent;
-    void ApplyPhysicalAnimationProfileBelow(FName BodyName, FName ProfileName, bool bIncludeSelf, bool bClearNotFound);
-    void ApplyPhysicalAnimationSettings(FName BodyName, const FPhysicalAnimationData& PhysicalAnimationData);
-    void ApplyPhysicalAnimationSettingsBelow(FName BodyName, const FPhysicalAnimationData& PhysicalAnimationData, bool bIncludeSelf);
-    void SetSkeletalMeshComponent(class USkeletalMeshComponent* InSkeletalMeshComponent);
-    void SetStrengthMultiplyer(float InStrengthMultiplyer);
-    UE_PURE FTransform GetBodyTargetTransform(FName BodyName) const;
-};
-
-class UPhysicalMaterialMask : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicalMaterialMask");
-    int UVChannelIndex;
-    TEnum<ETextureAddress> AddressX;
-    TEnum<ETextureAddress> AddressY;
-};
-
-class UPhysicsAsset : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsAsset");
-    TArray<int> BoundsBodies;
-    TArray<class USkeletalBodySetup*> SkeletalBodySetups;
-    TArray<class UPhysicsConstraintTemplate*> ConstraintSetup;
-    FSolverIterations SolverIterations;
-    TEnum<EPhysicsAssetSolverType> SolverType;
-    bool bNotForDedicatedServer;
-    class UThumbnailInfo* ThumbnailInfo;
-    TArray<class UBodySetup*> BodySetup;
-};
-
-class USkeletalBodySetup : public UBodySetup
-{
-public:
-    UE_CLASS("/Script/Engine", "SkeletalBodySetup");
-    bool bSkipScaleFromAnimation;
-    TArray<FPhysicalAnimationProfile> PhysicalAnimationData;
-};
-
 class UPhysicsCollisionHandler : public UObject
 {
 public:
@@ -26310,91 +26540,6 @@ public:
     float ImpactReFireDelay;
     class USoundBase* DefaultImpactSound;
     float LastImpactSoundTime;
-};
-
-class APhysicsConstraintActor : public ARigidBodyBase
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsConstraintActor");
-    UE_READONLY class UPhysicsConstraintComponent* ConstraintComp;
-    class AActor* ConstraintActor1;
-    class AActor* ConstraintActor2;
-    bool bDisableCollision;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* ConstraintComp__UeSubobject = "MyConstraintComp /Script/Engine.PhysicsConstraintComponent";
-        static constexpr const char* RootComponent__UeSubobject = "MyConstraintComp /Script/Engine.PhysicsConstraintComponent";
-    };
-};
-
-class UPhysicsConstraintComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsConstraintComponent");
-    class AActor* ConstraintActor1;
-    FConstrainComponentPropName ComponentName1;
-    class AActor* ConstraintActor2;
-    FConstrainComponentPropName ComponentName2;
-    class UPhysicsConstraintTemplate* ConstraintSetup;
-    TMulticastInlineDelegate<void(int ConstraintIndex)> OnConstraintBroken;
-    FConstraintInstance ConstraintInstance;
-    void BreakConstraint();
-    void GetConstraintForce(FVector& OutLinearForce, FVector& OutAngularForce);
-    bool IsBroken();
-    void SetAngularBreakable(bool bAngularBreakable, float AngularBreakThreshold);
-    void SetAngularDriveMode(TEnum<EAngularDriveMode> DriveMode);
-    void SetAngularDriveParams(float PositionStrength, float VelocityStrength, float InForceLimit);
-    void SetAngularOrientationDrive(bool bEnableSwingDrive, bool bEnableTwistDrive);
-    void SetAngularOrientationTarget(const FRotator& InPosTarget);
-    void SetAngularPlasticity(bool bAngularPlasticity, float AngularPlasticityThreshold);
-    void SetAngularSwing1Limit(TEnum<EAngularConstraintMotion> MotionType, float Swing1LimitAngle);
-    void SetAngularSwing2Limit(TEnum<EAngularConstraintMotion> MotionType, float Swing2LimitAngle);
-    void SetAngularTwistLimit(TEnum<EAngularConstraintMotion> ConstraintType, float TwistLimitAngle);
-    void SetAngularVelocityDrive(bool bEnableSwingDrive, bool bEnableTwistDrive);
-    void SetAngularVelocityDriveSLERP(bool bEnableSLERP);
-    void SetAngularVelocityDriveTwistAndSwing(bool bEnableTwistDrive, bool bEnableSwingDrive);
-    void SetAngularVelocityTarget(const FVector& InVelTarget);
-    void SetConstrainedComponents(class UPrimitiveComponent* Component1, FName BoneName1, class UPrimitiveComponent* Component2, FName BoneName2);
-    void SetConstraintReferenceFrame(TEnum<EConstraintFrame> Frame, const FTransform& RefFrame);
-    void SetConstraintReferenceOrientation(TEnum<EConstraintFrame> Frame, const FVector& PriAxis, const FVector& SecAxis);
-    void SetConstraintReferencePosition(TEnum<EConstraintFrame> Frame, const FVector& RefPosition);
-    void SetDisableCollision(bool bDisableCollision);
-    void SetLinearBreakable(bool bLinearBreakable, float LinearBreakThreshold);
-    void SetLinearDriveParams(float PositionStrength, float VelocityStrength, float InForceLimit);
-    void SetLinearPlasticity(bool bLinearPlasticity, float LinearPlasticityThreshold);
-    void SetLinearPositionDrive(bool bEnableDriveX, bool bEnableDriveY, bool bEnableDriveZ);
-    void SetLinearPositionTarget(const FVector& InPosTarget);
-    void SetLinearVelocityDrive(bool bEnableDriveX, bool bEnableDriveY, bool bEnableDriveZ);
-    void SetLinearVelocityTarget(const FVector& InVelTarget);
-    void SetLinearXLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
-    void SetLinearYLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
-    void SetLinearZLimit(TEnum<ELinearConstraintMotion> ConstraintType, float LimitSize);
-    void SetOrientationDriveSLERP(bool bEnableSLERP);
-    void SetOrientationDriveTwistAndSwing(bool bEnableTwistDrive, bool bEnableSwingDrive);
-    UE_PURE float GetCurrentSwing1() const;
-    UE_PURE float GetCurrentSwing2() const;
-    UE_PURE float GetCurrentTwist() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* OnConstraintBroken__UeDispatcher = "Assignable";
-    };
-};
-
-class UPhysicsConstraintTemplate : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsConstraintTemplate");
-    FConstraintInstance DefaultInstance;
-    TArray<FPhysicsConstraintProfileHandle> ProfileHandles;
-    FConstraintProfileProperties DefaultProfile;
-};
-
-class UPhysicsFieldComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsFieldComponent");
 };
 
 class UPhysicsHandleComponent : public UActorComponent
@@ -26426,72 +26571,16 @@ public:
     void GetTargetLocationAndRotation(FVector& TargetLocation, FRotator& TargetRotation) const;
 };
 
-class UPhysicsSettings : public UPhysicsSettingsCore
+class APhysicsThruster : public ARigidBodyBase
 {
 public:
-    UE_CLASS("/Script/Engine", "PhysicsSettings");
-    FRigidBodyErrorCorrection PhysicErrorCorrection;
-    TEnum<ESettingsLockedAxis> LockedAxis;
-    TEnum<ESettingsDOF> DefaultDegreesOfFreedom;
-    bool bSuppressFaceRemapTable;
-    bool bSupportUVFromHitResults;
-    bool bDisableActiveActors;
-    bool bDisableKinematicStaticPairs;
-    bool bDisableKinematicKinematicPairs;
-    bool bDisableCCD;
-    bool bEnableEnhancedDeterminism;
-    float AnimPhysicsMinDeltaTime;
-    bool bSimulateAnimPhysicsAfterReset;
-    float MaxPhysicsDeltaTime;
-    bool bSubstepping;
-    bool bSubsteppingAsync;
-    float MaxSubstepDeltaTime;
-    int MaxSubsteps;
-    float SyncSceneSmoothingFactor;
-    float InitialAverageFrameRate;
-    int PhysXTreeRebuildRate;
-    TArray<FPhysicalSurfaceName> PhysicalSurfaces;
-    FBroadphaseSettings DefaultBroadphaseSettings;
-    float MinDeltaVelocityForHitEvents;
-    FChaosPhysicsSettings ChaosSettings;
-};
-
-class UPhysicsSpringComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsSpringComponent");
-    float SpringStiffness;
-    float SpringDamping;
-    float SpringLengthAtRest;
-    float SpringRadius;
-    TEnum<ECollisionChannel> SpringChannel;
-    bool bIgnoreSelf;
-    UE_READONLY float SpringCompression;
-    UE_PURE float GetNormalizedCompressionScalar() const;
-    UE_PURE FVector GetSpringCurrentEndPoint() const;
-    UE_PURE FVector GetSpringDirection() const;
-    UE_PURE FVector GetSpringRestingPoint() const;
-};
-
-class UPhysicsThrusterComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PhysicsThrusterComponent");
-    float ThrustStrength;
-};
-
-class APlanarReflection : public ASceneCapture
-{
-public:
-    UE_CLASS("/Script/Engine", "PlanarReflection");
-    UE_READONLY class UPlanarReflectionComponent* PlanarReflectionComponent;
-    bool bShowPreviewPlane;
-    void OnInterpToggle(bool bEnable);
+    UE_CLASS("/Script/Engine", "PhysicsThruster");
+    UE_READONLY class UPhysicsThrusterComponent* ThrusterComponent;
 private:
     struct UeMarkers
     {
-        static constexpr const char* PlanarReflectionComponent__UeSubobject = "NewPlanarReflectionComponent /Script/Engine.PlanarReflectionComponent";
-        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
+        static constexpr const char* RootComponent__UeSubobject = "Thruster0 /Script/Engine.PhysicsThrusterComponent";
+        static constexpr const char* ThrusterComponent__UeSubobject = "Thruster0 /Script/Engine.PhysicsThrusterComponent";
     };
 };
 
@@ -26526,15 +26615,6 @@ private:
     };
 };
 
-class UPlaneReflectionCaptureComponent : public UReflectionCaptureComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "PlaneReflectionCaptureComponent");
-    float InfluenceRadiusScale;
-    class UDrawSphereComponent* PreviewInfluenceRadius;
-    class UBoxComponent* PreviewCaptureBox;
-};
-
 class UPlatformEventsComponent : public UActorComponent
 {
 public:
@@ -26552,36 +26632,22 @@ private:
     };
 };
 
-class UPlatformInterfaceWebResponse : public UObject
+class UPlayerInput : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "PlatformInterfaceWebResponse");
-    FString OriginalURL;
-    int ResponseCode;
-    int Tag;
-    FString StringResponse;
-    TArray<uint8> BinaryResponse;
-    void GetHeader(int HeaderIndex, FString& Header, FString& Value);
-    FString GetHeaderValue(FString HeaderName);
-    int GetNumHeaders();
-};
-
-class APlayerStartPIE : public APlayerStart
-{
-public:
-    UE_CLASS("/Script/Engine", "PlayerStartPIE");
+    UE_CLASS("/Script/Engine", "PlayerInput");
+    TArray<FKeyBind> DebugExecBindings;
+    TArray<FName> InvertedAxis;
+    void ClearSmoothing();
+    void InvertAxis(FName AxisName);
+    void InvertAxisKey(FKey AxisKey);
+    void SetBind(FName BindName, FString Command);
+    void SetMouseSensitivity(float Sensitivity);
 private:
     struct UeMarkers
     {
-        static constexpr const char* CapsuleComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
-        static constexpr const char* RootComponent__UeSubobject = "CollisionCapsule /Script/Engine.CapsuleComponent";
+        static constexpr const char* UeClassTail = "0x0000000c /Script/Engine.PlayerController Input";
     };
-};
-
-class UPluginCommandlet : public UCommandlet
-{
-public:
-    UE_CLASS("/Script/Engine", "PluginCommandlet");
 };
 
 class APointLight : public ALight
@@ -26600,35 +26666,10 @@ private:
     };
 };
 
-class UStringTable : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "StringTable");
-};
-
 class UPolys : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "Polys");
-};
-
-class UPoseAsset : public UAnimationAsset
-{
-public:
-    UE_CLASS("/Script/Engine", "PoseAsset");
-    FPoseDataContainer PoseContainer;
-    bool bAdditivePose;
-    int BasePoseIndex;
-    FName RetargetSource;
-    TArray<FTransform> RetargetSourceAssetReferencePose;
-};
-
-class UPoseWatch : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "PoseWatch");
-    class UEdGraphNode* Node;
-    FColor PoseWatchColour;
 };
 
 class UPostProcessComponent : public USceneComponent
@@ -26663,58 +26704,6 @@ private:
     };
 };
 
-class APrecomputedVisibilityOverrideVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "PrecomputedVisibilityOverrideVolume");
-    TArray<class AActor*> OverrideVisibleActors;
-    TArray<class AActor*> OverrideInvisibleActors;
-    TArray<FName> OverrideInvisibleLevels;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class APrecomputedVisibilityVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/Engine", "PrecomputedVisibilityVolume");
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
-class IPreviewCollectionInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "PreviewCollectionInterface");
-};
-
-class UPrimaryAssetLabel : public UPrimaryDataAsset
-{
-public:
-    UE_CLASS("/Script/Engine", "PrimaryAssetLabel");
-    FPrimaryAssetRules Rules;
-    bool bLabelAssetsInMyDirectory;
-    bool bIsRuntimeLabel;
-    TArray<TSoftObjectPtr<class UObject>> ExplicitAssets;
-    TArray<TSoftClassPtr<class UClass>> ExplicitBlueprints;
-    FCollectionReference AssetCollection;
-};
-
-class UProxyLODMeshSimplificationSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "ProxyLODMeshSimplificationSettings");
-    FName ProxyLODMeshReductionModuleName;
-};
-
 class ARadialForceActor : public ARigidBodyBase
 {
 public:
@@ -26732,176 +26721,6 @@ private:
     };
 };
 
-class URadialForceComponent : public USceneComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "RadialForceComponent");
-    float Radius;
-    TEnum<ERadialImpulseFalloff> Falloff;
-    float ImpulseStrength;
-    bool bImpulseVelChange;
-    bool bIgnoreOwningActor;
-    float ForceStrength;
-    float DestructibleDamage;
-    TArray<EObjectTypeQuery> ObjectTypesToAffect;
-    void AddObjectTypeToAffect(TEnum<EObjectTypeQuery> ObjectType);
-    void FireImpulse();
-    void RemoveObjectTypeToAffect(TEnum<EObjectTypeQuery> ObjectType);
-};
-
-class ARectLight : public ALight
-{
-public:
-    UE_CLASS("/Script/Engine", "RectLight");
-    UE_READONLY class URectLightComponent* RectLightComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* LightComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
-        static constexpr const char* RectLightComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
-        static constexpr const char* RootComponent__UeSubobject = "LightComponent0 /Script/Engine.RectLightComponent";
-    };
-};
-
-class URectLightComponent : public ULocalLightComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "RectLightComponent");
-    UE_READONLY float SourceWidth;
-    UE_READONLY float SourceHeight;
-    UE_READONLY float BarnDoorAngle;
-    UE_READONLY float BarnDoorLength;
-    UE_READONLY class UTexture* SourceTexture;
-    void SetBarnDoorAngle(float NewValue);
-    void SetBarnDoorLength(float NewValue);
-    void SetSourceHeight(float NewValue);
-    void SetSourceTexture(class UTexture* bNewValue);
-    void SetSourceWidth(float bNewValue);
-};
-
-class URendererSettings : public UDeveloperSettings
-{
-public:
-    UE_CLASS("/Script/Engine", "RendererSettings");
-    bool bMobileDisableVertexFog;
-    int MaxMobileCascades;
-    TEnum<EMobileMSAASampleCount> MobileMSAASampleCount;
-    bool bMobileAllowDitheredLODTransition;
-    bool bMobileAllowSoftwareOcclusionCulling;
-    bool bMobileVirtualTextures;
-    bool bDiscardUnusedQualityLevels;
-    bool bOcclusionCulling;
-    float MinScreenRadiusForLights;
-    float MinScreenRadiusForEarlyZPass;
-    float MinScreenRadiusForCSMdepth;
-    bool bPrecomputedVisibilityWarning;
-    bool bTextureStreaming;
-    bool bUseDXT5NormalMaps;
-    bool bVirtualTextures;
-    bool bVirtualTextureEnableAutoImport;
-    bool bVirtualTexturedLightmaps;
-    uint32 VirtualTextureTileSize;
-    uint32 VirtualTextureTileBorderSize;
-    uint32 VirtualTextureFeedbackFactor;
-    bool bVirtualTextureEnableCompressZlib;
-    bool bVirtualTextureEnableCompressCrunch;
-    bool bClearCoatEnableSecondNormal;
-    int ReflectionCaptureResolution;
-    bool bReflectionCaptureCompression;
-    bool ReflectionEnvironmentLightmapMixBasedOnRoughness;
-    bool bForwardShading;
-    bool bVertexFoggingForOpaque;
-    bool bAllowStaticLighting;
-    bool bUseNormalMapsForStaticLighting;
-    bool bGenerateMeshDistanceFields;
-    bool bEightBitMeshDistanceFields;
-    bool bGenerateLandscapeGIData;
-    bool bCompressMeshDistanceFields;
-    float TessellationAdaptivePixelsPerTriangle;
-    bool bSeparateTranslucency;
-    TEnum<ETranslucentSortPolicy> TranslucentSortPolicy;
-    FVector TranslucentSortAxis;
-    TEnum<EFixedFoveationLevels> HMDFixedFoveationLevel;
-    TEnum<ECustomDepthStencil> CustomDepthStencil;
-    bool bCustomDepthTaaJitter;
-    TEnum<EAlphaChannelMode> bEnableAlphaChannelInPostProcessing;
-    bool bDefaultFeatureBloom;
-    bool bDefaultFeatureAmbientOcclusion;
-    bool bDefaultFeatureAmbientOcclusionStaticFraction;
-    bool bDefaultFeatureAutoExposure;
-    TEnum<EAutoExposureMethodUI> DefaultFeatureAutoExposure;
-    float DefaultFeatureAutoExposureBias;
-    bool bExtendDefaultLuminanceRangeInAutoExposureSettings;
-    bool bUsePreExposure;
-    bool bEnablePreExposureOnlyInTheEditor;
-    bool bDefaultFeatureMotionBlur;
-    bool bDefaultFeatureLensFlare;
-    bool bTemporalUpsampling;
-    bool bSSGI;
-    TEnum<EAntiAliasingMethod> DefaultFeatureAntiAliasing;
-    TEnum<ELightUnits> DefaultLightUnits;
-    TEnum<EDefaultBackBufferPixelFormat> DefaultBackBufferPixelFormat;
-    bool bRenderUnbuiltPreviewShadowsInGame;
-    bool bStencilForLODDither;
-    TEnum<EEarlyZPass> EarlyZPass;
-    bool bEarlyZPassOnlyMaterialMasking;
-    bool bDBuffer;
-    TEnum<EClearSceneOptions> ClearSceneMethod;
-    bool bBasePassOutputsVelocity;
-    bool bVertexDeformationOutputsVelocity;
-    bool bSelectiveBasePassOutputs;
-    bool bDefaultParticleCutouts;
-    int GPUSimulationTextureSizeX;
-    int GPUSimulationTextureSizeY;
-    bool bGlobalClipPlane;
-    TEnum<EGBufferFormat> GBufferFormat;
-    bool bUseGPUMorphTargets;
-    bool bNvidiaAftermathEnabled;
-    bool bMultiView;
-    bool bMobilePostProcessing;
-    bool bMobileMultiView;
-    bool bMobileUseHWsRGBEncoding;
-    bool bRoundRobinOcclusion;
-    bool bODSCapture;
-    bool bMeshStreaming;
-    float WireframeCullThreshold;
-    bool bEnableRayTracing;
-    bool bEnableRayTracingTextureLOD;
-    bool bSupportStationarySkylight;
-    bool bSupportLowQualityLightmaps;
-    bool bSupportPointLightWholeSceneShadows;
-    bool bSupportAtmosphericFog;
-    bool bSupportSkyAtmosphere;
-    bool bSupportSkyAtmosphereAffectsHeightFog;
-    bool bSupportSkinCacheShaders;
-    TEnum<ESkinCacheDefaultBehavior> DefaultSkinCacheBehavior;
-    float SkinCacheSceneMemoryLimitInMB;
-    bool bMobileEnableStaticAndCSMShadowReceivers;
-    bool bMobileEnableMovableLightCSMShaderCulling;
-    bool bMobileAllowDistanceFieldShadows;
-    bool bMobileAllowMovableDirectionalLights;
-    uint32 MobileNumDynamicPointLights;
-    bool bMobileDynamicPointLightsUseStaticBranch;
-    bool bMobileAllowMovableSpotlights;
-    bool bMobileAllowMovableSpotlightShadows;
-    bool bSupport16BitBoneIndex;
-    bool bGPUSkinLimit2BoneInfluences;
-    bool bSupportDepthOnlyIndexBuffers;
-    bool bSupportReversedIndexBuffers;
-    bool bLPV;
-    bool bMobileAmbientOcclusion;
-    bool bUseUnlimitedBoneInfluences;
-    int UnlimitedBonInfluencesThreshold;
-    FPerPlatformInt MaxSkinBones;
-    TEnum<EMobilePlanarReflectionMode> MobilePlanarReflectionMode;
-    bool bMobileSupportsGen4TAA;
-    FPerPlatformBool bStreamSkeletalMeshLODs;
-    FPerPlatformBool bDiscardSkeletalMeshOptionalLODs;
-    FSoftObjectPath VisualizeCalibrationColorMaterialPath;
-    FSoftObjectPath VisualizeCalibrationCustomMaterialPath;
-    FSoftObjectPath VisualizeCalibrationGrayscaleMaterialPath;
-};
-
 class URendererOverrideSettings : public UDeveloperSettings
 {
 public:
@@ -26910,73 +26729,12 @@ public:
     bool bForceRecomputeTangents;
 };
 
-class UReplayNetConnection : public UNetConnection
-{
-public:
-    UE_CLASS("/Script/Engine", "ReplayNetConnection");
-};
-
-class UReplaySubsystem : public UGameInstanceSubsystem
-{
-public:
-    UE_CLASS("/Script/Engine", "ReplaySubsystem");
-    bool bLoadDefaultMapOnStop;
-    static UReplaySubsystem* Get(class UObject* WorldContextObject = nullptr);
-};
-
-class UReplicationDriver : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ReplicationDriver");
-};
-
-class UReplicationConnectionDriver : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ReplicationConnectionDriver");
-};
-
-class UReporterGraph : public UReporterBase
-{
-public:
-    UE_CLASS("/Script/Engine", "ReporterGraph");
-};
-
-class UReverbEffect : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "ReverbEffect");
-    bool bBypassEarlyReflections;
-    float ReflectionsDelay;
-    float GainHF;
-    float ReflectionsGain;
-    bool bBypassLateReflections;
-    float LateDelay;
-    float DecayTime;
-    float Density;
-    float Diffusion;
-    float AirAbsorptionGainHF;
-    float DecayHFRatio;
-    float LateGain;
-    float Gain;
-    float RoomRolloffFactor;
-};
-
 class URig : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "Rig");
     TArray<FTransformBase> TransformBases;
     TArray<FNode> Nodes;
-};
-
-class URotatingMovementComponent : public UMovementComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "RotatingMovementComponent");
-    FRotator RotationRate;
-    FVector PivotTranslation;
-    bool bRotationInLocalSpace;
 };
 
 class URuntimeOptionsBase : public UObject
@@ -27010,12 +26768,6 @@ public:
     UE_PURE int GetTileSize() const;
 };
 
-class USplineMetadata : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SplineMetadata");
-};
-
 class URuntimeVirtualTextureComponent : public USceneComponent
 {
 public:
@@ -27036,90 +26788,10 @@ public:
     void Invalidate(const FBoxSphereBounds& WorldBounds);
 };
 
-class ARuntimeVirtualTextureVolume : public AActor
-{
-public:
-    UE_CLASS("/Script/Engine", "RuntimeVirtualTextureVolume");
-    UE_READONLY class URuntimeVirtualTextureComponent* VirtualTextureComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "VirtualTextureComponent /Script/Engine.RuntimeVirtualTextureComponent";
-        static constexpr const char* VirtualTextureComponent__UeSubobject = "VirtualTextureComponent /Script/Engine.RuntimeVirtualTextureComponent";
-    };
-};
-
-class IRVOAvoidanceInterface
-{
-public:
-    UE_CLASS("/Script/Engine", "RVOAvoidanceInterface");
-};
-
 class UScene : public UObject
 {
 public:
     UE_CLASS("/Script/Engine", "Scene");
-};
-
-class UVectorFieldComponent : public UPrimitiveComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "VectorFieldComponent");
-    class UVectorField* VectorField;
-    float Intensity;
-    float Tightness;
-    bool bPreviewVectorField;
-    void SetIntensity(float NewIntensity);
-};
-
-class USceneCaptureComponentCube : public USceneCaptureComponent
-{
-public:
-    UE_CLASS("/Script/Engine", "SceneCaptureComponentCube");
-    class UTextureRenderTargetCube* TextureTarget;
-    bool bCaptureRotation;
-    class UTextureRenderTargetCube* TextureTargetLeft;
-    class UTextureRenderTargetCube* TextureTargetRight;
-    class UTextureRenderTarget2D* TextureTargetODS;
-    float IPD;
-    void CaptureScene();
-};
-
-class ASceneCaptureCube : public ASceneCapture
-{
-public:
-    UE_CLASS("/Script/Engine", "SceneCaptureCube");
-    UE_READONLY class USceneCaptureComponentCube* CaptureComponentCube;
-    void OnInterpToggle(bool bEnable);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* CaptureComponentCube__UeSubobject = "NewSceneCaptureComponentCube /Script/Engine.SceneCaptureComponentCube";
-        static constexpr const char* SceneComponent__UeSubobject = "SceneComponent /Script/Engine.SceneComponent";
-    };
-};
-
-class USCS_Node : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "SCS_Node");
-    class UClass* ComponentClass;
-    class UActorComponent* ComponentTemplate;
-    FBlueprintCookedComponentInstancingData CookedComponentInstancingData;
-    FName AttachToName;
-    FName ParentComponentOrVariableName;
-    FName ParentComponentOwnerClassName;
-    bool bIsParentComponentNative;
-    TArray<class USCS_Node*> ChildNodes;
-    TArray<FBPVariableMetaDataEntry> MetaDataArray;
-    FGuid VariableGuid;
-    FName InternalVariableName;
-};
-
-class USelection : public UObject
-{
-public:
-    UE_CLASS("/Script/Engine", "Selection");
 };
 
 class AServerStatReplicator : public AInfo
@@ -27296,21 +26968,105 @@ public:
     UE_PURE int NumSockets() const;
 };
 
-class USoundNodeDelay : public USoundNode
+class USkeletalMeshEditorData : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeDelay");
-    float DelayMin;
-    float DelayMax;
+    UE_CLASS("/Script/Engine", "SkeletalMeshEditorData");
 };
 
-class USoundNodeDoppler : public USoundNode
+class USkeletalMeshSocket : public UObject
 {
 public:
-    UE_CLASS("/Script/Engine", "SoundNodeDoppler");
-    float DopplerIntensity;
-    bool bUseSmoothing;
-    float SmoothingInterpSpeed;
+    UE_CLASS("/Script/Engine", "SkeletalMeshSocket");
+    UE_READONLY FName SocketName;
+    UE_READONLY FName BoneName;
+    UE_READONLY FVector RelativeLocation;
+    UE_READONLY FRotator RelativeRotation;
+    UE_READONLY FVector RelativeScale;
+    UE_READONLY bool bForceAlwaysAnimated;
+    void InitializeSocketFromLocation(class USkeletalMeshComponent* SkelComp, FVector WorldLocation, FVector WorldNormal);
+    UE_PURE FVector GetSocketLocation(class USkeletalMeshComponent* SkelComp) const;
+};
+
+class USkyAtmosphereComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SkyAtmosphereComponent");
+    UE_READONLY TEnum<ESkyAtmosphereTransformMode> TransformMode;
+    UE_READONLY float BottomRadius;
+    UE_READONLY FColor GroundAlbedo;
+    UE_READONLY float AtmosphereHeight;
+    UE_READONLY float MultiScatteringFactor;
+    UE_READONLY float TraceSampleCountScale;
+    UE_READONLY float RayleighScatteringScale;
+    UE_READONLY FLinearColor RayleighScattering;
+    UE_READONLY float RayleighExponentialDistribution;
+    UE_READONLY float MieScatteringScale;
+    UE_READONLY FLinearColor MieScattering;
+    UE_READONLY float MieAbsorptionScale;
+    UE_READONLY FLinearColor MieAbsorption;
+    UE_READONLY float MieAnisotropy;
+    UE_READONLY float MieExponentialDistribution;
+    UE_READONLY float OtherAbsorptionScale;
+    UE_READONLY FLinearColor OtherAbsorption;
+    UE_READONLY FTentDistribution OtherTentDistribution;
+    UE_READONLY FLinearColor SkyLuminanceFactor;
+    UE_READONLY float AerialPespectiveViewDistanceScale;
+    UE_READONLY float HeightFogContribution;
+    UE_READONLY float TransmittanceMinLightElevationAngle;
+    UE_READONLY float AerialPerspectiveStartDepth;
+    FGuid bStaticLightingBuiltGUID;
+    FLinearColor GetAtmosphereTransmitanceOnGroundAtPlanetTop(class UDirectionalLightComponent* DirectionalLight);
+    void OverrideAtmosphereLightDirection(int AtmosphereLightIndex, const FVector& LightDirection);
+    void SetAerialPespectiveViewDistanceScale(float NewValue);
+    void SetAtmosphereHeight(float NewValue);
+    void SetHeightFogContribution(float NewValue);
+    void SetMieAbsorption(FLinearColor NewValue);
+    void SetMieAbsorptionScale(float NewValue);
+    void SetMieAnisotropy(float NewValue);
+    void SetMieExponentialDistribution(float NewValue);
+    void SetMieScattering(FLinearColor NewValue);
+    void SetMieScatteringScale(float NewValue);
+    void SetMultiScatteringFactor(float NewValue);
+    void SetOtherAbsorption(FLinearColor NewValue);
+    void SetOtherAbsorptionScale(float NewValue);
+    void SetRayleighExponentialDistribution(float NewValue);
+    void SetRayleighScattering(FLinearColor NewValue);
+    void SetRayleighScatteringScale(float NewValue);
+    void SetSkyLuminanceFactor(FLinearColor NewValue);
+};
+
+class USoundClass : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundClass");
+    UE_READONLY FSoundClassProperties Properties;
+    UE_READONLY TArray<class USoundClass*> ChildClasses;
+    UE_READONLY TArray<FPassiveSoundMixModifier> PassiveSoundMixModifiers;
+    UE_READONLY class USoundClass* ParentClass;
+};
+
+class USoundNodeAttenuation : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeAttenuation");
+    class USoundAttenuation* AttenuationSettings;
+    FSoundAttenuationSettings AttenuationOverrides;
+    bool bOverrideAttenuation;
+};
+
+class USoundNodeConcatenator : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeConcatenator");
+    TArray<float> InputVolume;
+};
+
+class USoundNodeGroupControl : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeGroupControl");
+    TArray<int> GroupSizes;
 };
 
 class USoundNodeMature : public USoundNode
@@ -27319,44 +27075,112 @@ public:
     UE_CLASS("/Script/Engine", "SoundNodeMature");
 };
 
-class ASplineMeshActor : public AActor
+class USoundNodeModulator : public USoundNode
 {
 public:
-    UE_CLASS("/Script/Engine", "SplineMeshActor");
-    UE_READONLY class USplineMeshComponent* SplineMeshComponent;
+    UE_CLASS("/Script/Engine", "SoundNodeModulator");
+    float PitchMin;
+    float PitchMax;
+    float VolumeMin;
+    float VolumeMax;
+};
+
+class USoundNodeModulatorContinuous : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeModulatorContinuous");
+    FModulatorContinuousParams PitchModulationParams;
+    FModulatorContinuousParams VolumeModulationParams;
+};
+
+class USoundNodeRandom : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeRandom");
+    TArray<float> Weights;
+    TArray<bool> HasBeenUsed;
+    int NumRandomUsed;
+    int PreselectAtLevelLoad;
+    bool bShouldExcludeFromBranchCulling;
+    bool bSoundCueExcludedFromBranchCulling;
+    bool bRandomizeWithoutReplacement;
+};
+
+class USoundNodeSoundClass : public USoundNode
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundNodeSoundClass");
+    class USoundClass* SoundClassOverride;
+};
+
+class USoundSourceBus : public USoundWave
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundSourceBus");
+    TEnum<ESourceBusChannels> SourceBusChannels;
+    float SourceBusDuration;
+    class UAudioBus* AudioBus;
+    bool bAutoDeactivateWhenSilent;
+};
+
+class USoundSubmix : public USoundSubmixWithParentBase
+{
+public:
+    UE_CLASS("/Script/Engine", "SoundSubmix");
+    UE_READONLY bool bMuteWhenBackgrounded;
+    UE_READONLY TArray<class USoundEffectSubmixPreset*> SubmixEffectChain;
+    class USoundfieldEncodingSettingsBase* AmbisonicsPluginSettings;
+    int EnvelopeFollowerAttackTime;
+    int EnvelopeFollowerReleaseTime;
+    TEnum<EGainParamMode> GainMode;
+    float OutputVolume;
+    float WetLevel;
+    float DryLevel;
+    FSoundModulationDestinationSettings OutputVolumeModulation;
+    FSoundModulationDestinationSettings WetLevelModulation;
+    FSoundModulationDestinationSettings DryLevelModulation;
+    TMulticastInlineDelegate<void(class USoundWave* ResultingSoundWave)> OnSubmixRecordedFileDone;
+    void AddEnvelopeFollowerDelegate(class UObject* WorldContextObject, TDelegate<void(TArray<float> Envelope)> OnSubmixEnvelopeBP);
+    void AddEnvelopeFollowerDelegate(TDelegate<void(TArray<float> Envelope)> OnSubmixEnvelopeBP);
+    void AddSpectralAnalysisDelegate(class UObject* WorldContextObject, const TArray<FSoundSubmixSpectralAnalysisBandSettings>& InBandSettings, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP, float UpdateRate, float DecibelNoiseFloor, bool bDoNormalize, bool bDoAutoRange, float AutoRangeAttackTime, float AutoRangeReleaseTime);
+    void AddSpectralAnalysisDelegate(const TArray<FSoundSubmixSpectralAnalysisBandSettings>& InBandSettings, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP, float UpdateRate, float DecibelNoiseFloor, bool bDoNormalize, bool bDoAutoRange, float AutoRangeAttackTime, float AutoRangeReleaseTime);
+    void RemoveSpectralAnalysisDelegate(class UObject* WorldContextObject, TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP);
+    void RemoveSpectralAnalysisDelegate(TDelegate<void(TArray<float> Magnitude)> OnSubmixSpectralAnalysisBP);
+    void SetSubmixOutputVolume(class UObject* WorldContextObject, float InOutputVolume);
+    void SetSubmixOutputVolume(float InOutputVolume);
+    void StartEnvelopeFollowing(class UObject* WorldContextObject);
+    void StartEnvelopeFollowing();
+    void StartRecordingOutput(class UObject* WorldContextObject, float ExpectedDuration);
+    void StartRecordingOutput(float ExpectedDuration);
+    void StartSpectralAnalysis(class UObject* WorldContextObject, TEnum<EFFTSize> FFTSize, TEnum<EFFTPeakInterpolationMethod> InterpolationMethod, TEnum<EFFTWindowType> WindowType, float HopSize, TEnum<EAudioSpectrumType> SpectrumType);
+    void StartSpectralAnalysis(TEnum<EFFTSize> FFTSize, TEnum<EFFTPeakInterpolationMethod> InterpolationMethod, TEnum<EFFTWindowType> WindowType, float HopSize, TEnum<EAudioSpectrumType> SpectrumType);
+    void StopEnvelopeFollowing(class UObject* WorldContextObject);
+    void StopEnvelopeFollowing();
+    void StopRecordingOutput(class UObject* WorldContextObject, TEnum<EAudioRecordingExportType> ExportType, FString Name_0, FString Path, class USoundWave* ExistingSoundWaveToOverwrite);
+    void StopRecordingOutput(TEnum<EAudioRecordingExportType> ExportType, FString Name_0, FString Path, class USoundWave* ExistingSoundWaveToOverwrite);
+    void StopSpectralAnalysis(class UObject* WorldContextObject);
+    void StopSpectralAnalysis();
 private:
     struct UeMarkers
     {
-        static constexpr const char* RootComponent__UeSubobject = "SplineMeshComponent0 /Script/Engine.SplineMeshComponent";
-        static constexpr const char* SplineMeshComponent__UeSubobject = "SplineMeshComponent0 /Script/Engine.SplineMeshComponent";
+        static constexpr const char* OnSubmixRecordedFileDone__UeDispatcher = "Assignable";
     };
 };
 
-class USpringArmComponent : public USceneComponent
+class USpectatorPawnMovement : public UFloatingPawnMovement
 {
 public:
-    UE_CLASS("/Script/Engine", "SpringArmComponent");
-    float TargetArmLength;
-    FVector SocketOffset;
-    FVector TargetOffset;
-    float ProbeSize;
-    TEnum<ECollisionChannel> ProbeChannel;
-    bool bDoCollisionTest;
-    bool bUsePawnControlRotation;
-    bool bInheritPitch;
-    bool bInheritYaw;
-    bool bInheritRoll;
-    bool bEnableCameraLag;
-    bool bEnableCameraRotationLag;
-    bool bUseCameraLagSubstepping;
-    bool bDrawDebugLagMarkers;
-    float CameraLagSpeed;
-    float CameraRotationLagSpeed;
-    float CameraLagMaxTimeStep;
-    float CameraLagMaxDistance;
-    UE_PURE FRotator GetTargetRotation() const;
-    UE_PURE FVector GetUnfixedCameraPosition() const;
-    UE_PURE bool IsCollisionFixApplied() const;
+    UE_CLASS("/Script/Engine", "SpectatorPawnMovement");
+    bool bIgnoreTimeDilation;
+};
+
+class USphereReflectionCaptureComponent : public UReflectionCaptureComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "SphereReflectionCaptureComponent");
+    float InfluenceRadius;
+    float CaptureDistanceScale;
+    class UDrawSphereComponent* PreviewInfluenceRadius;
 };
 
 class UStaticMesh : public UStreamableRenderAsset
@@ -27407,6 +27231,18 @@ public:
     UE_PURE TArray<FStaticMaterial> GetStaticMaterials() const;
 };
 
+class UStereoLayerShapeCylinder : public UStereoLayerShape
+{
+public:
+    UE_CLASS("/Script/Engine", "StereoLayerShapeCylinder");
+    UE_READONLY float Radius;
+    UE_READONLY float OverlayArc;
+    UE_READONLY int Height;
+    void SetHeight(int InHeight);
+    void SetOverlayArc(float InOverlayArc);
+    void SetRadius(float InRadius);
+};
+
 class UStereoLayerShapeEquirect : public UStereoLayerShape
 {
 public:
@@ -27420,6 +27256,65 @@ public:
     void SetEquirectProps(FEquirectProps InScaleBiases);
 };
 
+class UStereoLayerComponent : public USceneComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "StereoLayerComponent");
+    bool bLiveTexture;
+    bool bSupportsDepth;
+    bool bNoAlphaChannel;
+    UE_READONLY class UTexture* Texture;
+    UE_READONLY class UTexture* LeftTexture;
+    bool bQuadPreserveTextureRatio;
+    UE_READONLY FVector2D QuadSize;
+    UE_READONLY FBox2D UVRect;
+    float CylinderRadius;
+    float CylinderOverlayArc;
+    int CylinderHeight;
+    FEquirectProps EquirectProps;
+    UE_READONLY TEnum<EStereoLayerType> StereoLayerType;
+    TEnum<EStereoLayerShape> StereoLayerShape;
+    UE_READONLY class UStereoLayerShape* Shape;
+    UE_READONLY int Priority;
+    void MarkTextureForUpdate();
+    void SetEquirectProps(FEquirectProps InScaleBiases);
+    void SetLeftTexture(class UTexture* InTexture);
+    void SetPriority(int InPriority);
+    void SetQuadSize(FVector2D InQuadSize);
+    void SetTexture(class UTexture* InTexture);
+    void SetUVRect(FBox2D InUVRect);
+    UE_PURE class UTexture* GetLeftTexture() const;
+    UE_PURE int GetPriority() const;
+    UE_PURE FVector2D GetQuadSize() const;
+    UE_PURE class UTexture* GetTexture() const;
+    UE_PURE FBox2D GetUVRect() const;
+};
+
+class UStringTable : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "StringTable");
+};
+
+class USubsurfaceProfile : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SubsurfaceProfile");
+    FSubsurfaceProfileStruct Settings;
+};
+
+class USubUVAnimation : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "SubUVAnimation");
+    class UTexture2D* SubUVTexture;
+    int SubImages_Horizontal;
+    int SubImages_Vertical;
+    TEnum<ESubUVBoundingVertexCount> BoundingMode;
+    TEnum<EOpacitySourceMode> OpacitySourceMode;
+    float AlphaThreshold;
+};
+
 class ATargetPoint : public AActor
 {
 public:
@@ -27431,35 +27326,106 @@ private:
     };
 };
 
-class UTextureLightProfile : public UTexture2D
+class ATextRenderActor : public AActor
 {
 public:
-    UE_CLASS("/Script/Engine", "TextureLightProfile");
-    float Brightness;
-    float TextureMultiplier;
+    UE_CLASS("/Script/Engine", "TextRenderActor");
+    UE_READONLY class UTextRenderComponent* TextRender;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "NewTextRenderComponent /Script/Engine.TextRenderComponent";
+        static constexpr const char* TextRender__UeSubobject = "NewTextRenderComponent /Script/Engine.TextRenderComponent";
+    };
 };
 
-class UTimelineTemplate : public UObject
+class UTextRenderComponent : public UPrimitiveComponent
 {
 public:
-    UE_CLASS("/Script/Engine", "TimelineTemplate");
-    float TimelineLength;
-    TEnum<ETimelineLengthMode> LengthMode;
-    bool bAutoPlay;
-    bool bLoop;
-    bool bReplicated;
+    UE_CLASS("/Script/Engine", "TextRenderComponent");
+    UE_READONLY FText Text;
+    UE_READONLY class UMaterialInterface* TextMaterial;
+    UE_READONLY class UFont* Font;
+    UE_READONLY TEnum<EHorizTextAligment> HorizontalAlignment;
+    UE_READONLY TEnum<EVerticalTextAligment> VerticalAlignment;
+    UE_READONLY FColor TextRenderColor;
+    UE_READONLY float XScale;
+    UE_READONLY float YScale;
+    UE_READONLY float WorldSize;
+    float InvDefaultSize;
+    UE_READONLY float HorizSpacingAdjust;
+    UE_READONLY float VertSpacingAdjust;
+    UE_READONLY bool bAlwaysRenderAsText;
+    void K2_SetText(const FText& Value);
+    void SetFont(class UFont* Value);
+    void SetHorizontalAlignment(TEnum<EHorizTextAligment> Value);
+    void SetHorizSpacingAdjust(float Value);
+    void SetText(FString Value);
+    void SetTextMaterial(class UMaterialInterface* Material);
+    void SetTextRenderColor(FColor Value);
+    void SetVerticalAlignment(TEnum<EVerticalTextAligment> Value);
+    void SetVertSpacingAdjust(float Value);
+    void SetWorldSize(float Value);
+    void SetXScale(float Value);
+    void SetYScale(float Value);
+    UE_PURE FVector GetTextLocalSize() const;
+    UE_PURE FVector GetTextWorldSize() const;
+};
+
+class UTextureMipDataProviderFactory : public UAssetUserData
+{
+public:
+    UE_CLASS("/Script/Engine", "TextureMipDataProviderFactory");
+};
+
+class UTimelineComponent : public UActorComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "TimelineComponent");
+    FTimeline TheTimeline;
     bool bIgnoreTimeDilation;
-    TArray<FTTEventTrack> EventTracks;
-    TArray<FTTFloatTrack> FloatTracks;
-    TArray<FTTVectorTrack> VectorTracks;
-    TArray<FTTLinearColorTrack> LinearColorTracks;
-    TArray<FBPVariableMetaDataEntry> MetaDataArray;
-    FGuid TimelineGuid;
-    TEnum<ETickingGroup> TimelineTickGroup;
-    FName VariableName;
-    FName DirectionPropertyName;
-    FName UpdateFunctionName;
-    FName FinishedFunctionName;
+    void OnRep_Timeline();
+    void Play();
+    void PlayFromStart();
+    void Reverse();
+    void ReverseFromEnd();
+    void SetFloatCurve(class UCurveFloat* NewFloatCurve, FName FloatTrackName);
+    void SetIgnoreTimeDilation(bool bNewIgnoreTimeDilation);
+    void SetLinearColorCurve(class UCurveLinearColor* NewLinearColorCurve, FName LinearColorTrackName);
+    void SetLooping(bool bNewLooping);
+    void SetNewTime(float newTime);
+    void SetPlaybackPosition(float NewPosition, bool bFireEvents, bool bFireUpdate);
+    void SetPlayRate(float NewRate);
+    void SetTimelineLength(float NewLength);
+    void SetTimelineLengthMode(TEnum<ETimelineLengthMode> NewLengthMode);
+    void SetVectorCurve(class UCurveVector* NewVectorCurve, FName VectorTrackName);
+    void Stop();
+    UE_PURE bool GetIgnoreTimeDilation() const;
+    UE_PURE float GetPlaybackPosition() const;
+    UE_PURE float GetPlayRate() const;
+    UE_PURE float GetTimelineLength() const;
+    UE_PURE bool IsLooping() const;
+    UE_PURE bool IsPlaying() const;
+    UE_PURE bool IsReversing() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* TheTimeline__Replicated = "OnRep_Timeline:";
+    };
+};
+
+class UTouchInterface : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "TouchInterface");
+    TArray<FTouchInputControl> Controls;
+    float ActiveOpacity;
+    float InactiveOpacity;
+    float TimeUntilDeactive;
+    float TimeUntilReset;
+    float ActivationDelay;
+    bool bPreventRecenter;
+    float StartupDelay;
 };
 
 class ATriggerVolume : public AVolume
@@ -27474,17 +27440,11 @@ private:
     };
 };
 
-class UTwitterIntegrationBase : public UPlatformInterfaceBase
+class UUserDefinedEnum : public UEnum
 {
 public:
-    UE_CLASS("/Script/Engine", "TwitterIntegrationBase");
-    bool AuthorizeAccounts();
-    bool CanShowTweetUI();
-    FString GetAccountName(int AccountIndex);
-    int GetNumAccounts();
-    void Init();
-    bool ShowTweetUI(FString InitialMessage, FString URL, FString Picture);
-    bool TwitterRequest(FString URL, const TArray<FString>& ParamKeysAndValues, TEnum<ETwitterRequestMethod> RequestMethod, int AccountIndex);
+    UE_CLASS("/Script/Engine", "UserDefinedEnum");
+    TMap<FName, FText> DisplayNameMap;
 };
 
 class UUserInterfaceSettings : public UDeveloperSettings
@@ -27513,33 +27473,74 @@ public:
     class UDPICustomScalingRule* CustomScalingRule;
 };
 
+class UVectorFieldComponent : public UPrimitiveComponent
+{
+public:
+    UE_CLASS("/Script/Engine", "VectorFieldComponent");
+    class UVectorField* VectorField;
+    float Intensity;
+    float Tightness;
+    bool bPreviewVectorField;
+    void SetIntensity(float NewIntensity);
+};
+
+class UVectorFieldStatic : public UVectorField
+{
+public:
+    UE_CLASS("/Script/Engine", "VectorFieldStatic");
+    int SizeX;
+    int SizeY;
+    int SizeZ;
+    bool bAllowCPUAccess;
+};
+
 class ULightMapVirtualTexture : public UVirtualTexture
 {
 public:
     UE_CLASS("/Script/Engine", "LightMapVirtualTexture");
 };
 
-class AVolumetricCloud : public AInfo
+class UVirtualTexture2D : public UTexture2D
 {
 public:
-    UE_CLASS("/Script/Engine", "VolumetricCloud");
-    UE_READONLY class UVolumetricCloudComponent* VolumetricCloudComponent;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "VolumetricCloudComponent /Script/Engine.VolumetricCloudComponent";
-        static constexpr const char* VolumetricCloudComponent__UeSubobject = "VolumetricCloudComponent /Script/Engine.VolumetricCloudComponent";
-    };
+    UE_CLASS("/Script/Engine", "VirtualTexture2D");
+    FVirtualTextureBuildSettings Settings;
+    bool bContinuousUpdate;
+    bool bSinglePhysicalSpace;
+};
+
+class UVirtualTextureBuilder : public UObject
+{
+public:
+    UE_CLASS("/Script/Engine", "VirtualTextureBuilder");
+    UE_READONLY class UVirtualTexture2D* Texture;
+    uint64 BuildHash;
+};
+
+class UVisualLoggerKismetLibrary : public UBlueprintFunctionLibrary
+{
+public:
+    UE_CLASS("/Script/Engine", "VisualLoggerKismetLibrary");
+    static void EnableRecording(bool bEnabled);
+    static void LogBox(class UObject* WorldContextObject, FBox BoxShape, FString Text, FLinearColor ObjectColor, FName LogCategory, bool bAddToMessageLog);
+    static void LogBox(FBox BoxShape, FString Text, FLinearColor ObjectColor, FName LogCategory, bool bAddToMessageLog);
+    static void LogLocation(class UObject* WorldContextObject, FVector Location, FString Text, FLinearColor ObjectColor, float Radius, FName LogCategory, bool bAddToMessageLog);
+    static void LogLocation(FVector Location, FString Text, FLinearColor ObjectColor, float Radius, FName LogCategory, bool bAddToMessageLog);
+    static void LogSegment(class UObject* WorldContextObject, FVector SegmentStart, FVector SegmentEnd, FString Text, FLinearColor ObjectColor, float Thickness, FName CategoryName, bool bAddToMessageLog);
+    static void LogSegment(FVector SegmentStart, FVector SegmentEnd, FString Text, FLinearColor ObjectColor, float Thickness, FName CategoryName, bool bAddToMessageLog);
+    static void LogText(class UObject* WorldContextObject, FString Text, FName LogCategory, bool bAddToMessageLog);
+    static void LogText(FString Text, FName LogCategory, bool bAddToMessageLog);
+    static void RedirectVislog(class UObject* SourceOwner, class UObject* DestinationOwner);
 };
 
 /* Each subsystem's Get: the USubsystemBlueprintLibrary getter for its kind, as the editor's Get node. */
 inline UTickableWorldSubsystem* UTickableWorldSubsystem::Get(class UObject* WorldContextObject) { return (UTickableWorldSubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UTickableWorldSubsystem::StaticClass()); }
 inline UDataDrivenCVarEngineSubsystem* UDataDrivenCVarEngineSubsystem::Get() { return (UDataDrivenCVarEngineSubsystem*)USubsystemBlueprintLibrary::GetEngineSubsystem(UDataDrivenCVarEngineSubsystem::StaticClass()); }
 inline UHLODEngineSubsystem* UHLODEngineSubsystem::Get() { return (UHLODEngineSubsystem*)USubsystemBlueprintLibrary::GetEngineSubsystem(UHLODEngineSubsystem::StaticClass()); }
-inline UAutoDestroySubsystem* UAutoDestroySubsystem::Get(class UObject* WorldContextObject) { return (UAutoDestroySubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UAutoDestroySubsystem::StaticClass()); }
-inline UViewportStatsSubsystem* UViewportStatsSubsystem::Get(class UObject* WorldContextObject) { return (UViewportStatsSubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UViewportStatsSubsystem::StaticClass()); }
-inline UObjectTraceWorldSubsystem* UObjectTraceWorldSubsystem::Get(class UObject* WorldContextObject) { return (UObjectTraceWorldSubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UObjectTraceWorldSubsystem::StaticClass()); }
 inline UReplaySubsystem* UReplaySubsystem::Get(class UObject* WorldContextObject) { return (UReplaySubsystem*)USubsystemBlueprintLibrary::GetGameInstanceSubsystem(WorldContextObject, UReplaySubsystem::StaticClass()); }
+inline UAutoDestroySubsystem* UAutoDestroySubsystem::Get(class UObject* WorldContextObject) { return (UAutoDestroySubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UAutoDestroySubsystem::StaticClass()); }
+inline UObjectTraceWorldSubsystem* UObjectTraceWorldSubsystem::Get(class UObject* WorldContextObject) { return (UObjectTraceWorldSubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UObjectTraceWorldSubsystem::StaticClass()); }
+inline UViewportStatsSubsystem* UViewportStatsSubsystem::Get(class UObject* WorldContextObject) { return (UViewportStatsSubsystem*)USubsystemBlueprintLibrary::GetWorldSubsystem(WorldContextObject, UViewportStatsSubsystem::StaticClass()); }
 
 /* What a method above forwards to (its __UeForward), the object first. */
 inline void USceneComponent_SetupAttachment(class USceneComponent* Child, class USceneComponent* InParent,

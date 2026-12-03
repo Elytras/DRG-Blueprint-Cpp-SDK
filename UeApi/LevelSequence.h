@@ -130,19 +130,10 @@ public:
     UE_PURE class UObject* FindMetaDataByClass(TSubclassOf<class UObject> InClass) const;
 };
 
-class ULevelSequenceBurnIn : public UUserWidget
+class ULevelSequenceBurnInInitSettings : public UObject
 {
 public:
-    UE_CLASS("/Script/LevelSequence", "LevelSequenceBurnIn");
-    UE_READONLY FLevelSequencePlayerSnapshot FrameInformation;
-    UE_READONLY class ALevelSequenceActor* LevelSequenceActor;
-    void SetSettings(class UObject* InSettings);
-    TSubclassOf<class ULevelSequenceBurnInInitSettings> GetSettingsClass() const;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* UeClassTail = "0x00a00000 /Script/CoreUObject.Object Engine";
-    };
+    UE_CLASS("/Script/LevelSequence", "LevelSequenceBurnInInitSettings");
 };
 
 class UAnimSequenceLevelSequenceLink : public UAssetUserData
@@ -165,12 +156,6 @@ class ILevelSequenceMetaData
 {
 public:
     UE_CLASS("/Script/LevelSequence", "LevelSequenceMetaData");
-};
-
-class ULevelSequenceBurnInInitSettings : public UObject
-{
-public:
-    UE_CLASS("/Script/LevelSequence", "LevelSequenceBurnInInitSettings");
 };
 
 class ULevelSequenceBurnInOptions : public UObject
@@ -232,6 +217,21 @@ class ULevelSequenceAnimSequenceLink : public UAssetUserData
 public:
     UE_CLASS("/Script/LevelSequence", "LevelSequenceAnimSequenceLink");
     TArray<FLevelSequenceAnimSequenceLinkItem> AnimSequenceLinks;
+};
+
+class ULevelSequenceBurnIn : public UUserWidget
+{
+public:
+    UE_CLASS("/Script/LevelSequence", "LevelSequenceBurnIn");
+    UE_READONLY FLevelSequencePlayerSnapshot FrameInformation;
+    UE_READONLY class ALevelSequenceActor* LevelSequenceActor;
+    void SetSettings(class UObject* InSettings);
+    TSubclassOf<class ULevelSequenceBurnInInitSettings> GetSettingsClass() const;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* UeClassTail = "0x00a00000 /Script/CoreUObject.Object Engine";
+    };
 };
 
 class ULevelSequenceDirector : public UObject

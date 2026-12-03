@@ -9,12 +9,14 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../FSD.h"
 #include "../UMG.h"
 
+class UClass;
 class UImage;
 class UPerkAsset;
 class UPlayerCharacterID;
+class UUserWidget;
 class UVerticalBox;
 class UWidget;
-namespace Game { namespace UI { namespace Menu_Loadout { namespace Perks { class UITM_LoadOut_PerksEquip_Slot; class UITM_Loadout_PerksEquip_Selection; }}}}
+namespace Game { namespace UI { namespace Menu_Loadout { namespace Perks { class UITM_Loadout_PerksEquip_Selection; }}}}
 
 namespace Game { namespace UI { namespace Menu_Loadout { namespace Perks {
 
@@ -22,15 +24,15 @@ class UITM_Loadout_PerksEquip : public UUserWidget
 {
 public:
     UE_CLASS("/Game/UI/Menu_Loadout/Perks/ITM_Loadout_PerksEquip", "ITM_Loadout_PerksEquip_C");
-    using UITM_LoadOut_PerksEquip_Slot = ::Game::UI::Menu_Loadout::Perks::UITM_LoadOut_PerksEquip_Slot;
     using UITM_Loadout_PerksEquip_Selection = ::Game::UI::Menu_Loadout::Perks::UITM_Loadout_PerksEquip_Selection;
     FPointerToUberGraphFrame UberGraphFrame;
     class UVerticalBox* ActiveSlotsBox;
     UITM_Loadout_PerksEquip_Selection* ITM_Loadout_PerksEquip_Selection;
     class UVerticalBox* PassiveSlotsBox;
     class UImage* PerkStar;
+    class UVerticalBox* ProficiencySlotsBox;
     class UPlayerCharacterID* CharacterClass;
-    UITM_LoadOut_PerksEquip_Slot* SelectedSlot;
+    class UUserWidget* SelectedSlot;
     virtual void ExecuteUbergraph_ITM_Loadout_PerksEquip(int EntryPoint);
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime);
     UE_COSMETIC virtual void Construct();
@@ -40,8 +42,8 @@ public:
     UE_PRIVATE UE_BLUEPRINT_PURE virtual void GetEquippedPerkAt(int Index_0, const TArray<class UPerkAsset*>& TargetArray, class UPerkAsset*& Perk);
     UE_PRIVATE UE_PURE virtual class UWidget* Get_PerkStar_ToolTipWidget_0();
     UE_PRIVATE virtual void UpdateSlots();
-    UE_PRIVATE virtual void CreateSlots(class UVerticalBox* InSlotsBox, class UPlayerCharacterID* InCharacter, TEnum<EPerkUsageType> InType);
-    UE_PRIVATE virtual void SelectSlot(UITM_LoadOut_PerksEquip_Slot* InSlot);
+    UE_PRIVATE virtual void CreateSlots(class UVerticalBox* InSlotsBox, class UPlayerCharacterID* InCharacter, TEnum<EPerkUsageType> InType, class UClass* LoadoutIconClass);
+    UE_PRIVATE virtual void SelectSlot(class UUserWidget* InSlot);
     UE_PRIVATE virtual void GetEquippedPerksByType(class UPlayerCharacterID* InCharacterClass, TEnum<EPerkUsageType> InType, TArray<class UPerkAsset*>& OutPerks);
 private:
     struct UeMarkers

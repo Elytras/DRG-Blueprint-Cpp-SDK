@@ -37,7 +37,7 @@ public:
     class UClass* itemClass;
     class APlayerCharacter* CurrentUser;
     virtual void ExecuteUbergraph_Bar_Glass_Physics(int EntryPoint);
-    UE_BLUEPRINT_CALLABLE virtual void Throw(FVector fromLocation, FRotator NewRotation, class AActor* Thrower);
+    UE_BLUEPRINT_CALLABLE virtual void Throw(FVector fromLocation, FRotator NewRotation, class AActor* thrower);
     virtual void BndEvt__InstantUsable_K2Node_ComponentBoundEvent_1_UsedBySignature__DelegateSignature(class APlayerCharacter* User, TEnum<EInputKeys> Key);
     UE_MULTICAST virtual void PlayKickSound();
     virtual void BndEvt__StaticMesh_K2Node_ComponentBoundEvent_0_ComponentHitSignature__DelegateSignature(class UPrimitiveComponent* HitComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);

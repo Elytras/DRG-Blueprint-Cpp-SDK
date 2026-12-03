@@ -26,5 +26,5 @@ UE_ASSET_AT(::UFSDEvent, EV_LunarFestival2026, "/Game/Game/Events/EV_LunarFestiv
 UE_ASSET_AT(::UFSDEvent, EV_Oktoberfest2023, "/Game/Game/Events/EV_Oktoberfest2023");
 UE_ASSET_AT(::UFSDEvent, EV_Oktoberfest2026, "/Game/Game/Events/EV_Oktoberfest2026");
 UE_ASSET_AT(::UFSDEvent, EV_RogueCorePromotion, "/Game/Game/Events/EV_RogueCorePromotion");
-UE_ASSET_AT(::UFSDEvent, EV_Xmas2025, "/Game/Game/Events/EV_Xmas2025");
+UE_ASSET_AT(::UFSDEvent, EV_Xmas2026, "/Game/Game/Events/EV_Xmas2026");
 }

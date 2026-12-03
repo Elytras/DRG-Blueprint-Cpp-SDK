@@ -364,20 +364,6 @@ public:
     UE_CLASS("/Script/NavigationSystem", "NavigationPathGenerator");
 };
 
-class ANavSystemConfigOverride : public AActor
-{
-public:
-    UE_CLASS("/Script/NavigationSystem", "NavSystemConfigOverride");
-    UE_READONLY class UNavigationSystemConfig* NavigationSystemConfig;
-    UE_READONLY TEnum<ENavSystemOverridePolicy> OverridePolicy;
-    bool bLoadOnClient;
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
-    };
-};
-
 class UNavigationSystemV1 : public UNavigationSystemBase
 {
 public:
@@ -463,12 +449,6 @@ public:
     bool bSpawnNavDataInNavBoundsLevel;
 };
 
-class UNavLinkTrivial : public UNavLinkDefinition
-{
-public:
-    UE_CLASS("/Script/NavigationSystem", "NavLinkTrivial");
-};
-
 class ANavigationTestingActor : public AActor
 {
 public:
@@ -552,21 +532,6 @@ public:
     TEnum<ECollisionChannel> BroadcastChannel;
 };
 
-class ANavModifierVolume : public AVolume
-{
-public:
-    UE_CLASS("/Script/NavigationSystem", "NavModifierVolume");
-    UE_READONLY TSubclassOf<class UNavArea> AreaClass;
-    bool bMaskFillCollisionUnderneathForNavmesh;
-    void SetAreaClass(TSubclassOf<class UNavArea> NewAreaClass);
-private:
-    struct UeMarkers
-    {
-        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
-    };
-};
-
 class INavLinkCustomInterface
 {
 public:
@@ -583,6 +548,12 @@ class UNavLinkRenderingComponent : public UPrimitiveComponent
 {
 public:
     UE_CLASS("/Script/NavigationSystem", "NavLinkRenderingComponent");
+};
+
+class UNavLinkTrivial : public UNavLinkDefinition
+{
+public:
+    UE_CLASS("/Script/NavigationSystem", "NavLinkTrivial");
 };
 
 class ANavMeshBoundsVolume : public AVolume
@@ -614,10 +585,39 @@ public:
     void SetAreaClass(TSubclassOf<class UNavArea> NewAreaClass);
 };
 
+class ANavModifierVolume : public AVolume
+{
+public:
+    UE_CLASS("/Script/NavigationSystem", "NavModifierVolume");
+    UE_READONLY TSubclassOf<class UNavArea> AreaClass;
+    bool bMaskFillCollisionUnderneathForNavmesh;
+    void SetAreaClass(TSubclassOf<class UNavArea> NewAreaClass);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* BrushComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+        static constexpr const char* RootComponent__UeSubobject = "BrushComponent0 /Script/Engine.BrushComponent";
+    };
+};
+
 class INavNodeInterface
 {
 public:
     UE_CLASS("/Script/NavigationSystem", "NavNodeInterface");
+};
+
+class ANavSystemConfigOverride : public AActor
+{
+public:
+    UE_CLASS("/Script/NavigationSystem", "NavSystemConfigOverride");
+    UE_READONLY class UNavigationSystemConfig* NavigationSystemConfig;
+    UE_READONLY TEnum<ENavSystemOverridePolicy> OverridePolicy;
+    bool bLoadOnClient;
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* RootComponent__UeSubobject = "SceneComp /Script/Engine.SceneComponent";
+    };
 };
 
 class UNavTestRenderingComponent : public UPrimitiveComponent

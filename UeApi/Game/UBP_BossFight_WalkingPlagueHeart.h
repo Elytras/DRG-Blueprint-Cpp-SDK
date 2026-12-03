@@ -19,7 +19,7 @@ class UBP_BossFight_WalkingPlagueHeart : public UObject, public IBossFightInterf
 public:
     UE_CLASS("/Game/Enemies/Plague/WalkingPlagueheartBoss/BP_BossFight_WalkingPlagueHeart", "BP_BossFight_WalkingPlagueHeart_C");
     using AENE_WalkingPlagueheart = ::Game::Enemies::Plague::WalkingPlagueheartBoss::AENE_WalkingPlagueheart;
-    AENE_WalkingPlagueheart* walkingPlagueheartRef;
+    AENE_WalkingPlagueheart* WalkingPlagueheartRef;
     virtual bool IsStillValid();
     virtual TSubclassOf<class UBossFightWidget> GetWidgetClass();
     virtual class AActor* GetBossActor();

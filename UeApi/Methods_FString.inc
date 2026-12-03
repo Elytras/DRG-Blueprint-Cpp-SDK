@@ -79,8 +79,6 @@
     bool FindTextInLocalizationTable(FString Key, FText& OutText) const;
     // UARBlueprintLibrary::FindTrackedPointsByName (AugmentedReality.h)
     TArray<class UARTrackedPoint*> FindTrackedPointsByName() const;
-    // UDialogueAssetGenerator::GenerateDialogueAssetsFromCSV (FSD.h)
-    void GenerateDialogueAssetsFromCSV(FString BaseContentPath, FString TemplateCuePath, FString CuePrefix) const;
     // UBlueprintPathsLibrary::GetBaseFilename (Engine.h)
     FString GetBaseFilename(bool bRemovePath) const;
     // UKismetStringLibrary::GetCharacterArrayFromString (Engine.h)
@@ -354,7 +352,6 @@ private:
         static constexpr const char* FindSubstring__UeForward = "UKismetStringLibrary::FindSubstring";
         static constexpr const char* FindTextInLocalizationTable__UeForward = "UKismetTextLibrary::FindTextInLocalizationTable";
         static constexpr const char* FindTrackedPointsByName__UeForward = "UARBlueprintLibrary::FindTrackedPointsByName";
-        static constexpr const char* GenerateDialogueAssetsFromCSV__UeForward = "UDialogueAssetGenerator::GenerateDialogueAssetsFromCSV";
         static constexpr const char* GetBaseFilename__UeForward = "UBlueprintPathsLibrary::GetBaseFilename";
         static constexpr const char* GetCharacterArrayFromString__UeForward = "UKismetStringLibrary::GetCharacterArrayFromString";
         static constexpr const char* GetCharacterAsNumber__UeForward = "UKismetStringLibrary::GetCharacterAsNumber";

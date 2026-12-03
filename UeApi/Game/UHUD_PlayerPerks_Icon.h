@@ -25,6 +25,7 @@ public:
     UE_CLASS("/Game/UI/MainOnscreenHUD/Perks/HUD_PlayerPerks_Icon", "HUD_PlayerPerks_Icon_C");
     using UBasic_Label = ::Game::UI::MainOnscreenHUD::Standard::UBasic_Label;
     FPointerToUberGraphFrame UberGraphFrame;
+    UE_READONLY class UWidgetAnimation* AnimTriggered;
     UE_READONLY class UWidgetAnimation* AnimCoolingDown;
     UE_READONLY class UWidgetAnimation* AnimCoolDownFinished;
     class UImage* BackgroundImage;

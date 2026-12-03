@@ -44,6 +44,9 @@ public:
     UE_READONLY class UWidgetAnimation* DownAnimation;
     UITM_SupplyBar* AmmoBar;
     class USizeBox* AmmoSizeBox;
+    class UProgressBar* ArmorBar;
+    class USizeBox* ArmorBarHolder;
+    class UBorder* ArmorBorder;
     class UImage* DownIcon;
     class UImage* DownTarget;
     class UProgressBar* HealthBar;
@@ -54,6 +57,7 @@ public:
     class UTextBlock* PlayerName;
     class UCircularThrobber* PlayerOnHisWayIndicator;
     UI_PlayerSpeaking* PlayerSpeaking;
+    class UProgressBar* TempHealthbar;
     class ::Game::UI::MainOnscreenHUD::Team_Display::UI_CallingMolly* UI_CallingMolly;
     UE_READONLY class AFSDPlayerState* PlayerState;
     class UPlayerHealthComponent* HealthComponent;
@@ -85,6 +89,8 @@ public:
     virtual void OnHealthChanged(float Health);
     virtual void OnDamageTaken_Event(float amount);
     virtual void OnDeath(class UHealthComponentBase* HealthComponent_0);
+    virtual void OnArmorChanged(float Health);
+    virtual void OnTempHealthChanged(float Health);
     virtual void OnPlayerCharacterSpawned(class APlayerCharacter* PlayerCharacter_0);
     virtual void StopAnim(class UWidgetAnimation* Anim);
     virtual void OnPlayerLeave_Event(class AFSDPlayerState* PlayerState_0);

@@ -31,6 +31,7 @@ public:
     UBasic_Window_CutCorner* Basic_Window_CutCorner_165;
     class UHorizontalBox* HorizontalBox_ActrivePerks;
     class UHorizontalBox* HorizontalBox_PassivePerks;
+    class UHorizontalBox* HorizontalBox_ProficiencyPerks;
     class UImage* Image_466;
     class UTextBlock* TextBlock_ItemName;
     class UUpgradableGearComponent* Upgradable;

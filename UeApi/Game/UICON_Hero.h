@@ -23,7 +23,7 @@ public:
     using UI_MaskedImage = ::Game::UI::_GlobalAssets::MaskedImage::UI_MaskedImage;
     FPointerToUberGraphFrame UberGraphFrame;
     UI_MaskedImage* CharacterIcon;
-    class UImage* ICON_BG;
+    class UImage* Icon_BG;
     class UImage* Icon_Border;
     class USizeBox* IconSizeBox;
     int Size;

@@ -16,8 +16,13 @@ class ULIB_PerkColors : public UBlueprintFunctionLibrary
 {
 public:
     UE_CLASS("/Game/UI/Art/WidgetParts/LIB_PerkColors", "LIB_PerkColors_C");
-    UE_BLUEPRINT_PURE static void PerkColorByState(TEnum<EPerkUsageType> InPerkType, TEnum<EPerkTierState> InPerkState, class UObject* __WorldContext, FLinearColor& OutBackground, FLinearColor& OutBorder, FLinearColor& OutIcon);
+    UE_BLUEPRINT_PURE static void Perk_Color_by_State(TEnum<EPerkUsageType> InPerkType, TEnum<EPerkTierState> InPerkState, class UObject* __WorldContext, FLinearColor& OutBackground, FLinearColor& OutBorder, FLinearColor& OutIcon);
     UE_BLUEPRINT_PURE static void PerkColorFromType(TEnum<EPerkUsageType> InType, class UObject* __WorldContext, FLinearColor& OutColor);
+private:
+    struct UeMarkers
+    {
+        static constexpr const char* Perk_Color_by_State__UeName = "Perk Color by State";
+    };
 };
 
 using LIB_PerkColors_C = ::Game::UI::Art::WidgetParts::ULIB_PerkColors;

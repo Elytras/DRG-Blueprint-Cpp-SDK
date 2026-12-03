@@ -20,8 +20,10 @@ class ABP_IconGenerator : public AIconGenerationCharacter
 public:
     UE_CLASS("/Game/Character/Vanity2/BP_IconGenerator", "BP_IconGenerator_C");
     FPointerToUberGraphFrame UberGraphFrame;
-    class UIconSceneCaptureComponent* IconSceneCapture_Eyebrows;
     class UCameraComponent* TestCamera;
+    class UIconSceneCaptureComponent* IconSceneCapture_LeftArm;
+    class UIconSceneCaptureComponent* IconSceneCapture_RightArm;
+    class UIconSceneCaptureComponent* IconSceneCapture_Eyebrows;
     class UIconSceneCaptureComponent* IconSceneCapture_HeadwearSmallLow;
     class USpotLightComponent* SpotLight2;
     class UIconSceneCaptureComponent* IconSceneCapture_FullHeadFar;
@@ -47,8 +49,10 @@ private:
     struct UeMarkers
     {
         static constexpr const char* UeDefaultSubobjects = "/Script/Engine.SceneComponent MeshRoot;/Script/Engine.SceneComponent Root;/Script/Engine.SkeletalMeshComponent BodyMesh;/Script/Engine.SkeletalMeshComponent CharacterMesh0";
-        static constexpr const char* IconSceneCapture_Eyebrows__UeScsNode = "9268cbbe40eb054c990286881d5c085d";
         static constexpr const char* TestCamera__UeScsNode = "6f3182504609b440a33d9a038d91ac6a";
+        static constexpr const char* IconSceneCapture_LeftArm__UeScsNode = "c0187ce8b4787b4980b1ba3caa1466f0";
+        static constexpr const char* IconSceneCapture_RightArm__UeScsNode = "796764483fdedc4ebb49bf4133d74068";
+        static constexpr const char* IconSceneCapture_Eyebrows__UeScsNode = "9268cbbe40eb054c990286881d5c085d";
         static constexpr const char* IconSceneCapture_HeadwearSmallLow__UeScsNode = "ee763a642914a74e9f532a05dced0995";
         static constexpr const char* SpotLight2__UeScsNode = "962b6662c5835b42b4fbbea307a003c4";
         static constexpr const char* IconSceneCapture_FullHeadFar__UeScsNode = "2192c246cc85dc448c8133a2b017695a";

@@ -43,7 +43,7 @@ public:
     class UChildActorComponent* ForwardDispenser;
     class UPointLightComponent* PointLight;
     class UCapsuleComponent* Capsule;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UAutoCarverComponent* AutoCarver;
     class USkeletalMeshComponent* Base;
     class AGameEvent* OwningEvent;
@@ -89,7 +89,7 @@ private:
         static constexpr const char* ForwardDispenser__UeScsNode = "e733fa84bf51894eacc093b37bcd3baa";
         static constexpr const char* PointLight__UeScsNode = "d26c18871a72b947bfe680f010c77d89";
         static constexpr const char* Capsule__UeScsNode = "734b3cd1ca9dfe4795aec566776cbb88";
-        static constexpr const char* Drill__UeScsNode = "c91951ec2a437845abb05341983d01ff";
+        static constexpr const char* drill__UeScsNode = "c91951ec2a437845abb05341983d01ff";
         static constexpr const char* AutoCarver__UeScsNode = "509e8b763a67cb4ea945820e1e8ccdf4";
         static constexpr const char* Base__UeScsNode = "1951f8a2952a9247896e1ce15782aace";
         static constexpr const char* ChildrenActive__Replicated = "OnRep_ChildrenActive:";

@@ -10,6 +10,7 @@ A member is here if and only if AssetGen can compile a use of it.
 
 class UBorder;
 class UImage;
+class UTextBlock;
 namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UBasic_ButtonScalable2; class UBasic_Menu_LargeWindowWithHeader; }}}}
 namespace Game { namespace UI { namespace Menu_EscapeMenu { class UITM_CreditsEntry; class UITM_MenuBackground; }}}
 namespace Game { namespace UI { namespace _GlobalAssets { class UBlurBackground; }}}
@@ -80,9 +81,14 @@ public:
     UITM_CreditsEntry* ITM_CreditsEntry_C_34;
     UITM_CreditsEntry* ITM_CreditsEntry_C_35;
     UITM_CreditsEntry* ITM_CreditsEntry_C_36;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_37;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_38;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_39;
     UITM_CreditsEntry* ITM_CreditsEntry_C_40;
     UITM_CreditsEntry* ITM_CreditsEntry_C_41;
     UITM_CreditsEntry* ITM_CreditsEntry_C_42;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_43;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_44;
     UITM_CreditsEntry* ITM_CreditsEntry_C_45;
     UITM_CreditsEntry* ITM_CreditsEntry_C_46;
     UITM_CreditsEntry* ITM_CreditsEntry_C_47;
@@ -94,11 +100,18 @@ public:
     UITM_CreditsEntry* ITM_CreditsEntry_C_53;
     UITM_CreditsEntry* ITM_CreditsEntry_C_54;
     UITM_CreditsEntry* ITM_CreditsEntry_C_55;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_56;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_57;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_58;
     UITM_CreditsEntry* ITM_CreditsEntry_C_59;
     UITM_CreditsEntry* ITM_CreditsEntry_C_60;
     UITM_CreditsEntry* ITM_CreditsEntry_C_61;
     UITM_CreditsEntry* ITM_CreditsEntry_C_62;
     UITM_CreditsEntry* ITM_CreditsEntry_C_63;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_64;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_65;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_66;
+    UITM_CreditsEntry* ITM_CreditsEntry_C_67;
     UITM_CreditsEntry* ITM_CreditsEntry_C_71;
     UITM_CreditsEntry* ITM_CreditsEntry_C_73;
     UITM_CreditsEntry* ITM_CreditsEntry_C_74;
@@ -121,6 +134,7 @@ public:
     UITM_CreditsEntry* ITM_GameDirector;
     UITM_MenuBackground* ITM_MenuBackground;
     class UImage* LogoBig;
+    class UTextBlock* TextBlock_Translators;
     int CreditsPage;
     TArray<FText> texts;
     virtual void ExecuteUbergraph_MENU_Credits(int EntryPoint);

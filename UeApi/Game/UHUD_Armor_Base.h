@@ -13,6 +13,7 @@ class UBorder;
 class UHealthComponent;
 class UImage;
 class UProgressBar;
+class UWidgetAnimation;
 
 namespace Game { namespace UI { namespace MainOnscreenHUD {
 
@@ -21,11 +22,14 @@ class UHUD_Armor_Base : public UUserWidget
 public:
     UE_CLASS("/Game/UI/MainOnscreenHUD/HUD_Armor_Base", "HUD_Armor_Base_C");
     FPointerToUberGraphFrame UberGraphFrame;
+    UE_READONLY class UWidgetAnimation* ShieldGain;
     class UBorder* Border_0;
     class UImage* IconImage;
     class UProgressBar* ProgressBar;
     class UHealthComponent* HealthComponent;
     virtual void ExecuteUbergraph_HUD_Armor_Base(int EntryPoint);
+    virtual void ShieldGainedFromLargeKill(float amount);
+    virtual void ShieldGainedFromSmallKill(float amount);
     virtual void Bind_To_Player(class APlayerCharacter* Player);
     virtual void Set_Armor_Pct(float InPercent);
     virtual void Unbind_Health_Component();

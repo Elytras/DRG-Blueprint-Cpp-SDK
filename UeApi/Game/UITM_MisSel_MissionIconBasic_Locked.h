@@ -17,7 +17,7 @@ class UITM_MisSel_MissionIconBasic_Locked : public UUserWidget
 public:
     UE_CLASS("/Game/UI/Menu_MissionSelectionMK3/ITM_MisSel_MissionIconBasic_Locked", "ITM_MisSel_MissionIconBasic_Locked_C");
     FPointerToUberGraphFrame UberGraphFrame;
-    class UImage* ICON_BG;
+    class UImage* Icon_BG;
     class UImage* ICON_MissionType;
     class UImage* ICON_Outline;
     bool Border;

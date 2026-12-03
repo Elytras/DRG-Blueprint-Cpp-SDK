@@ -37,9 +37,9 @@ public:
     class UGameDLC* DLC;
     UE_PRIVATE UE_BLUEPRINT_PURE virtual void GetSeasonDLC(class UGameDLC*& Season_DLC);
     virtual void OpenDLCInSteamBrowser();
+    UE_COSMETIC virtual void Construct();
     UE_COSMETIC virtual void PreConstruct(bool IsDesignTime_PreConstruct);
     virtual void BndEvt__UI_InfoScreen_SeasonDLC_Open_Button_K2Node_ComponentBoundEvent_3_OnButtonClickedEvent__DelegateSignature();
-    UE_COSMETIC virtual void Construct();
     virtual void BndEvt__UI_InfoScreen_SeasonDLC_Open_Button_K2Node_ComponentBoundEvent_4_OnButtonHoverEvent__DelegateSignature();
     virtual void BndEvt__UI_InfoScreen_SeasonDLC_Open_Button_K2Node_ComponentBoundEvent_5_OnButtonHoverEvent__DelegateSignature();
     virtual void ExecuteUbergraph_UI_InfoScreen_LatestDLC(int EntryPoint);

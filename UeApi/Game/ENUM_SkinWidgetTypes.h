@@ -8,13 +8,14 @@ A member is here if and only if AssetGen can compile a use of it.
 
 enum class ENUM_SkinWidgetTypes : uint8
 {
-    PaintBucket = 0,
-    Weapon      = 1,
-    Armor       = 2,
-    Pickaxe     = 3,
-    Bosco       = 4,
-    BeardColor  = 5,
-    SkinColor   = 6,
+    PaintBucket   = 0,
+    Weapon        = 1,
+    Armor         = 2,
+    Pickaxe       = 3,
+    Bosco         = 4,
+    BeardColor    = 5,
+    SkinColor     = 6,
+    TraversalTool = 7,
 };
 UE_ENUM_IN(ENUM_SkinWidgetTypes, "/Game/UI/Menu_Loadout");
-static constexpr const char* ENUM_SkinWidgetTypes__UeEnumNames = "PaintBucket=NewEnumerator1|Weapon=NewEnumerator5|Armor=NewEnumerator0|Pickaxe=NewEnumerator4|Bosco=NewEnumerator3|BeardColor=NewEnumerator2|SkinColor=NewEnumerator6";
+static constexpr const char* ENUM_SkinWidgetTypes__UeEnumNames = "PaintBucket=NewEnumerator1|Weapon=NewEnumerator5|Armor=NewEnumerator0|Pickaxe=NewEnumerator4|Bosco=NewEnumerator3|BeardColor=NewEnumerator2|SkinColor=NewEnumerator6|TraversalTool=NewEnumerator7";

@@ -67,7 +67,7 @@ public:
     class UTerrainPlacementComponent* terrainPlacement;
     class UPointLightComponent* PointLight;
     class UAutoCarverComponent* AutoCarver;
-    class USkeletalMeshComponent* Drill;
+    class USkeletalMeshComponent* drill;
     class UCapsuleComponent* Capsule;
     class USkeletalMeshComponent* Body;
     FTimerHandle ResizeCarverTimer;
@@ -130,7 +130,7 @@ private:
         static constexpr const char* terrainPlacement__UeScsNode = "7270c89fa669bb498e53e75e4dc61acf";
         static constexpr const char* PointLight__UeScsNode = "084d224c6f168545995706b975aee1a9";
         static constexpr const char* AutoCarver__UeScsNode = "84dcbaf5bd1f5d41bc368ec3d4af3e35";
-        static constexpr const char* Drill__UeScsNode = "e40e3da64378a345ae21d1973fc7edc9";
+        static constexpr const char* drill__UeScsNode = "e40e3da64378a345ae21d1973fc7edc9";
         static constexpr const char* Capsule__UeScsNode = "3a09e8bc98acfc41a487bc4055150a51";
         static constexpr const char* Body__UeScsNode = "18591ee3d941bb46a1ca46f56ef8118c";
         static constexpr const char* IsLaunchEnabled__Replicated = "OnRep_IsLaunchEnabled:";

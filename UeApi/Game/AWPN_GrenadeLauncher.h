@@ -9,22 +9,30 @@ A member is here if and only if AssetGen can compile a use of it.
 #include "../FSD.h"
 
 class AFSDPlayerState;
+class AProjectileBase;
 class UCrosshairAggregator;
 class UFirstPersonWidgetComponent;
 class UItemUpgrade;
 class UProjectileLauncherComponent;
+namespace Game { namespace WeaponsNTools { namespace GrenadeLauncher { class APRJ_GrenadeLauncher; }}}
 
 namespace Game { namespace WeaponsNTools { namespace GrenadeLauncher {
 
-class AWPN_GrenadeLauncher : public AAmmoDrivenWeapon
+class AWPN_GrenadeLauncher : public AGrenadeLauncher
 {
 public:
     UE_CLASS("/Game/WeaponsNTools/GrenadeLauncher/WPN_GrenadeLauncher", "WPN_GrenadeLauncher_C");
+    using APRJ_GrenadeLauncher = ::Game::WeaponsNTools::GrenadeLauncher::APRJ_GrenadeLauncher;
     FPointerToUberGraphFrame UberGraphFrame;
     class UFirstPersonWidgetComponent* FirstPersonWidget;
     class UCrosshairAggregator* CrosshairAggregator;
     class UProjectileLauncherComponent* projectileLauncher;
+    APRJ_GrenadeLauncher* LatestProjectile;
+    bool WithinGracePeriod;
+    bool PlayerHoldingTrigger;
     virtual void ExecuteUbergraph_WPN_GrenadeLauncher(int EntryPoint);
+    virtual void OnProjectileSpawned_Event_0(class AProjectileBase* Projectile);
+    UE_PROTECTED virtual void RecieveStopUsing();
     virtual void CustomEvent1(class UItemUpgrade* Event);
     UE_PROTECTED virtual void ReceiveBeginPlay();
     UE_BLUEPRINT_PURE UE_BLUEPRINT_CALLABLE virtual void GetGearStatEntry(class AFSDPlayerState* PlayerState, TArray<FGearStatEntry>& Stats) const;

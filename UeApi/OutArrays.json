@@ -132,6 +132,7 @@
   "FSD.FSDOnlineSystemUtils.GetOnlinePlayBlockReasons": [0],
   "FSD.FSDSaveGame.GetMainSaves": [1],
   "FSD.FacilityObjective.SetGeneratorRooms": [0],
+  "FSD.HoldTheLine.CheckPlayerDistance": [6],
   "FSD.MessagingSubSystem.LatestMessages": [2],
   "FSD.MicroMissileLauncher.GetActiveProjectiles": [0],
   "FSD.MinersManual.GetDamageTypeDescriptions": [1],

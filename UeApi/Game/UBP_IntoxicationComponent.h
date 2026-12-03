@@ -26,13 +26,14 @@ public:
     bool IgnoreYaw;
     bool IgnorePitch;
     class UMaterialInstanceDynamic* DrunkenEffect;
-    FName EffectID;
+    FName EffectId;
     float IntoxicationVisualStrength;
     float IntoxicationMovementStrength;
     float DrunkenShoutCoolDown;
     float ShoutCooldownMax;
     float ShoutCooldownMin;
     float BeginShoutIntoxicationLimit;
+    bool DrunkEffectPushed;
     virtual void ExecuteUbergraph_BP_IntoxicationComponent(int EntryPoint);
     UE_PROTECTED virtual void ReceiveDrunkBegin();
     UE_PROTECTED virtual void ReceiveDrunkEnd();

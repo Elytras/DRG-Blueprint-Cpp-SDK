@@ -6,18 +6,23 @@ A member is here if and only if AssetGen can compile a use of it.
 */
 #include "../UeMeta.h"
 #include "../Engine.h"
+#include "../FSD.h"
 
 class USceneComponent;
 class USkeletalMeshComponent;
+class USkinEffect;
 
 namespace Game { namespace WeaponsNTools { namespace Drills {
 
-class APRW_DoubleDrills : public AActor
+class APRW_DoubleDrills : public AItemPreviewActor
 {
 public:
     UE_CLASS("/Game/WeaponsNTools/Drills/PRW_DoubleDrills", "PRW_DoubleDrills_C");
+    FPointerToUberGraphFrame UberGraphFrame;
     class USkeletalMeshComponent* SkeletalMesh1;
     class USceneComponent* DefaultSceneRoot;
+    virtual void ExecuteUbergraph_PRW_DoubleDrills(int EntryPoint);
+    UE_PROTECTED virtual void OnSkinItem(class USkinEffect* Skin);
 private:
     struct UeMarkers
     {

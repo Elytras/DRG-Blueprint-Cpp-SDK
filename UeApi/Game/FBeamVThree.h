@@ -6,6 +6,9 @@ A member is here if and only if AssetGen can compile a use of it.
 */
 #include "../UeMeta.h"
 
+class UCapsuleComponent;
+class UParticleSystemComponent;
+
 struct FBeamVThree
 {
     UE_GAME_STRUCT("/Game/LevelElements/RoomObjects/Hazards/ElectricPlant/BeamVThree", "BeamVThree");

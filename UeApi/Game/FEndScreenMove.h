@@ -6,6 +6,9 @@ A member is here if and only if AssetGen can compile a use of it.
 */
 #include "../UeMeta.h"
 
+class UAnimSequence;
+class UClass;
+
 struct FEndScreenMove
 {
     UE_GAME_STRUCT("/Game/Character/CharacterSelection/EndScreenMove", "EndScreenMove");

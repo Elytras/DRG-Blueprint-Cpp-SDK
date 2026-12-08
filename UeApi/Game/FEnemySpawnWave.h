@@ -6,6 +6,8 @@ A member is here if and only if AssetGen can compile a use of it.
 */
 #include "../UeMeta.h"
 
+class UEnemyDescriptor;
+
 struct FEnemySpawnWave
 {
     UE_GAME_STRUCT("/Game/Enemies/EnemySpawner/EnemySpawnWave", "EnemySpawnWave");

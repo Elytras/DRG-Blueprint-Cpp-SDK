@@ -51,5 +51,6 @@ struct FVector;
 struct FVector2D;
 struct FXRDeviceId;
 enum class ESearchCase : uint8;
+enum class ESearchDir : uint8;
 enum class EXRDeviceConnectionResult : uint8;
 enum class EXRTrackedDeviceType : uint8;

@@ -183,6 +183,8 @@
     void NormalizeDirectoryName(FString& outPath) const;
     // UBlueprintPathsLibrary::NormalizeFilename (Engine.h)
     void NormalizeFilename(FString& outPath) const;
+    // UKismetSystemLibrary::NormalizeFilename (Engine.h)
+    FString NormalizeFilename() const;
     // UFrontendBlueprintLibrary::OpenURLInBrowserWithUTMTracking (FSD.h)
     void OpenURLInBrowserWithUTMTracking(FString Location, FString trackingID) const;
     // UFrontendBlueprintLibrary::OpenURLInExternalBrowser (FSD.h)
@@ -279,6 +281,8 @@
     void ShowPlatformSpecificLeaderboardScreen() const;
     // UBlueprintPathsLibrary::Split (Engine.h)
     void Split(FString& PathPart, FString& FilenamePart, FString& ExtensionPart) const;
+    // UKismetStringLibrary::Split (Engine.h)
+    bool Split(FString InStr, FString& LeftS, FString& RightS, TEnum<ESearchCase> SearchCase, TEnum<ESearchDir> SearchDir) const;
     // UKismetStringLibrary::StartsWith (Engine.h)
     bool StartsWith(FString InPrefix, TEnum<ESearchCase> SearchCase) const;
     // UAutomationUtilsBlueprintLibrary::TakeGameplayAutomationScreenshot (AutomationUtils.h)
@@ -403,7 +407,7 @@ private:
         static constexpr const char* Mid__UeForward = "UKismetStringLibrary::Mid";
         static constexpr const char* MidIgnoringWhiteSpace__UeForward = "UFSDWidgetBlueprintLibrary::MidIgnoringWhiteSpace";
         static constexpr const char* NormalizeDirectoryName__UeForward = "UBlueprintPathsLibrary::NormalizeDirectoryName";
-        static constexpr const char* NormalizeFilename__UeForward = "UBlueprintPathsLibrary::NormalizeFilename";
+        static constexpr const char* NormalizeFilename__UeForward = "UBlueprintPathsLibrary::NormalizeFilename;UKismetSystemLibrary::NormalizeFilename";
         static constexpr const char* OpenURLInBrowserWithUTMTracking__UeForward = "UFrontendBlueprintLibrary::OpenURLInBrowserWithUTMTracking";
         static constexpr const char* OpenURLInExternalBrowser__UeForward = "UFrontendBlueprintLibrary::OpenURLInExternalBrowser";
         static constexpr const char* OpenURLInOverlay__UeForward = "UFSDOnlineSystemUtils::OpenURLInOverlay";
@@ -451,7 +455,7 @@ private:
         static constexpr const char* SetSessionId__UeForward = "UAnalyticsBlueprintLibrary::SetSessionId";
         static constexpr const char* SetUserId__UeForward = "UAnalyticsBlueprintLibrary::SetUserId";
         static constexpr const char* ShowPlatformSpecificLeaderboardScreen__UeForward = "UKismetSystemLibrary::ShowPlatformSpecificLeaderboardScreen";
-        static constexpr const char* Split__UeForward = "UBlueprintPathsLibrary::Split";
+        static constexpr const char* Split__UeForward = "UBlueprintPathsLibrary::Split;UKismetStringLibrary::Split";
         static constexpr const char* StartsWith__UeForward = "UKismetStringLibrary::StartsWith";
         static constexpr const char* TakeGameplayAutomationScreenshot__UeForward = "UAutomationUtilsBlueprintLibrary::TakeGameplayAutomationScreenshot";
         static constexpr const char* TimespanFromString__UeForward = "UKismetMathLibrary::TimespanFromString";

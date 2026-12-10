@@ -4728,6 +4728,7 @@ struct FConsoleOptionsInSaveGame
     float OverlayIntensityScale;
     bool bHoldToSprint;
     ESprintMode SprintMode;
+    float AutoSprintStickThreshold;
     bool bToggleLaserPointer;
     bool bToggleTerrainScanner;
     bool bUseMouseSmoothing;
@@ -4763,7 +4764,7 @@ struct FConsoleOptionsInSaveGame
     EUFSDStreamlineDLSSGMode FrameGenerationMode;
 
     FConsoleOptionsInSaveGame() = default;
-    FConsoleOptionsInSaveGame(FControllerSettings ControllerSettings, FHUDElements HUDElements, bool SaveGameOptionsValid, bool bTutorialHintsEnabled, bool bShowFPS, int ShowNetInfoLevel, float FOV, float HeadbobbingScale, float CameraShakeScale, float UIDPIScale, float volumeCharacterVoice, float volumeMaster, float volumeMissionControl, float volumeSFX, float volumeMusic, bool bShowSubtitles, bool InvertMouse, bool PhotosensitiveMode, bool TinnitusProtection, float OverlayIntensityScale, bool bHoldToSprint, ESprintMode SprintMode, bool bToggleLaserPointer, bool bToggleTerrainScanner, bool bUseMouseSmoothing, float MouseXSensitivity, float MouseYSensitivity, bool bUseSeperateSensitivity, bool bInvertMouseWheel, bool bInvertIncapacitatedX_Mouse, bool bInvertIncapacitatedX_Controller, bool bInvertFlightControls, bool bShowUIAnimations, bool bPlaySoundOnChatMessage, float ChatFadeTime, float ForceFeedbackScale, int ChatFontSize, float HDRColorGamma, EConsoleGraphicsMode ConsoleGraphicsMode, FString Language, FCharacterOptions CharacterOptions, TArray<FCustomKeyBinding> CustomKeyBindings, TArray<FCustomKeyBinding> CustomControllerBindings, bool SwapControllerThumbsticks, float FSDResolutionScale, int UpscalingType, int AmdFsrMode, int AmdFsr2Mode, EUDLSSMode NvidiaDlssMode, float AmdFsrSharpness, float AmdFsr2Sharpness, float NvidiaDlssSharpness, int RagdollQuality, bool PreventLatejoinCharacterDuplication, EUFSDStreamlineDLSSGMode FrameGenerationMode) {}
+    FConsoleOptionsInSaveGame(FControllerSettings ControllerSettings, FHUDElements HUDElements, bool SaveGameOptionsValid, bool bTutorialHintsEnabled, bool bShowFPS, int ShowNetInfoLevel, float FOV, float HeadbobbingScale, float CameraShakeScale, float UIDPIScale, float volumeCharacterVoice, float volumeMaster, float volumeMissionControl, float volumeSFX, float volumeMusic, bool bShowSubtitles, bool InvertMouse, bool PhotosensitiveMode, bool TinnitusProtection, float OverlayIntensityScale, bool bHoldToSprint, ESprintMode SprintMode, float AutoSprintStickThreshold, bool bToggleLaserPointer, bool bToggleTerrainScanner, bool bUseMouseSmoothing, float MouseXSensitivity, float MouseYSensitivity, bool bUseSeperateSensitivity, bool bInvertMouseWheel, bool bInvertIncapacitatedX_Mouse, bool bInvertIncapacitatedX_Controller, bool bInvertFlightControls, bool bShowUIAnimations, bool bPlaySoundOnChatMessage, float ChatFadeTime, float ForceFeedbackScale, int ChatFontSize, float HDRColorGamma, EConsoleGraphicsMode ConsoleGraphicsMode, FString Language, FCharacterOptions CharacterOptions, TArray<FCustomKeyBinding> CustomKeyBindings, TArray<FCustomKeyBinding> CustomControllerBindings, bool SwapControllerThumbsticks, float FSDResolutionScale, int UpscalingType, int AmdFsrMode, int AmdFsr2Mode, EUDLSSMode NvidiaDlssMode, float AmdFsrSharpness, float AmdFsr2Sharpness, float NvidiaDlssSharpness, int RagdollQuality, bool PreventLatejoinCharacterDuplication, EUFSDStreamlineDLSSGMode FrameGenerationMode) {}
 };
 
 struct FContrailSettings
@@ -5274,6 +5275,14 @@ struct FDialogStruct
 
     FDialogStruct() = default;
     FDialogStruct(bool Enabled, FText Text, TSoftObjectPtr<class USoundBase> Audio, EDialogRestriction Restriction, float Weigth, bool bIsValidEntry) {}
+};
+
+struct FDialogTalkingTo
+{
+    int GroupSize;
+
+    FDialogTalkingTo() = default;
+    FDialogTalkingTo(int GroupSize) {}
 };
 
 struct FDifficultyMutatorInfo
@@ -6443,11 +6452,12 @@ struct FGDMissionStats
     class UMissionStat* EliteDeepDiveCompletedBestTime;
     class UMissionStat* SpecialBeersUnlocked;
     class UMissionStat* JettyBootCreditsSpent;
+    class UMissionStat* NitraDebtTotal;
     TArray<class UMissionStat*> AllMissionStats;
     TMap<class UPlayerCharacterID*, class UMissionStat*> CharacterMissionsCompleted;
 
     FGDMissionStats() = default;
-    FGDMissionStats(class UMissionStat* TimePlayed, class UMissionStat* DistanceTravelled, class UMissionStat* EnemiesKilled, class UMissionStat* MineralsMined, class UMissionStat* MissionCompleted, class UMissionStat* SoloMissionCompleted, class UMissionStat* SecondaryMissionCompleted, class UMissionStat* CharacterLevelUp, class UMissionStat* VanityItemsBought, class UMissionStat* ItemUpgradesBought, class UMissionStat* CosmeticMasteryLevelledUp, class UMissionStat* DrinkablesConsumed, class UMissionStat* DrinkableRoundsOrdered, class UMissionStat* BartenderCreditsTipped, class UMissionStat* CampaignMissionsCompleted, class UMissionStat* CampaignsCompleted, class UMissionStat* TimesDowned, class UMissionStat* TimesPassedOut, class UMissionStat* WeaponsUnlockedStat, class UMissionStat* SeasonEventsCompleted, class UMissionStat* SeasonChallengesCompleted, class UMissionStat* DeepDivesCompleted, class UMissionStat* EliteDeepDivesCompleted, class UMissionStat* CosmeticsCrafted, class UMissionStat* WeaponSkinsCrafted, class UMissionStat* WeaponOverclocksCrafted, class UMissionStat* CraftingMasteryLevel, class UMissionStat* DefendBlackBoxObjectivesCompleted, class UMissionStat* RepairMiniMuleObjectivesCompleted, class UMissionStat* DeepDiveCompletedBestTime, class UMissionStat* EliteDeepDiveCompletedBestTime, class UMissionStat* SpecialBeersUnlocked, class UMissionStat* JettyBootCreditsSpent, TArray<class UMissionStat*> AllMissionStats, TMap<class UPlayerCharacterID*, class UMissionStat*> CharacterMissionsCompleted) {}
+    FGDMissionStats(class UMissionStat* TimePlayed, class UMissionStat* DistanceTravelled, class UMissionStat* EnemiesKilled, class UMissionStat* MineralsMined, class UMissionStat* MissionCompleted, class UMissionStat* SoloMissionCompleted, class UMissionStat* SecondaryMissionCompleted, class UMissionStat* CharacterLevelUp, class UMissionStat* VanityItemsBought, class UMissionStat* ItemUpgradesBought, class UMissionStat* CosmeticMasteryLevelledUp, class UMissionStat* DrinkablesConsumed, class UMissionStat* DrinkableRoundsOrdered, class UMissionStat* BartenderCreditsTipped, class UMissionStat* CampaignMissionsCompleted, class UMissionStat* CampaignsCompleted, class UMissionStat* TimesDowned, class UMissionStat* TimesPassedOut, class UMissionStat* WeaponsUnlockedStat, class UMissionStat* SeasonEventsCompleted, class UMissionStat* SeasonChallengesCompleted, class UMissionStat* DeepDivesCompleted, class UMissionStat* EliteDeepDivesCompleted, class UMissionStat* CosmeticsCrafted, class UMissionStat* WeaponSkinsCrafted, class UMissionStat* WeaponOverclocksCrafted, class UMissionStat* CraftingMasteryLevel, class UMissionStat* DefendBlackBoxObjectivesCompleted, class UMissionStat* RepairMiniMuleObjectivesCompleted, class UMissionStat* DeepDiveCompletedBestTime, class UMissionStat* EliteDeepDiveCompletedBestTime, class UMissionStat* SpecialBeersUnlocked, class UMissionStat* JettyBootCreditsSpent, class UMissionStat* NitraDebtTotal, TArray<class UMissionStat*> AllMissionStats, TMap<class UPlayerCharacterID*, class UMissionStat*> CharacterMissionsCompleted) {}
 };
 
 struct FGDPerks
@@ -12104,8 +12114,10 @@ public:
     UE_READONLY class UFSDProjectileMovementComponent* MovementComponent;
     static class AProjectileBase* SpawnBallisticProjectile(class UObject* WorldContextObject, TSubclassOf<class AProjectile> ProjectileClass, class APawn* projectileOwner, FVector Origin, FVector Velocity);
     static class AProjectileBase* SpawnBallisticProjectile(TSubclassOf<class AProjectile> ProjectileClass, class APawn* projectileOwner, FVector Origin, FVector Velocity);
-    static class AProjectileBase* SpawnProjectile(class UObject* WorldContextObject, TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection, float speedMultiplier);
-    static class AProjectileBase* SpawnProjectile(TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection, float speedMultiplier);
+    static class AProjectileBase* SpawnProjectile(class UObject* WorldContextObject, TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection);
+    static class AProjectileBase* SpawnProjectile(TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection);
+    static class AProjectileBase* SpawnProjectileWithSpeed(class UObject* WorldContextObject, TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection, float speedMultiplier);
+    static class AProjectileBase* SpawnProjectileWithSpeed(TSubclassOf<class AProjectileBase> ProjectileClass, class APawn* projectileOwner, FVector Origin, FRotator velocityDirection, float speedMultiplier);
     void DisableHoming();
     void OnBounce(const FHitResult& ImpactResult, const FVector& ImpactVelocity);
     void OnImpact(const FHitResult& HitResult);
@@ -12323,6 +12335,7 @@ public:
     float CarryingThrowMaxForce;
     float PlayerVelocityToThrowFactor;
     TSubclassOf<class UStatusEffect> CarryingThrowingStatusEffect;
+    float ControllerPerkSelectionHoldTime;
     UE_READONLY float ThrowCarriableProgress;
     class UPawnAffliction* ShieldAffliction;
     class AShieldDamageAndSoundActor* ShieldDischargeActor;
@@ -14596,6 +14609,7 @@ public:
     void DamageArmor_All(class AActor* Target, class UPrimitiveComponent* collider, int BoneIndex) const;
     void DamageArmor_Server(class AActor* Target, class UPrimitiveComponent* collider, int BoneIndex, const FVector& impactLocation) const;
     UE_AUTHORITY_ONLY void DamageTarget(class AActor* Target, const FVector& Location, class UPrimitiveComponent* HitComponent, class UFSDPhysicalMaterial* PhysMat, int BoneIndex) const;
+    UE_AUTHORITY_ONLY void DamageTargetDirectFromHit(const FHitResult& HitResult) const;
     UE_AUTHORITY_ONLY void DamageTargetFromHit(const FHitResult& HitResult) const;
     UE_PURE float GetDamage() const;
 private:
@@ -27060,8 +27074,10 @@ public:
     UE_CLASS("/Script/FSD", "ItemsBar");
     UE_READONLY TSubclassOf<class UItemsBarIcon> DefaultItemWidget;
     UE_READONLY bool bShowSupplyItem;
+    UE_READONLY bool bShowPerkItem;
     UE_READONLY TArray<class UItemsBarIcon*> ItemIcons;
     UE_READONLY class UItemsBarIcon* SupplyIcon;
+    UE_READONLY class UItemsBarIcon* PerkIcon;
     UE_READONLY class UItemsBarIcon* SelectedIcon;
     void ItemClicked(class AItem* NewItem);
     void ItemEquipped(class AItem* NewItem);
@@ -27071,6 +27087,9 @@ public:
     void OnItemEquipped(class UItemsBarIcon* ItemIcon);
     void OnItemsLoaded();
     void OnItemUnequipped(class UItemsBarIcon* ItemIcon);
+    void OnPerkItemAdded(class UItemsBarIcon* ItemIcon);
+    void OnPerkItemEquipped(class UItemsBarIcon* ItemIcon);
+    void OnPerkItemUnequipped(class UItemsBarIcon* ItemIcon);
     void OnSupplyItemAdded(class UItemsBarIcon* ItemIcon);
     void OnSupplyItemEquipped(class UItemsBarIcon* ItemIcon);
     void OnSupplyItemUnequipped(class UItemsBarIcon* ItemIcon);
@@ -30285,8 +30304,8 @@ public:
     static class UAudioComponent* PlayPitchedByClass(TSubclassOf<class APlayerCharacter> CharacterClass, class USoundBase* Sound, class UDialogDataAsset* Shout_0, TEnum<EShoutType> ShoutType, class UAudioComponent* AudioComponent);
     static void ShoutCustomClosestDwarf(class UObject* WorldContext, class UDialogDataAsset* Shout, FVector TargetLocation);
     static void ShoutCustomClosestDwarf(class UDialogDataAsset* Shout, FVector TargetLocation);
-    UE_CLIENT UE_RELIABLE void ClientMissionShout(class UDialogDataAsset* Shout_0, int Index_0, bool bPriority);
-    UE_CLIENT void ClientShout(class APlayerCharacter* Sender, class UDialogDataAsset* Shout_0, int Index_0);
+    UE_CLIENT UE_RELIABLE void ClientMissionShout(class UDialogDataAsset* Shout_0, int Index_0, bool bPriority, const FDialogTalkingTo& TalkingTo);
+    UE_CLIENT void ClientShout(class APlayerCharacter* Sender, class UDialogDataAsset* Shout_0, int Index_0, const FDialogTalkingTo& TalkingTo);
     class UAudioComponent* PlayPitched(class USoundBase* Sound, class UDialogDataAsset* Shout_0, TEnum<EShoutType> ShoutType, bool IgnoreCoolDown, class UAudioComponent* AudioComponent, class UObject* WorldContextObject);
     class UAudioComponent* PlayPitched(class USoundBase* Sound, class UDialogDataAsset* Shout_0, TEnum<EShoutType> ShoutType, bool IgnoreCoolDown, class UAudioComponent* AudioComponent);
     void PlayPitchedAsync(class UDialogDataAsset* Shout_0, TEnum<EShoutType> ShoutType, bool IgnoreCoolDown, class UAudioComponent* AudioComponent, class UObject* WorldContextObject, float shoutVolumeMultiplier, TEnum<EAsyncLoadPriority> Priority);
@@ -32968,6 +32987,7 @@ public:
     bool InvertMouse;
     bool InvertScroolWheel;
     TEnum<ESprintMode> SprintMode;
+    float AutoSprintStickThreshold;
     bool UseToggleLaserpointer;
     float FOV;
     float HeadbobbingScale;
@@ -33089,6 +33109,7 @@ public:
     bool SetAudioOutputDevice(class UObject* WorldContextObject, FString DeviceID);
     bool SetAudioOutputDevice(FString DeviceID);
     void SetAutoRefreshServerlist(bool Value);
+    void SetAutoSprintStickThreshold(float NewValue);
     void SetBloomEnabled(bool Enabled);
     void SetCameraShakeScale(float CameraShakeScale_0);
     void SetCanShowBlood(bool bloodAllowed);
@@ -33184,6 +33205,7 @@ public:
     UE_PURE float GetAMDFSRSharpness() const;
     UE_PURE int GetAntiAliasingType() const;
     UE_PURE bool GetAutoRefreshServerlist() const;
+    UE_PURE float GetAutoSprintStickThreshold() const;
     UE_PURE bool GetBloomEnabled() const;
     UE_PURE float GetCameraShakeScale() const;
     UE_PURE bool GetChatEnabledOnController() const;
@@ -33834,6 +33856,7 @@ class UProficiencyPerkAsset : public UPerkAsset
 {
 public:
     UE_CLASS("/Script/FSD", "ProficiencyPerkAsset");
+    UE_READONLY TSubclassOf<class UCampaign> UnlockCampaign;
     TArray<FProficiencyPerkEffect> Effects;
     UE_READONLY TEnum<EProficiency> Proficiency;
     UE_PURE static float GetFloatPerkValue(class UObject* WorldContext, class UFloatPerkAsset* Perk, float UnclaimedValue);
@@ -37282,8 +37305,6 @@ public:
     FAchievementSave AchievementSave;
     TArray<FCharacterPerksSave> EquippedPerkLoadouts;
     FCharacterPerksSave RandomEquippedPerkLoadout;
-    UE_READONLY uint8 UnlockedProficienciesBits;
-    uint8 RelockedProficienciesBits;
     FVanityMasterySave VanityMasterySave;
     TMulticastInlineDelegate<void(FVanityMasteryResult Result)> OnVanityMasteryChanged;
     FJettyBootsSave JettyBootsSave;
@@ -46532,7 +46553,6 @@ private:
     {
         static constexpr const char* Aggregator__UeSubobject = "Aggregator /Script/FSD.AmmoDriveWeaponAggregator";
         static constexpr const char* FPMesh__UeSubobject = "FPMesh /Script/FSD.FirstPersonSkeletalMeshComponent";
-        static constexpr const char* RootComponent__UeSubobject = "Root /Script/Engine.SceneComponent";
         static constexpr const char* Skinnable__UeSubobject = "Skinnable /Script/FSD.SkinnableComponent";
         static constexpr const char* TPMesh__UeSubobject = "TPMesh /Script/Engine.SkeletalMeshComponent";
         static constexpr const char* UpgradableItem__UeSubobject = "Upgradable /Script/FSD.UpgradableItemComponent";

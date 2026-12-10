@@ -13,6 +13,7 @@ class APlayerCharacter;
 class UAudioComponent;
 class UBillboardComponent;
 class UBoxComponent;
+class UEnemyGroupDescriptor;
 class ULevelGenerationCarverComponent;
 class UMaterialInterface;
 class UPathfinderCollisionComponent;
@@ -90,6 +91,12 @@ public:
     int GreenLightAmount;
     class UMaterialInterface* GreenLightOnMaterial;
     class UMaterialInterface* GreenLightOffMaterial;
+    class UEnemyGroupDescriptor* AmbushEnemyGroup;
+    FVector2D AmbushFirstDelay;
+    float AmbushFirstDifficulty;
+    FVector2D AmbushSecondDelay;
+    float AmbushSecondDifficulty;
+    float AmbushSpawnDistance;
     virtual void ExecuteUbergraph_BP_GravitySalvage_Pod(int EntryPoint);
     virtual void BndEvt__BP_GravitySalvage_Pod_Usable_K2Node_ComponentBoundEvent_1_UserCountChangedDelegate__DelegateSignature(int userCount);
     UE_MULTICAST virtual void ALL_DropPodCompleted();
@@ -103,6 +110,7 @@ public:
     virtual void OnRep_Unlocked();
     virtual void SetGreenLightAmount(int TerminalAmount, int TerminalsUsed);
     virtual void OnRep_GreenLightAmount();
+    virtual void SpawnAmbushGroup(float Difficulty);
 private:
     struct UeMarkers
     {

@@ -23,7 +23,6 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class UTerrainPlacementComponent;
 class UVolumetricAudioComponent;
-namespace Game { namespace Enemies { namespace Waves { namespace WaveControllers { class UEWC_GravitySalvage; }}}}
 namespace Game { namespace GameElements { namespace GameEvents { namespace GravitySalvage { class ABP_FloatingTerminal; class ABP_GravitySalvage_Pod; }}}}
 
 namespace Game { namespace GameElements { namespace GameEvents { namespace GravitySalvage {
@@ -34,7 +33,6 @@ public:
     UE_CLASS("/Game/GameElements/GameEvents/GravitySalvage/BP_GravitySalvage", "BP_GravitySalvage_C");
     using ABP_FloatingTerminal = ::Game::GameElements::GameEvents::GravitySalvage::ABP_FloatingTerminal;
     using ABP_GravitySalvage_Pod = ::Game::GameElements::GameEvents::GravitySalvage::ABP_GravitySalvage_Pod;
-    using UEWC_GravitySalvage = ::Game::Enemies::Waves::WaveControllers::UEWC_GravitySalvage;
     FPointerToUberGraphFrame UberGraphFrame;
     class UBiomeDependentLevelGenerationCarver* CrevasseBiomeBurnCarver36;
     class UBiomeDependentLevelGenerationCarver* CrevasseBiomeBurnCarver35;
@@ -302,7 +300,6 @@ public:
     float DebrisSpawnChance;
     float BarrelSpawnChance;
     float GoldNuggetChance;
-    UEWC_GravitySalvage* FieldWaveController;
     float Terminal3Odds_Solo;
     float Terminal4Odds_Solo;
     float Terminal5Odds_Solo;

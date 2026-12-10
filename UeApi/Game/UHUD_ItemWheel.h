@@ -33,11 +33,15 @@ public:
     class UOverlay* ItemHolder1;
     class UOverlay* ItemHolder2;
     class UOverlay* ItemHolder3;
+    class UOverlay* PerkItemHolder;
     class UOverlay* SupplyItemHolder;
     TArray<class UOverlay*> ItemHolders;
     float VisibleDuration;
     bool WidgetVisible;
     virtual void ExecuteUbergraph_HUD_ItemWheel(int EntryPoint);
+    UE_PROTECTED virtual void OnPerkItemUnequipped(class UItemsBarIcon* ItemIcon);
+    UE_PROTECTED virtual void OnPerkItemEquipped(class UItemsBarIcon* ItemIcon);
+    UE_PROTECTED virtual void OnPerkItemAdded(class UItemsBarIcon* ItemIcon);
     virtual void OnFadeInOutStarted();
     virtual void OnFadeInOutFinished();
     UE_PROTECTED virtual void OnSupplyItemEquipped(class UItemsBarIcon* ItemIcon);

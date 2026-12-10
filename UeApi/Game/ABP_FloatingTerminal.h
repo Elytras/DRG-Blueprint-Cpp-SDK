@@ -12,6 +12,7 @@ A member is here if and only if AssetGen can compile a use of it.
 
 class APlayerCharacter;
 class UAudioComponent;
+class UEnemyGroupDescriptor;
 class UNiagaraComponent;
 class UPointLightComponent;
 class USceneComponent;
@@ -45,6 +46,12 @@ public:
     float DistressLightPeriod;
     class UAudioComponent* HoldingSound;
     bool Used;
+    class UEnemyGroupDescriptor* AmbushEnemyGroup;
+    FVector2D AmbushFirstDelay;
+    float AmbushFirstDifficulty;
+    FVector2D AmbushSecondDelay;
+    float AmbushSecondDifficulty;
+    float AmbushSpawnDistance;
     virtual void ExecuteUbergraph_BP_FloatingTerminal(int EntryPoint);
     UE_MULTICAST UE_RELIABLE virtual void All_CancelDownload();
     UE_MULTICAST UE_RELIABLE virtual void All_StartDownload();
@@ -55,6 +62,7 @@ public:
     virtual void DistressLightIntensity__UpdateFunc();
     virtual void DistressLightIntensity__FinishedFunc();
     virtual void OnRep_Used();
+    virtual void SpawnAmbushGroup(float Difficulty);
 private:
     struct UeMarkers
     {

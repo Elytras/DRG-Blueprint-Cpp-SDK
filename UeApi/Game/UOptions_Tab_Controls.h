@@ -12,7 +12,7 @@ class UGridPanel;
 class UVerticalBox;
 namespace Game { namespace UI { namespace Art { namespace WidgetParts { class UBasic_ButtonWithControls; class UBasic_Option; }}}}
 namespace Game { namespace UI { namespace Keybindings { class UOptions_Gamepad_CustomizeControls; class UOptions_Gamepad_EnableChat; class UOptions_Gamepad_EnableQuickSwap; class UOptions_Gamepad_SwapThumbsticks; class UOptions_MouseKeyboard_CustomizeControls; }}}
-namespace Game { namespace UI { namespace Menu_Options { class UOptions_Controller_AimAcceleration_Outer; class UOptions_Controller_AimDeadZone; class UOptions_Controller_AimSensitivity; class UOptions_Controller_ForceFeedbackScale; class UOptions_Ctrl_InvertMouse; class UOptions_DownedTurnDirection; class UOptions_GrapplingHookEquipPrevious; class UOptions_InvertFlightControls; class UOptions_InvertMouseWheel; class UOptions_MouseSmooting; class UOptions_MouseX_Sensitivity; class UOptions_MouseY_Sensitivity; class UOptions_Mouse_SeparateAxis; class UOptions_SprintMode; class UOptions_ToggleLaserpointer; class UOptions_ToggleTerrainScanner; class UOptions_ZiplineGunEquipPrevious; }}}
+namespace Game { namespace UI { namespace Menu_Options { class UOptions_Controller_AimAcceleration_Outer; class UOptions_Controller_AimDeadZone; class UOptions_Controller_AimSensitivity; class UOptions_Controller_AutoSprintThreshold; class UOptions_Controller_ForceFeedbackScale; class UOptions_Ctrl_InvertMouse; class UOptions_DownedTurnDirection; class UOptions_GrapplingHookEquipPrevious; class UOptions_InvertFlightControls; class UOptions_InvertMouseWheel; class UOptions_MouseSmooting; class UOptions_MouseX_Sensitivity; class UOptions_MouseY_Sensitivity; class UOptions_Mouse_SeparateAxis; class UOptions_SprintMode; class UOptions_ToggleLaserpointer; class UOptions_ToggleTerrainScanner; class UOptions_ZiplineGunEquipPrevious; }}}
 namespace Game { namespace UI { namespace Menu_Options { namespace SonyOptions { class UOptions_SonyInput; }}}}
 
 namespace Game { namespace UI { namespace Menu_Options {
@@ -26,6 +26,7 @@ public:
     using UOptions_Controller_AimAcceleration_Outer = ::Game::UI::Menu_Options::UOptions_Controller_AimAcceleration_Outer;
     using UOptions_Controller_AimDeadZone = ::Game::UI::Menu_Options::UOptions_Controller_AimDeadZone;
     using UOptions_Controller_AimSensitivity = ::Game::UI::Menu_Options::UOptions_Controller_AimSensitivity;
+    using UOptions_Controller_AutoSprintThreshold = ::Game::UI::Menu_Options::UOptions_Controller_AutoSprintThreshold;
     using UOptions_Controller_ForceFeedbackScale = ::Game::UI::Menu_Options::UOptions_Controller_ForceFeedbackScale;
     using UOptions_Ctrl_InvertMouse = ::Game::UI::Menu_Options::UOptions_Ctrl_InvertMouse;
     using UOptions_DownedTurnDirection = ::Game::UI::Menu_Options::UOptions_DownedTurnDirection;
@@ -55,6 +56,7 @@ public:
     UBasic_Option* OpenChat;
     UBasic_Option* OPT_Con_AimAcceleration;
     UBasic_Option* OPT_Con_AimSensitivity;
+    UBasic_Option* OPT_Con_AutoSprintThreshold;
     UBasic_Option* OPT_Con_ForceFeedback;
     UBasic_Option* OPT_Con_InnerDeadZone;
     UBasic_Option* OPT_Con_InvertY;
@@ -69,6 +71,7 @@ public:
     UOptions_Controller_AimAcceleration_Outer* Options_Controller_AimAcceleration_Outer;
     UOptions_Controller_AimDeadZone* Options_Controller_AimDeadZone;
     UOptions_Controller_AimSensitivity* Options_Controller_AimSensitivity;
+    UOptions_Controller_AutoSprintThreshold* Options_Controller_AutoSprintThreshold;
     UOptions_Controller_ForceFeedbackScale* Options_Controller_ForceFeedbackScale;
     UOptions_Ctrl_InvertMouse* Options_Ctrl_InvertMouse;
     UOptions_Ctrl_InvertMouse* Options_Ctrl_InvertMouse_C_0;
